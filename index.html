@@ -987,6 +987,354 @@
       color: #fef3c7;
       margin-bottom: 12px;
     }
+
+    /* ACTIVE BOTTOM TAB */
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(240, 195, 109, 0.1);
+      box-shadow: inset 0 2px 0 var(--gold);
+    }
+
+    /* CHARACTERS VIEW (FASE 2) */
+    #characters-view {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--safe-top));
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom));
+      left: 0; right: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 15;
+      display: none;
+      padding: 12px 12px 30px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 84% 78%, rgba(240, 195, 109, 0.1) 0%, transparent 45%);
+    }
+    #characters-view.open { display: block; }
+    .chars-inner { max-width: 980px; margin: 0 auto; }
+
+    .char-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .char-search-input {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(8, 10, 28, 0.84);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .char-search-input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.22);
+    }
+
+    .char-filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+    }
+    .char-filter-strip::-webkit-scrollbar { display: none; }
+    .c-pill {
+      flex-shrink: 0;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(10, 13, 34, 0.72);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .c-pill.active {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .c-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .char-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 2px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .unlinked-banner {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(240, 195, 109, 0.42);
+      background: rgba(240, 195, 109, 0.07);
+      margin-bottom: 12px;
+    }
+    .unlinked-banner-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (min-width: 640px) {
+      .char-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 14px; }
+    }
+
+    .char-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(175deg, rgba(19, 23, 54, 0.94) 0%, rgba(9, 11, 28, 0.98) 100%);
+      border: 1.5px solid color-mix(in srgb, var(--char-color, var(--gold)) 68%, rgba(255,255,255,0.12));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 18px color-mix(in srgb, var(--char-color, var(--gold)) 18%, transparent);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+    .char-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, var(--char-color, var(--gold)) 34%, transparent);
+    }
+    .char-card:active { transform: scale(0.97); }
+    .char-card.is-hidden-char {
+      border-style: dotted;
+      opacity: 0.85;
+    }
+
+    .char-portrait-wrap {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      background:
+        radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--char-color, var(--gold)) 34%, transparent) 0%, rgba(8, 10, 26, 0.94) 76%),
+        #07091a;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .char-portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .char-monogram {
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--char-color, var(--gold)) 52%, #1e1b4b), rgba(10, 12, 32, 0.92));
+      border: 2px solid var(--char-color, var(--gold));
+      box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, var(--gold)) 45%, transparent);
+    }
+    .char-energy-badge {
+      position: absolute;
+      top: 7px; left: 7px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(6, 8, 22, 0.86);
+      border: 1px solid var(--char-color, var(--gold));
+      color: var(--char-color, var(--gold));
+      backdrop-filter: blur(6px);
+      max-width: calc(100% - 36px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-hidden-badge {
+      position: absolute;
+      top: 7px; right: 7px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: rgba(15, 14, 40, 0.88);
+      border: 1px solid rgba(167,139,250,0.5);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+
+    .char-card-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 4px;
+    }
+    .char-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-alias {
+      font-size: 10.5px;
+      color: var(--char-color, var(--gold));
+      opacity: 0.9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-role-line {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-chips-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+    }
+    .char-chip-mini {
+      font-size: 9.2px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      color: #dbeafe;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-card-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .char-empty-state {
+      text-align: center;
+      padding: 42px 18px;
+      border-radius: 20px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(10, 13, 34, 0.56);
+    }
+
+    /* CHARACTER DETAIL SECTIONS */
+    .char-detail-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .char-detail-avatar {
+      width: 82px; height: 82px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2px solid var(--char-color, var(--gold));
+      box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, var(--gold)) 34%, transparent);
+      flex-shrink: 0;
+      cursor: zoom-in;
+      background: #080a1c;
+    }
+    .char-detail-monogram {
+      width: 82px; height: 82px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--char-color, var(--gold)) 45%, #1e1b4b), #080a1c);
+      border: 2px solid var(--char-color, var(--gold));
+      flex-shrink: 0;
+    }
+    .detail-block {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(5, 7, 22, 0.55);
+    }
+    .detail-block-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 7px;
+    }
+    .ability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--char-color, var(--violet)) 16%, rgba(255,255,255,0.04));
+      border: 1px solid color-mix(in srgb, var(--char-color, var(--violet)) 45%, transparent);
+      color: #eef2ff;
+    }
+    .specialty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(240, 195, 109, 0.12);
+      border: 1px solid rgba(240, 195, 109, 0.42);
+      color: #fde68a;
+    }
+    .linked-ev-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .linked-ev-row:active { background: rgba(255,255,255,0.09); }
+    .era-check-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+
   </style>
 </head>
 <body>
@@ -1012,8 +1360,9 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-move-mode" class="chip-btn" style="display:none;" title="Activar botones para mover eventos">↕ Mover</button>
-      <button id="btn-toggle-hidden" class="chip-btn" title="Mostrar u ocultar eventos secretos">👁️</button>
+      <button id="btn-filters-top" class="chip-btn" title="Buscar y filtrar en el árbol">🔍</button>
+      <button id="btn-move-mode" class="chip-btn" style="display:none;" title="Activar botones para mover eventos">↕</button>
+      <button id="btn-toggle-hidden" class="chip-btn" title="Mostrar u ocultar elementos secretos">👁️</button>
       <button id="btn-lock" class="chip-btn readonly">🔒 Lectura</button>
     </div>
   </header>
@@ -1022,7 +1371,7 @@
   <nav id="era-bar" class="era-bar" aria-label="Eras y Arcos de Zykora"></nav>
 
   <!-- ACTIVE STATUS BANNERS -->
-  <div class="top-banner-stack">
+  <div id="top-banner-stack" class="top-banner-stack">
     <div id="move-banner" class="status-banner move-b">
       <span>↕ Modo Mover activo · Usá las flechas de cada tarjeta</span>
       <button id="btn-exit-move">Listo</button>
@@ -1050,8 +1399,13 @@
     </div>
   </main>
 
+  <!-- CHARACTERS VIEW (FASE 2) -->
+  <section id="characters-view" aria-label="Personajes de Zykora">
+    <div class="chars-inner" id="chars-inner"></div>
+  </section>
+
   <!-- FLOATING VIEW CONTROLS -->
-  <div class="floating-controls">
+  <div id="floating-controls" class="floating-controls">
     <button id="btn-prophecy-all" class="fab-mini" title="Mostrar u ocultar todos los hilos de Eco/Profecía">🔮</button>
     <button id="btn-zoom-in" class="fab-mini" title="Acercar">+</button>
     <button id="btn-zoom-fit" class="fab-mini label-sm" title="Ver árbol completo / 100%">Fit</button>
@@ -1061,22 +1415,22 @@
   </div>
 
   <!-- BOTTOM NAV BAR -->
-  <nav class="bottombar" aria-label="Acciones principales">
-    <button id="nav-filters" class="nav-btn">
-      <span class="ico">🎛️</span>
-      <span>Filtros</span>
+  <nav class="bottombar" aria-label="Navegación principal">
+    <button id="nav-tree" class="nav-btn active">
+      <span class="ico">🌳</span>
+      <span>Árbol</span>
+    </button>
+    <button id="nav-chars" class="nav-btn">
+      <span class="ico">👥</span>
+      <span>Personajes</span>
+    </button>
+    <button id="nav-add" class="nav-btn primary">
+      <span class="ico">＋</span>
+      <span id="nav-add-label">Evento</span>
     </button>
     <button id="nav-oracle" class="nav-btn">
       <span class="ico">✨</span>
       <span>Oráculo IA</span>
-    </button>
-    <button id="nav-add" class="nav-btn primary">
-      <span class="ico">＋</span>
-      <span>Evento</span>
-    </button>
-    <button id="nav-import" class="nav-btn">
-      <span class="ico">📥</span>
-      <span>Importar</span>
     </button>
     <button id="nav-settings" class="nav-btn">
       <span class="ico">⚙️</span>
@@ -1106,7 +1460,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, doc, collection, getDoc, getDocs,
-      setDoc, onSnapshot, writeBatch
+      setDoc, deleteDoc, onSnapshot, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =====================================================
@@ -1122,12 +1476,13 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "2.1";
+    const APP_VERSION = "3.0";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
+    const CHARS_COL_PATH = ["zykora", "data", "characters"];
 
     const DEFAULT_PIN_PLAIN = "2026";
-    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v2";
+    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v3";
     const LOCAL_UNLOCK_KEY = "zykora_unlocked_v1";
     const LOCAL_AI_KEY = "zykora_gemini_api_key_v1";
     const LOCAL_AI_MODEL = "zykora_gemini_model_v1";
@@ -1182,6 +1537,46 @@
       return ev;
     }
 
+    // Sistemas de energía de Zykora (con soporte para energías personalizadas)
+    const ENERGY_PRESETS = [
+      { key: "Bakora",      label: "Bakora",      icon: "🔥", color: "#f59e0b" },
+      { key: "Hakora",      label: "Hakora",      icon: "🌊", color: "#38bdf8" },
+      { key: "Ánima",       label: "Ánima",       icon: "✦",  color: "#a78bfa" },
+      { key: "Híbrida",     label: "Híbrida",     icon: "◈",  color: "#e879f9" },
+      { key: "Sin energía", label: "Sin energía", icon: "⚔",  color: "#94a3b8" }
+    ];
+
+    const CHAR_STATUS_LIST = ["Vivo", "Fallecido", "Desconocido", "Trascendido", "Sellado"];
+
+    function getEnergyMeta(energyType = "") {
+      const clean = String(energyType || "").trim();
+      const found = ENERGY_PRESETS.find(p => p.key.toLowerCase() === clean.toLowerCase());
+      if (found) return found;
+      if (!clean) return { key: "Sin definir", label: "Sin definir", icon: "✦", color: "#f0c36d" };
+      return { key: clean, label: clean, icon: "✧", color: "#34d399" };
+    }
+
+    function normalizeCharacter(raw) {
+      const c = { ...raw };
+      c.id = c.id || uid("char");
+      c.name = String(c.name || "").trim();
+      c.alias = String(c.alias || "").trim();
+      c.energyType = String(c.energyType || "Bakora").trim();
+      c.energyColor = c.energyColor || getEnergyMeta(c.energyType).color;
+      c.role = String(c.role || "").trim();
+      c.faction = String(c.faction || "").trim();
+      c.status = String(c.status || "Vivo").trim();
+      c.eraIds = Array.isArray(c.eraIds) ? c.eraIds.filter(Boolean) : (c.eraId ? [c.eraId] : []);
+      c.abilities = Array.isArray(c.abilities) ? c.abilities.map(x => String(x).trim()).filter(Boolean) : [];
+      c.specialties = Array.isArray(c.specialties) ? c.specialties.map(x => String(x).trim()).filter(Boolean) : [];
+      c.summary = String(c.summary || "").trim();
+      c.bio = String(c.bio || "").trim();
+      c.image = String(c.image || "").trim();
+      c.isHidden = !!c.isHidden;
+      return c;
+    }
+
+
     // Layout Constants (virtual px)
     const CANVAS_W = 1220;
     const AXIS_X = 610;
@@ -1215,13 +1610,16 @@
     let firebaseReady = false;
     let initialLoadDone = false;
     let ensuredEraBreaksOnce = false;
+    let activeTab = "tree"; // "tree" | "characters"
     let eras = [];
     let arcs = [];
     let events = [];
+    let characters = [];
     let pinHash = "";
     let isUnlocked = false;
     let moveMode = false;
     let showHidden = true;
+    let charFilters = { search: "", energy: "", eraId: "" };
     let showAllProphecies = false;
     let focusProphecyId = "";
     let zoom = 1;
@@ -1280,19 +1678,20 @@
 
     function saveLocalMirror() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, pinHash, savedAt: Date.now() }));
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, pinHash, savedAt: Date.now() }));
       } catch (e) {}
     }
 
     function loadLocalMirror() {
       try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v1");
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v2") || localStorage.getItem("zykora_timeline_cache_v1");
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
           eras = parsed.eras;
           arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
           events = parsed.events.map(normalizeEvent);
+          characters = Array.isArray(parsed.characters) ? parsed.characters.map(normalizeCharacter) : [];
           pinHash = parsed.pinHash || "";
           return true;
         }
@@ -1317,11 +1716,50 @@
 
     function getAllCharacters() {
       const set = new Set();
+      characters.forEach(ch => { if (ch.name) set.add(ch.name.trim()); });
       events.forEach(ev => (ev.characters || []).forEach(c => {
         const t = c.trim();
         if (t) set.add(t);
       }));
       return [...set].sort((a, b) => a.localeCompare(b));
+    }
+
+    function findCharacterByName(name = "") {
+      const q = String(name || "").trim().toLowerCase();
+      if (!q) return null;
+      return characters.find(c => c.name.toLowerCase() === q) || null;
+    }
+
+    function getEventsForCharacter(charObj) {
+      if (!charObj || !charObj.name) return [];
+      const target = charObj.name.trim().toLowerCase();
+      return events
+        .filter(ev => {
+          if (!showHidden && ev.isHidden && ev.type !== "era_break") return false;
+          return (ev.characters || []).some(c => c.trim().toLowerCase() === target);
+        })
+        .sort((a, b) => {
+          const ea = eras.find(e => e.id === a.eraId)?.order ?? 0;
+          const eb = eras.find(e => e.id === b.eraId)?.order ?? 0;
+          return ea !== eb ? ea - eb : (a.order ?? 0) - (b.order ?? 0);
+        });
+    }
+
+    function getUnregisteredEventCharNames() {
+      const reg = new Set(characters.map(c => c.name.toLowerCase()));
+      const out = new Set();
+      events.forEach(ev => (ev.characters || []).forEach(n => {
+        const t = n.trim();
+        if (t && !reg.has(t.toLowerCase())) out.add(t);
+      }));
+      return [...out].sort((a, b) => a.localeCompare(b));
+    }
+
+    function getInitials(name = "") {
+      const parts = String(name).trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
     }
 
     function getProphecyPartners(evId) {
@@ -1359,7 +1797,31 @@
       return false;
     }
 
+    function switchTab(tab) {
+      activeTab = tab === "characters" ? "characters" : "tree";
+      if (activeTab !== "tree") moveMode = false;
+      renderAll();
+    }
+
     function updateHeaderUI() {
+      const isTree = activeTab === "tree";
+
+      // Toggle vistas principales
+      $("era-bar").style.display = isTree ? "flex" : "none";
+      $("viewport").style.display = isTree ? "block" : "none";
+      $("floating-controls").style.display = isTree ? "flex" : "none";
+      $("top-banner-stack").style.display = isTree ? "flex" : "none";
+      $("characters-view").classList.toggle("open", !isTree);
+
+      // Tabs barra inferior
+      $("nav-tree").classList.toggle("active", isTree);
+      $("nav-chars").classList.toggle("active", !isTree);
+      $("nav-add-label").textContent = isTree ? "Evento" : "Personaje";
+
+      // Botones barra superior
+      $("btn-filters-top").style.display = isTree ? "inline-flex" : "none";
+      $("btn-filters-top").className = `chip-btn ${hasActiveFilter() ? "active-mode" : ""}`;
+
       const lockBtn = $("btn-lock");
       if (isUnlocked) {
         lockBtn.className = "chip-btn unlocked";
@@ -1371,29 +1833,29 @@
       }
 
       const moveBtn = $("btn-move-mode");
-      moveBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      moveBtn.style.display = (isTree && isUnlocked) ? "inline-flex" : "none";
       moveBtn.className = `chip-btn ${moveMode ? "active-mode" : ""}`;
-      $("move-banner").classList.toggle("show", isUnlocked && moveMode);
+      $("move-banner").classList.toggle("show", isTree && isUnlocked && moveMode);
 
       const hidBtn = $("btn-toggle-hidden");
       hidBtn.className = `chip-btn ${showHidden ? "" : "hidden-off"}`;
       hidBtn.textContent = showHidden ? "👁️" : "👁️‍🗨️";
-      hidBtn.title = showHidden ? "Mostrando historia completa (tocá para ocultar secretos)" : "Solo historia pública (eventos ocultos escondidos)";
+      hidBtn.title = showHidden ? "Mostrando elementos secretos (tocá para ocultar)" : "Solo elementos públicos";
 
       $("btn-prophecy-all").classList.toggle("active-proph", showAllProphecies || !!focusProphecyId);
       const pb = $("prophecy-banner");
-      if (focusProphecyId) {
+      if (isTree && focusProphecyId) {
         const fe = events.find(e => e.id === focusProphecyId);
         $("prophecy-banner-text").textContent = `🔮 Ecos de "${fe?.title || "evento"}"`;
         pb.classList.add("show");
-      } else if (showAllProphecies) {
+      } else if (isTree && showAllProphecies) {
         $("prophecy-banner-text").textContent = "🔮 Mostrando todos los Ecos y Profecías";
         pb.classList.add("show");
       } else {
         pb.classList.remove("show");
       }
 
-      ["nav-add", "nav-oracle", "nav-import"].forEach(id => {
+      ["nav-add", "nav-oracle"].forEach(id => {
         $(id).classList.toggle("disabled-lock", !isUnlocked);
       });
     }
@@ -1518,6 +1980,7 @@
 
         const cfgRef = doc(db, ...CONFIG_PATH);
         const evCol = collection(db, ...EVENTS_COL_PATH);
+        const charCol = collection(db, ...CHARS_COL_PATH);
 
         const cfgSnap = await getDoc(cfgRef);
         const evSnap = await getDocs(evCol);
@@ -1574,6 +2037,18 @@
           console.error("Error snapshot events:", err);
           setStatus("local", "Solo local");
         });
+
+        // Listener tiempo real: Personajes (Fase 2)
+        onSnapshot(charCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(normalizeCharacter({ id: d.id, ...d.data() })));
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          characters = list;
+          saveLocalMirror();
+          renderAll();
+        }, (err) => {
+          console.error("Error snapshot characters:", err);
+        });
       } catch (err) {
         console.error("Firebase init failed:", err);
         firebaseReady = false;
@@ -1626,6 +2101,80 @@
         toast("Error al sincronizar evento");
       }
     }
+
+    async function persistCharacter(charRaw, previousName = "") {
+      const clean = normalizeCharacter(charRaw);
+      const idx = characters.findIndex(x => x.id === clean.id);
+      if (idx >= 0) characters[idx] = clean; else characters.push(clean);
+      characters.sort((a, b) => a.name.localeCompare(b.name));
+
+      // Si cambió el nombre del personaje, actualizar automáticamente las etiquetas en eventos vinculados
+      const updatedEvents = [];
+      if (previousName && previousName.trim().toLowerCase() !== clean.name.toLowerCase()) {
+        const oldLow = previousName.trim().toLowerCase();
+        events.forEach(ev => {
+          if ((ev.characters || []).some(n => n.trim().toLowerCase() === oldLow)) {
+            const nextChars = ev.characters.map(n => n.trim().toLowerCase() === oldLow ? clean.name : n);
+            updatedEvents.push({ ...ev, characters: [...new Set(nextChars)], updatedAt: Date.now() });
+          }
+        });
+      }
+
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Guardando...");
+      try {
+        await setDoc(doc(db, ...CHARS_COL_PATH, clean.id), clean);
+        if (updatedEvents.length) await persistBatch(updatedEvents, [], false);
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al guardar");
+        toast("Error al sincronizar personaje");
+      }
+    }
+
+    async function deleteCharacterById(charId) {
+      characters = characters.filter(c => c.id !== charId);
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Eliminando...");
+      try {
+        await deleteDoc(doc(db, ...CHARS_COL_PATH, charId));
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al eliminar");
+        toast("Error al eliminar personaje en la nube");
+      }
+    }
+
+    async function replaceAllCharacters(newCharsList = []) {
+      const oldIds = characters.map(c => c.id);
+      const cleanList = newCharsList.map(normalizeCharacter);
+      characters = cleanList.sort((a, b) => a.name.localeCompare(b.name));
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      try {
+        const ops = [];
+        oldIds.forEach(id => { if (!cleanList.some(c => c.id === id)) ops.push({ t: "del", id }); });
+        cleanList.forEach(c => ops.push({ t: "set", c }));
+        for (let i = 0; i < ops.length; i += 380) {
+          const b = writeBatch(db);
+          ops.slice(i, i + 380).forEach(op => {
+            if (op.t === "set") b.set(doc(db, ...CHARS_COL_PATH, op.c.id), op.c);
+            else b.delete(doc(db, ...CHARS_COL_PATH, op.id));
+          });
+          await b.commit();
+        }
+      } catch (err) {
+        console.error("Error restaurando personajes:", err);
+      }
+    }
+
 
     async function persistBatch(upsertEvents = [], deleteIds = [], updateConfig = false) {
       const normalizedUpserts = upsertEvents.map(normalizeEvent);
@@ -1813,9 +2362,566 @@
 
     function renderAll() {
       updateHeaderUI();
-      renderEraBar();
-      renderFilterBanner();
-      renderTree();
+      if (activeTab === "characters") {
+        renderCharactersView();
+      } else {
+        renderEraBar();
+        renderFilterBanner();
+        renderTree();
+      }
+    }
+
+    // =====================================================
+    // FASE 2: APARTADO DE PERSONAJES (GRILLA, FICHA Y FORM)
+    // =====================================================
+    function getAvailableEnergyTypes() {
+      const list = ENERGY_PRESETS.map(p => ({ ...p }));
+      const known = new Set(list.map(p => p.key.toLowerCase()));
+      characters.forEach(c => {
+        const k = (c.energyType || "").trim();
+        if (k && !known.has(k.toLowerCase())) {
+          known.add(k.toLowerCase());
+          list.push({ key: k, label: k, icon: "✧", color: c.energyColor || "#34d399" });
+        }
+      });
+      return list;
+    }
+
+    function renderCharactersView() {
+      const wrap = $("chars-inner");
+      if (!wrap) return;
+
+      const visiblePool = showHidden ? characters : characters.filter(c => !c.isHidden);
+      const q = (charFilters.search || "").trim().toLowerCase();
+
+      const filtered = visiblePool.filter(c => {
+        if (charFilters.energy && c.energyType.toLowerCase() !== charFilters.energy.toLowerCase()) return false;
+        if (charFilters.eraId && !(c.eraIds || []).includes(charFilters.eraId)) return false;
+        if (q) {
+          const hay = `${c.name} ${c.alias} ${c.role} ${c.faction} ${c.energyType} ${c.summary} ${c.bio} ${(c.abilities || []).join(" ")} ${(c.specialties || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const energies = getAvailableEnergyTypes();
+      const orderedEras = sortedEras();
+      const unlinkedNames = isUnlocked ? getUnregisteredEventCharNames() : [];
+
+      // Preservar foco y cursor del buscador si el usuario está escribiendo
+      const activeEl = document.activeElement;
+      const wasSearchFocused = activeEl && activeEl.id === "char-search-box";
+      const selStart = wasSearchFocused ? activeEl.selectionStart : null;
+
+      wrap.innerHTML = `
+        <div class="char-search-row">
+          <input id="char-search-box" class="char-search-input" type="text" placeholder="🔍 Buscar personaje, energía, habilidad o especialidad..." value="${esc(charFilters.search)}" />
+          ${(charFilters.search || charFilters.energy || charFilters.eraId) ? `<button id="char-reset-flt" class="btn" style="padding:0 12px;">✕</button>` : ""}
+        </div>
+
+        <div class="char-filter-strip" aria-label="Filtrar por energía">
+          <button class="c-pill ${!charFilters.energy ? "active" : ""}" data-cf-energy="">⚡ Todas</button>
+          ${energies.map(en => `
+            <button class="c-pill ${charFilters.energy.toLowerCase() === en.key.toLowerCase() ? "active" : ""}" data-cf-energy="${esc(en.key)}">
+              <span class="dot" style="background:${esc(en.color)}"></span>
+              <span>${esc(en.icon)} ${esc(en.label)}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="char-filter-strip" aria-label="Filtrar por Era">
+          <button class="c-pill ${!charFilters.eraId ? "active" : ""}" data-cf-era="">🌌 Todas las Eras</button>
+          ${orderedEras.map(er => `
+            <button class="c-pill ${charFilters.eraId === er.id ? "active" : ""}" data-cf-era="${esc(er.id)}">
+              <span class="dot" style="background:${esc(er.color || '#f0c36d')}"></span>
+              <span>${esc(er.name)}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="char-meta-bar">
+          <span>Mostrando <strong>${filtered.length}</strong> de ${visiblePool.length} personaje(s)</span>
+          ${isUnlocked ? `<button id="char-quick-new" class="chip-btn unlocked" style="height:28px;font-size:11px;">＋ Nuevo</button>` : ""}
+        </div>
+
+        ${unlinkedNames.length ? `
+          <div class="unlinked-banner">
+            <div class="unlinked-banner-title">✨ Detectados en tus eventos sin ficha todavía (tocá para crear):</div>
+            <div class="filter-chips">
+              ${unlinkedNames.slice(0, 12).map(nm => `<button class="f-chip" data-create-from-tag="${esc(nm)}" style="border-color:rgba(240,195,109,0.45);color:var(--gold);">＋ ${esc(nm)}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${filtered.length ? `
+          <div class="char-grid">
+            ${filtered.map(ch => {
+              const eMeta = getEnergyMeta(ch.energyType);
+              const col = ch.energyColor || eMeta.color;
+              const evCount = getEventsForCharacter(ch).length;
+              const eraNames = (ch.eraIds || []).map(id => eras.find(e => e.id === id)?.name).filter(Boolean);
+              const previewTags = [...(ch.specialties || []).slice(0, 2), ...(ch.abilities || []).slice(0, 1)].slice(0, 3);
+              return `
+                <article class="char-card ${ch.isHidden ? "is-hidden-char" : ""}" data-char-id="${esc(ch.id)}" style="--char-color:${esc(col)};">
+                  <div class="char-portrait-wrap">
+                    ${ch.image
+                      ? `<img src="${esc(ch.image)}" alt="${esc(ch.name)}" loading="lazy" />`
+                      : `<div class="char-monogram">${esc(getInitials(ch.name))}</div>`}
+                    <span class="char-energy-badge">${esc(eMeta.icon)} ${esc(ch.energyType || "Sin definir")}</span>
+                    ${ch.isHidden ? `<span class="char-hidden-badge" title="Personaje oculto">👁️‍🗨️</span>` : ""}
+                  </div>
+                  <div class="char-card-body">
+                    <div class="char-name">${esc(ch.name)}</div>
+                    ${ch.alias ? `<div class="char-alias">${esc(ch.alias)}</div>` : ""}
+                    ${(ch.role || ch.faction) ? `<div class="char-role-line">${esc([ch.role, ch.faction].filter(Boolean).join(" · "))}</div>` : ""}
+                    ${previewTags.length ? `<div class="char-chips-mini">${previewTags.map(t => `<span class="char-chip-mini">${esc(t)}</span>`).join("")}</div>` : ""}
+                    <div class="char-card-footer">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${eraNames.length ? esc(eraNames[0] + (eraNames.length > 1 ? ` +${eraNames.length - 1}` : "")) : "Sin Era"}</span>
+                      <span style="flex-shrink:0;color:var(--gold);font-weight:700;">🌳 ${evCount}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        ` : `
+          <div class="char-empty-state">
+            <div style="font-size:34px;margin-bottom:8px;">👥</div>
+            <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--gold);margin-bottom:6px;">
+              ${characters.length === 0 ? "Tu elenco de Zykora está esperando" : "Sin resultados con estos filtros"}
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;line-height:1.45;">
+              ${characters.length === 0
+                ? "Creá la primera ficha con su tipo de energía (Bakora, Hakora, Ánima...), habilidades, especialidades, era y retrato."
+                : "Probá limpiar la búsqueda o cambiar la Era/Energía seleccionada."}
+            </p>
+            ${characters.length === 0
+              ? `<button id="char-empty-add" class="btn btn-primary">＋ Crear primer personaje</button>`
+              : `<button id="char-empty-reset" class="btn">Limpiar filtros</button>`}
+          </div>
+        `}
+      `;
+
+      const searchEl = wrap.querySelector("#char-search-box");
+      if (wasSearchFocused && searchEl) {
+        searchEl.focus();
+        if (selStart !== null) searchEl.setSelectionRange(selStart, selStart);
+      }
+      searchEl?.addEventListener("input", (e) => {
+        charFilters.search = e.target.value;
+        renderCharactersView();
+      });
+
+      wrap.querySelector("#char-reset-flt")?.addEventListener("click", () => {
+        charFilters = { search: "", energy: "", eraId: "" };
+        renderCharactersView();
+      });
+      wrap.querySelector("#char-empty-reset")?.addEventListener("click", () => {
+        charFilters = { search: "", energy: "", eraId: "" };
+        renderCharactersView();
+      });
+      wrap.querySelector("#char-quick-new")?.addEventListener("click", () => openCharacterForm());
+      wrap.querySelector("#char-empty-add")?.addEventListener("click", () => openCharacterForm());
+
+      wrap.querySelectorAll("[data-cf-energy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          charFilters.energy = btn.dataset.cfEnergy;
+          renderCharactersView();
+        });
+      });
+      wrap.querySelectorAll("[data-cf-era]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          charFilters.eraId = btn.dataset.cfEra;
+          renderCharactersView();
+        });
+      });
+      wrap.querySelectorAll("[data-create-from-tag]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nm = btn.dataset.createFromTag;
+          const matchingEvs = events.filter(ev => (ev.characters || []).some(x => x.trim().toLowerCase() === nm.toLowerCase()));
+          const eraIds = [...new Set(matchingEvs.map(e => e.eraId).filter(Boolean))];
+          openCharacterForm({ preset: { name: nm, eraIds } });
+        });
+      });
+      wrap.querySelectorAll("[data-char-id]").forEach(card => {
+        card.addEventListener("click", () => openCharacterDetail(card.dataset.charId));
+      });
+    }
+
+    function openCharacterDetail(charId) {
+      const ch = characters.find(x => x.id === charId);
+      if (!ch) return;
+      const eMeta = getEnergyMeta(ch.energyType);
+      const col = ch.energyColor || eMeta.color;
+      const linkedEvents = getEventsForCharacter(ch);
+      const charEras = (ch.eraIds || []).map(id => eras.find(e => e.id === id)).filter(Boolean);
+
+      openSheet(`${eMeta.icon} ${ch.name}`, `
+        <div class="char-detail-header" style="--char-color:${esc(col)};">
+          ${ch.image
+            ? `<img src="${esc(ch.image)}" id="char-img-zoom" class="char-detail-avatar" alt="${esc(ch.name)}" />`
+            : `<div class="char-detail-monogram">${esc(getInitials(ch.name))}</div>`}
+          <div style="min-width:0; flex:1;">
+            <div style="font-family:'Cinzel',serif; font-size:17px; font-weight:800; color:#fff; line-height:1.2;">${esc(ch.name)}</div>
+            ${ch.alias ? `<div style="font-size:12px; color:${esc(col)}; font-weight:600; margin-top:2px;">${esc(ch.alias)}</div>` : ""}
+            <div class="detail-meta" style="margin:7px 0 0;">
+              <span class="meta-pill" style="border-color:${esc(col)}; color:${esc(col)};">${esc(eMeta.icon)} ${esc(ch.energyType || "Sin definir")}</span>
+              ${ch.status ? `<span class="meta-pill">${esc(ch.status)}</span>` : ""}
+              ${ch.isHidden ? `<span class="meta-pill" style="border-color:var(--violet);color:#ddd6fe;">👁️ Oculto</span>` : ""}
+            </div>
+          </div>
+        </div>
+
+        ${(ch.role || ch.faction || charEras.length) ? `
+          <div class="detail-meta" style="margin-bottom:8px;">
+            ${ch.role ? `<span class="meta-pill">🎭 ${esc(ch.role)}</span>` : ""}
+            ${ch.faction ? `<span class="meta-pill">🏛 ${esc(ch.faction)}</span>` : ""}
+            ${charEras.map(er => `<span class="meta-pill" style="border-color:${esc(er.color || '#f0c36d')}88; color:${esc(er.color || '#f0c36d')};">🌌 ${esc(er.name)}</span>`).join("")}
+          </div>
+        ` : ""}
+
+        ${ch.summary ? `<p style="font-size:13.5px; line-height:1.5; color:#eef2ff; margin:6px 0 10px;">${esc(ch.summary)}</p>` : ""}
+
+        ${(ch.abilities || []).length ? `
+          <div class="detail-block" style="--char-color:${esc(col)};">
+            <div class="detail-block-title">⚡ Habilidades</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${ch.abilities.map(ab => `<span class="ability-pill">${esc(ab)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${(ch.specialties || []).length ? `
+          <div class="detail-block">
+            <div class="detail-block-title">🎯 Especialidades</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${ch.specialties.map(sp => `<span class="specialty-pill">${esc(sp)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${ch.bio ? `
+          <div class="lore-box">
+            <button class="lore-toggle" id="btn-char-bio-toggle">
+              <span>📜 Historia y Notas completas</span>
+              <span id="char-bio-arrow">▼</span>
+            </button>
+            <div class="lore-content open" id="char-bio-content">${esc(ch.bio)}</div>
+          </div>
+        ` : ""}
+
+        <div class="detail-block" style="margin-top:12px;">
+          <div class="detail-block-title">🌳 Apariciones en la Línea Temporal (${linkedEvents.length})</div>
+          ${linkedEvents.length ? `
+            <div>
+              ${linkedEvents.map(ev => {
+                const er = eras.find(e => e.id === ev.eraId);
+                return `
+                  <div class="linked-ev-row" data-jump-tree-ev="${esc(ev.id)}">
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-size:12.5px; font-weight:700; color:#eef2ff;">${esc(ev.icon || "✦")} ${esc(ev.title)}</div>
+                      <div style="font-size:10.5px; color:var(--text-muted);">${esc(er?.name || "Sin Era")} · ${esc(TYPE_META[ev.type]?.label || "Evento")}</div>
+                    </div>
+                    <span style="color:var(--gold); font-size:12px; font-weight:700;">Ver →</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <button class="btn btn-cosmic btn-full" style="margin-top:6px;" id="act-char-filter-tree">🔍 Ver recorrido completo en el Árbol</button>
+          ` : `
+            <p style="font-size:12px; color:var(--text-muted); margin:0; line-height:1.45;">
+              Todavía no aparece en ningún evento. Al crear o editar un evento en el Árbol, tocá <strong>+${esc(ch.name)}</strong> para vincularlo automáticamente.
+            </p>
+          `}
+        </div>
+
+        ${isUnlocked ? `
+          <div class="quick-action-grid">
+            <button class="btn btn-primary" id="act-char-edit">✏️ Editar ficha</button>
+            <button class="btn" id="act-char-hidden">${ch.isHidden ? "👁️ Hacer Público" : "👁️‍🗨️ Hacer Oculto"}</button>
+            <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="act-char-del">🗑 Eliminar personaje</button>
+          </div>
+        ` : `
+          <div class="section-divider"></div>
+          <button class="btn btn-full" id="act-char-unlock">🔒 Desbloquear para editar esta ficha</button>
+        `}
+      `, (body) => {
+        body.querySelector("#char-img-zoom")?.addEventListener("click", () => {
+          $("lightbox-img").src = ch.image;
+          $("lightbox").classList.add("open");
+        });
+        body.querySelector("#btn-char-bio-toggle")?.addEventListener("click", () => {
+          const c = body.querySelector("#char-bio-content");
+          const open = c.classList.toggle("open");
+          body.querySelector("#char-bio-arrow").textContent = open ? "▼" : "▶";
+        });
+        body.querySelectorAll("[data-jump-tree-ev]").forEach(row => {
+          row.addEventListener("click", () => {
+            const evId = row.dataset.jumpTreeEv;
+            closeSheet();
+            activeTab = "tree";
+            renderAll();
+            setTimeout(() => {
+              scrollToEvent(evId);
+              openEventDetail(evId);
+            }, 60);
+          });
+        });
+        body.querySelector("#act-char-filter-tree")?.addEventListener("click", () => {
+          filters.character = ch.name;
+          closeSheet();
+          activeTab = "tree";
+          renderAll();
+          if (linkedEvents.length) setTimeout(() => scrollToEvent(linkedEvents[0].id), 80);
+          toast(`🌳 Mostrando recorrido de ${ch.name}`);
+        });
+
+        if (!isUnlocked) {
+          body.querySelector("#act-char-unlock")?.addEventListener("click", openPinModal);
+          return;
+        }
+        body.querySelector("#act-char-edit").addEventListener("click", () => openCharacterForm({ editing: ch }));
+        body.querySelector("#act-char-hidden").addEventListener("click", async () => {
+          const next = !ch.isHidden;
+          await persistCharacter({ ...ch, isHidden: next, updatedAt: Date.now() });
+          toast(next ? "👁️‍🗨️ Personaje marcado como Oculto" : "👁️ Personaje ahora es Público");
+          openCharacterDetail(ch.id);
+        });
+        body.querySelector("#act-char-del").addEventListener("click", async () => {
+          if (!confirm(`¿Eliminar la ficha de "${ch.name}"? (Los eventos de la línea de tiempo no se borrarán).`)) return;
+          await deleteCharacterById(ch.id);
+          closeSheet();
+          toast("🗑 Ficha eliminada");
+        });
+      });
+    }
+
+    function openCharacterForm({ editing = null, preset = {} } = {}) {
+      if (!ensureUnlocked()) return;
+      const ch = editing ? normalizeCharacter(editing) : normalizeCharacter({
+        id: uid("char"),
+        name: preset.name || "",
+        alias: preset.alias || "",
+        energyType: preset.energyType || "Bakora",
+        energyColor: preset.energyColor || "#f59e0b",
+        role: preset.role || "",
+        faction: preset.faction || "",
+        status: preset.status || "Vivo",
+        eraIds: Array.isArray(preset.eraIds) ? preset.eraIds : (sortedEras().length ? [sortedEras()[0].id] : []),
+        abilities: preset.abilities || [],
+        specialties: preset.specialties || [],
+        summary: preset.summary || "",
+        bio: preset.bio || "",
+        image: preset.image || "",
+        isHidden: !!preset.isHidden
+      });
+
+      const isPresetEnergy = ENERGY_PRESETS.some(p => p.key.toLowerCase() === ch.energyType.toLowerCase());
+      let selectedColor = ch.energyColor || getEnergyMeta(ch.energyType).color;
+      let currentImage = ch.image || "";
+      let selectedEraIds = new Set(ch.eraIds || []);
+      const orderedEras = sortedEras();
+
+      openSheet(editing ? `Editar · ${ch.name}` : "Nuevo Personaje", `
+        <div class="field">
+          <label for="cf-name">Nombre del personaje *</label>
+          <input id="cf-name" type="text" placeholder="Ej.: Kaelen, Draxor..." value="${esc(ch.name)}" />
+        </div>
+        <div class="field">
+          <label for="cf-alias">Apodo / Título (opcional)</label>
+          <input id="cf-alias" type="text" placeholder="Ej.: El Portador del Alba, Heraldo de Kenora..." value="${esc(ch.alias)}" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cf-energy">Tipo de Energía</label>
+            <select id="cf-energy">
+              ${ENERGY_PRESETS.map(p => `<option value="${esc(p.key)}" ${isPresetEnergy && ch.energyType.toLowerCase() === p.key.toLowerCase() ? "selected" : ""}>${esc(p.icon)} ${esc(p.label)}</option>`).join("")}
+              <option value="__custom__" ${!isPresetEnergy ? "selected" : ""}>✧ Otra energía...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cf-status">Estado</label>
+            <select id="cf-status">
+              ${CHAR_STATUS_LIST.map(st => `<option value="${esc(st)}" ${ch.status === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="field" id="cf-energy-custom-wrap" style="display:${!isPresetEnergy ? "block" : "none"};">
+          <label for="cf-energy-custom">Nombre de la energía personalizada</label>
+          <input id="cf-energy-custom" type="text" placeholder="Ej.: Bakora Oscuro, Eco Primordial..." value="${!isPresetEnergy ? esc(ch.energyType) : ""}" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cf-role">Rol / Arquetipo</label>
+            <input id="cf-role" type="text" placeholder="Ej.: Protagonista, Antagonista..." value="${esc(ch.role)}" />
+          </div>
+          <div class="field">
+            <label for="cf-faction">Facción / Origen / Raza</label>
+            <input id="cf-faction" type="text" placeholder="Ej.: Orden del Sol, Territorio Sur..." value="${esc(ch.faction)}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Era(s) a las que pertenece</label>
+          <div class="era-check-grid" id="cf-eras">
+            ${orderedEras.map(er => `
+              <button type="button" class="f-chip ${selectedEraIds.has(er.id) ? "active" : ""}" data-c-era="${esc(er.id)}" style="${selectedEraIds.has(er.id) ? `border-color:${esc(er.color || '#f0c36d')};` : ""}">
+                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${esc(er.color || '#f0c36d')};margin-right:4px;"></span>${esc(er.name)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="hint">Podés seleccionar una o varias Eras si el personaje atraviesa más de una época.</div>
+        </div>
+
+        <div class="field">
+          <label for="cf-abilities">Habilidades (separadas por coma)</label>
+          <textarea id="cf-abilities" style="min-height:58px;" placeholder="Ej.: Canalización Bakora, Manipulación de gravedad, Paso etéreo...">${esc((ch.abilities || []).join(", "))}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="cf-specialties">Especialidades (separadas por coma)</label>
+          <input id="cf-specialties" type="text" placeholder="Ej.: Combate cuerpo a cuerpo, Estrategia, Forja rúnica..." value="${esc((ch.specialties || []).join(", "))}" />
+        </div>
+
+        <div class="field">
+          <label for="cf-summary">Resumen breve (visible en la tarjeta)</label>
+          <textarea id="cf-summary" style="min-height:54px;" placeholder="1 o 2 líneas sobre quién es y qué busca...">${esc(ch.summary)}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="cf-bio">Historia completa / Personalidad / Secretos</label>
+          <textarea id="cf-bio" style="min-height:92px;" placeholder="Desarrollá su origen, motivaciones, evolución, relaciones o secretos...">${esc(ch.bio)}</textarea>
+        </div>
+
+        <label class="toggle-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:700; color:#e9d5ff;">👁️‍🗨️ Personaje Oculto / Secreto</div>
+            <div style="font-size:11px; color:var(--text-muted);">Se oculta cuando desactivás el ícono del ojo arriba (ideal para spoilers).</div>
+          </div>
+          <input id="cf-hidden" type="checkbox" ${ch.isHidden ? "checked" : ""} />
+        </label>
+
+        <div class="field">
+          <label>Color de energía / acento visual</label>
+          <div class="swatches" id="cf-swatches">
+            ${COLOR_SWATCHES.map(s => `<div class="swatch ${selectedColor.toLowerCase() === s.color.toLowerCase() ? "active" : ""}" data-col="${s.color}" title="${esc(s.name)}" style="background:${s.color}"></div>`).join("")}
+            <input type="color" id="cf-col-custom" value="${esc(selectedColor)}" style="width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer;" title="Color personalizado" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Retrato o boceto del personaje (opcional)</label>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <label class="btn" style="cursor:pointer;">
+              📷 Subir desde galería
+              <input id="cf-img-file" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger" id="cf-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
+          </div>
+          <input id="cf-img-url" type="url" placeholder="...o pegá una URL de imagen https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
+          <div id="cf-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
+        </div>
+
+        <button id="cf-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar personaje en la nube</button>
+      `, (body) => {
+        const energySel = body.querySelector("#cf-energy");
+        const customWrap = body.querySelector("#cf-energy-custom-wrap");
+        energySel.addEventListener("change", () => {
+          const v = energySel.value;
+          customWrap.style.display = v === "__custom__" ? "block" : "none";
+          if (v !== "__custom__") {
+            const presetMeta = getEnergyMeta(v);
+            selectedColor = presetMeta.color;
+            body.querySelector("#cf-col-custom").value = selectedColor;
+            body.querySelectorAll("#cf-swatches .swatch").forEach(sw => {
+              sw.classList.toggle("active", sw.dataset.col.toLowerCase() === selectedColor.toLowerCase());
+            });
+          }
+        });
+
+        body.querySelectorAll("[data-c-era]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.cEra;
+            if (selectedEraIds.has(id)) selectedEraIds.delete(id);
+            else selectedEraIds.add(id);
+            btn.classList.toggle("active", selectedEraIds.has(id));
+          });
+        });
+
+        body.querySelectorAll("#cf-swatches .swatch").forEach(sw => {
+          sw.addEventListener("click", () => {
+            selectedColor = sw.dataset.col;
+            body.querySelector("#cf-col-custom").value = selectedColor;
+            body.querySelectorAll("#cf-swatches .swatch").forEach(x => x.classList.remove("active"));
+            sw.classList.add("active");
+          });
+        });
+        body.querySelector("#cf-col-custom").addEventListener("input", (e) => {
+          selectedColor = e.target.value;
+          body.querySelectorAll("#cf-swatches .swatch").forEach(x => x.classList.remove("active"));
+        });
+
+        body.querySelector("#cf-img-file").addEventListener("change", async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            toast("Comprimiendo retrato...");
+            currentImage = await compressImageFile(f, 720, 0.75);
+            body.querySelector("#cf-img-url").value = "";
+            body.querySelector("#cf-img-prev").innerHTML = `<img src="${currentImage}" alt="Vista previa" />`;
+            body.querySelector("#cf-img-clear").style.display = "inline-flex";
+          } catch { toast("No se pudo procesar la imagen"); }
+        });
+        body.querySelector("#cf-img-url").addEventListener("input", (e) => {
+          const u = e.target.value.trim();
+          currentImage = u;
+          body.querySelector("#cf-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" />` : "";
+          body.querySelector("#cf-img-clear").style.display = u ? "inline-flex" : "none";
+        });
+        body.querySelector("#cf-img-clear").addEventListener("click", () => {
+          currentImage = "";
+          body.querySelector("#cf-img-url").value = "";
+          body.querySelector("#cf-img-prev").innerHTML = "";
+          body.querySelector("#cf-img-clear").style.display = "none";
+        });
+
+        body.querySelector("#cf-save").addEventListener("click", async () => {
+          const name = body.querySelector("#cf-name").value.trim();
+          if (!name) { toast("Escribí el nombre del personaje"); return; }
+
+          const chosenEnergy = energySel.value === "__custom__"
+            ? (body.querySelector("#cf-energy-custom").value.trim() || "Especial")
+            : energySel.value;
+
+          const parseTags = (raw) => raw.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+
+          const saved = normalizeCharacter({
+            id: ch.id,
+            name,
+            alias: body.querySelector("#cf-alias").value.trim(),
+            energyType: chosenEnergy,
+            energyColor: selectedColor,
+            role: body.querySelector("#cf-role").value.trim(),
+            faction: body.querySelector("#cf-faction").value.trim(),
+            status: body.querySelector("#cf-status").value,
+            eraIds: [...selectedEraIds],
+            abilities: parseTags(body.querySelector("#cf-abilities").value),
+            specialties: parseTags(body.querySelector("#cf-specialties").value),
+            summary: body.querySelector("#cf-summary").value.trim(),
+            bio: body.querySelector("#cf-bio").value.trim(),
+            image: currentImage,
+            isHidden: body.querySelector("#cf-hidden").checked,
+            updatedAt: Date.now()
+          });
+
+          await persistCharacter(saved, editing ? ch.name : "");
+          closeSheet();
+          toast(editing ? "✓ Ficha actualizada" : "✓ Personaje creado en la nube");
+        });
+      });
     }
 
     function renderEraBar() {
@@ -2485,7 +3591,14 @@
 
         ${(ev.characters || []).length ? `
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
-            ${ev.characters.map(c => `<button class="f-chip" data-filter-char="${esc(c)}">👤 ${esc(c)}</button>`).join("")}
+            ${ev.characters.map(c => {
+              const linked = findCharacterByName(c);
+              if (linked) {
+                const col = linked.energyColor || getEnergyMeta(linked.energyType).color;
+                return `<button class="f-chip" data-open-char="${esc(linked.id)}" style="border-color:${esc(col)}; color:#fff; background:${hexToRgba(col, 0.16)};">👤 ${esc(linked.name)} ↗</button>`;
+              }
+              return `<button class="f-chip" data-filter-char="${esc(c)}">👤 ${esc(c)}</button>`;
+            }).join("")}
           </div>
         ` : ""}
 
@@ -2545,6 +3658,9 @@
           const c = body.querySelector("#lore-content");
           const open = c.classList.toggle("open");
           body.querySelector("#lore-arrow").textContent = open ? "▼" : "▶";
+        });
+        body.querySelectorAll("[data-open-char]").forEach(btn => {
+          btn.addEventListener("click", () => openCharacterDetail(btn.dataset.openChar));
         });
         body.querySelectorAll("[data-filter-char]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2952,7 +4068,11 @@
         <div class="field">
           <label for="f-chars">Personajes / Etiquetas (separados por coma)</label>
           <input id="f-chars" type="text" placeholder="Ej.: Kaelia, Shun, Bakora" value="${esc((ev.characters || []).join(", "))}" />
-          ${knownChars.length ? `<div class="hint">Existentes: ${knownChars.slice(0, 12).map(c => `<a href="#" data-add-char="${esc(c)}" style="color:var(--cyan); margin-right:6px;">+${esc(c)}</a>`).join("")}</div>` : ""}
+          ${knownChars.length ? `<div class="hint" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${knownChars.slice(0, 20).map(c => {
+            const linked = findCharacterByName(c);
+            const col = linked ? (linked.energyColor || getEnergyMeta(linked.energyType).color) : "#38bdf8";
+            return `<a href="#" data-add-char="${esc(c)}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid ${esc(col)}66;color:#e0e7ff;text-decoration:none;font-size:11px;"><span style="width:6px;height:6px;border-radius:50%;background:${esc(col)};"></span>+${esc(c)}</a>`;
+          }).join("")}</div>` : ""}
         </div>
 
         <label class="toggle-card">
@@ -3390,6 +4510,9 @@
         if (a.action === "insert_after") return `<div class="preview-card"><strong>${i+1}. Insertar DESPUÉS de</strong> ${esc(a.targetTitle || a.targetId)}: <em>${esc(a.event?.title || "")}</em></div>`;
         if (a.action === "update_event") return `<div class="preview-card"><strong>${i+1}. Editar:</strong> ${esc(a.targetTitle || a.targetId || a.event?.id || "")}</div>`;
         if (a.action === "delete_event") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Eliminar:</strong> ${esc(a.targetTitle || a.targetId || "")}</div>`;
+        if (a.action === "create_character") return `<div class="preview-card"><strong>${i+1}. Nuevo Personaje:</strong> 👤 ${esc(a.character?.name || "")} (${esc(a.character?.energyType || "Sin energía")})</div>`;
+        if (a.action === "update_character") return `<div class="preview-card"><strong>${i+1}. Editar Personaje:</strong> 👤 ${esc(a.targetName || a.character?.name || "")}</div>`;
+        if (a.action === "delete_character") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Eliminar Personaje:</strong> 👤 ${esc(a.targetName || a.targetId || "")}</div>`;
         return `<div class="preview-card"><strong>${i+1}. Acción:</strong> ${esc(a.action)}</div>`;
       }).join("");
     }
@@ -3521,6 +4644,44 @@
             await persistBatch([], [target.id], false);
             applied++;
           }
+        } else if (a.action === "create_character" && a.character?.name) {
+          const eraIds = Array.isArray(a.character.eraNames)
+            ? a.character.eraNames.map(n => resolveEraId(n)).filter(Boolean)
+            : (a.character.eraName ? [resolveEraId(a.character.eraName)] : []);
+          const eMeta = getEnergyMeta(a.character.energyType);
+          await persistCharacter({
+            id: a.character.id || uid("char"),
+            name: a.character.name,
+            alias: a.character.alias || "",
+            energyType: a.character.energyType || "Bakora",
+            energyColor: a.character.energyColor || eMeta.color,
+            role: a.character.role || "",
+            faction: a.character.faction || "",
+            status: a.character.status || "Vivo",
+            eraIds,
+            abilities: Array.isArray(a.character.abilities) ? a.character.abilities : [],
+            specialties: Array.isArray(a.character.specialties) ? a.character.specialties : [],
+            summary: a.character.summary || "",
+            bio: a.character.bio || "",
+            image: "",
+            isHidden: !!a.character.isHidden,
+            updatedAt: Date.now()
+          });
+          applied++;
+        } else if (a.action === "update_character") {
+          const target = characters.find(c => c.id === a.targetId) || findCharacterByName(a.targetName || a.character?.name);
+          if (target) {
+            const patch = { ...(a.character || {}) };
+            if (Array.isArray(patch.eraNames)) patch.eraIds = patch.eraNames.map(n => resolveEraId(n)).filter(Boolean);
+            await persistCharacter({ ...target, ...patch, id: target.id, updatedAt: Date.now() }, target.name);
+            applied++;
+          }
+        } else if (a.action === "delete_character") {
+          const target = characters.find(c => c.id === a.targetId) || findCharacterByName(a.targetName);
+          if (target) {
+            await deleteCharacterById(target.id);
+            applied++;
+          }
         }
       }
       return applied;
@@ -3551,9 +4712,13 @@
           <button id="ora-mic" class="btn">🎤 Dictar</button>
           <button id="ora-run" class="btn btn-cosmic" style="flex:1;" ${!savedKey ? "disabled" : ""}>✨ Generar cambios</button>
         </div>
+        <div style="margin-top:10px;">
+          <button id="ora-go-import" class="btn btn-full">📥 O importar bloque JSON desde Chat de Gemini</button>
+        </div>
         <div id="ora-output" style="margin-top:14px;"></div>
       `, (body) => {
         body.querySelector("#ora-go-settings")?.addEventListener("click", openSettingsModal);
+        body.querySelector("#ora-go-import")?.addEventListener("click", openImportModal);
 
         const micBtn = body.querySelector("#ora-mic");
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3584,7 +4749,8 @@
           const context = {
             eras: sortedEras().map(e => ({ id: e.id, name: e.name, order: e.order })),
             arcs: arcs.map(a => ({ name: a.name, startEventId: a.startEventId, endEventId: a.endEventId })),
-            events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, lane: e.lane, title: e.title, isHidden: e.isHidden, characters: e.characters }))
+            events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, lane: e.lane, title: e.title, isHidden: e.isHidden, characters: e.characters })),
+            characters: characters.map(c => ({ id: c.id, name: c.name, alias: c.alias, energyType: c.energyType, role: c.role, eraIds: c.eraIds, abilities: c.abilities, specialties: c.specialties }))
           };
 
           const systemInstruction = `Sos el asistente cronológico del universo Zykora.
@@ -3598,6 +4764,9 @@ Tipos de action permitidos:
 - {"action":"insert_after","targetTitle":"...","event":{...}}
 - {"action":"update_event","targetTitle":"...","event":{solo campos a cambiar, ej. isHidden:true o prophecyLinks:[...]}}
 - {"action":"delete_event","targetTitle":"..."}
+- {"action":"create_character","character":{"name":"...","alias":"...","energyType":"Bakora|Hakora|Ánima|Híbrida|Sin energía","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"abilities":["..."],"specialties":["..."],"summary":"...","bio":"...","isHidden":false}}
+- {"action":"update_character","targetName":"...","character":{...}}
+- {"action":"delete_character","targetName":"..."}
 
 Estado actual del árbol:
 ${JSON.stringify(context)}`;
@@ -3660,9 +4829,10 @@ ${JSON.stringify(context)}`;
         body.querySelector("#imp-copy-prompt").addEventListener("click", async () => {
           const snapshot = {
             eras: sortedEras().map(e => ({ name: e.name, id: e.id })),
-            eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden }))
+            eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden })),
+            personajes: characters.map(c => ({ id: c.id, name: c.name, energyType: c.energyType, role: c.role }))
           };
-          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v2.0 con formato {"actions": [...]}.
+          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v3.0 con formato {"actions": [...]}.
 Acciones:
 - {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#a78bfa","breakTitle":"..."}}
 - {"action":"create_arc","arc":{"name":"...","description":"...","color":"#38bdf8","side":"left|right","startTitle":"...","endTitle":"..."}}
@@ -3671,6 +4841,9 @@ Acciones:
 - {"action":"insert_after","targetTitle":"...","event":{...}}
 - {"action":"update_event","targetTitle":"...","event":{...}}
 - {"action":"delete_event","targetTitle":"..."}
+- {"action":"create_character","character":{"name":"...","alias":"...","energyType":"Bakora|Hakora|Ánima|Híbrida|Sin energía","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"abilities":["..."],"specialties":["..."],"summary":"...","bio":"...","isHidden":false}}
+- {"action":"update_character","targetName":"...","character":{...}}
+- {"action":"delete_character","targetName":"..."}
 
 Contexto actual:
 ${JSON.stringify(snapshot, null, 2)}
@@ -3699,6 +4872,9 @@ Quiero agregar lo siguiente: `;
                 eras = parsed.eras;
                 arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
                 await persistBatch(parsed.events, oldIds, true);
+                if (Array.isArray(parsed.characters)) {
+                  await replaceAllCharacters(parsed.characters);
+                }
                 closeSheet();
                 toast("✓ Respaldo restaurado");
               });
@@ -3732,7 +4908,7 @@ Quiero agregar lo siguiente: `;
         <div class="info-callout">
           <strong>Proyecto Firebase:</strong> <code class="inline">${esc(firebaseConfig.projectId)}</code><br/>
           <strong>Estado:</strong> ${firebaseReady ? "En vivo con Cloud Firestore" : "Modo local"}<br/>
-          <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${arcs.length} Arco(s)
+          <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${characters.length} Personaje(s) · ${arcs.length} Arco(s)
         </div>
 
         <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:10px 0 8px;">✨ Oráculo IA (solo este dispositivo)</h3>
@@ -3795,7 +4971,7 @@ Quiero agregar lo siguiente: `;
           toast("🔒 PIN actualizado en la nube");
         });
         body.querySelector("#st-export").addEventListener("click", () => {
-          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), eras, arcs, events }, null, 2);
+          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), eras, arcs, events, characters }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
@@ -3855,7 +5031,7 @@ Quiero agregar lo siguiente: `;
 
     $("btn-toggle-hidden").addEventListener("click", () => {
       showHidden = !showHidden;
-      toast(showHidden ? "👁️ Mostrando eventos ocultos" : "👁️‍🗨️ Solo historia pública");
+      toast(showHidden ? "👁️ Mostrando secretos y ocultos" : "👁️‍🗨️ Solo contenido público");
       renderAll();
     });
 
@@ -3873,10 +5049,14 @@ Quiero agregar lo siguiente: `;
       renderAll();
     });
 
-    $("nav-filters").addEventListener("click", openFiltersModal);
+    $("btn-filters-top").addEventListener("click", openFiltersModal);
+    $("nav-tree").addEventListener("click", () => switchTab("tree"));
+    $("nav-chars").addEventListener("click", () => switchTab("characters"));
+    $("nav-add").addEventListener("click", () => {
+      if (activeTab === "characters") openCharacterForm();
+      else openEventForm();
+    });
     $("nav-oracle").addEventListener("click", openOracleModal);
-    $("nav-add").addEventListener("click", () => openEventForm());
-    $("nav-import").addEventListener("click", openImportModal);
     $("nav-settings").addEventListener("click", openSettingsModal);
 
     $("btn-zoom-in").addEventListener("click", () => { fitMode = false; zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2)); applyZoomTransform(); });
