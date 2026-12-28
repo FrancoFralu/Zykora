@@ -348,9 +348,9 @@
       margin-left: -14px;
       margin-top: -14px;
       border-radius: 50%;
-      border: 1.5px solid rgba(240, 195, 109, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
       background: rgba(10, 13, 34, 0.94);
-      color: var(--gold);
+      color: #ffffff;
       font-size: 16px;
       font-weight: 700;
       line-height: 1;
@@ -358,13 +358,13 @@
       place-items: center;
       cursor: pointer;
       pointer-events: auto;
-      box-shadow: 0 0 14px rgba(240, 195, 109, 0.32), 0 3px 10px rgba(0,0,0,0.65);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), 0 3px 10px rgba(0,0,0,0.68);
       transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .line-plus-btn:hover, .line-plus-btn:active {
       transform: scale(1.18);
-      background: rgba(240, 195, 109, 0.24);
-      box-shadow: 0 0 20px rgba(240, 195, 109, 0.65);
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.75);
     }
     .line-plus-btn.subtle-readonly {
       opacity: 0.28;
@@ -1122,7 +1122,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "2.0";
+    const APP_VERSION = "2.1";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
 
@@ -2068,27 +2068,43 @@
         });
       });
 
-      // 3) RENDER CONEXIONES SVG (LÍNEA RECTA CENTRAL + CADENAS + CONVERGENCIAS + PROFECÍAS)
+      // 3) RENDER CONEXIONES SVG (LÍNEA BLANCA CENTRAL + CADENAS + CONVERGENCIAS + PROFECÍAS)
+      const axisTopY = 18;
+      const axisBotY = totalStageH - 18;
+      const axisH = Math.max(200, axisBotY - axisTopY);
+      const fadePx = Math.min(140, axisH * 0.18);
+      const p1 = ((fadePx / axisH) * 100).toFixed(2);
+      const p2 = (100 - parseFloat(p1)).toFixed(2);
+
       let svgParts = [`
         <defs>
           <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
             <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
-          <linearGradient id="mainAxisGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.95"/>
-            <stop offset="50%" stop-color="#f0c36d" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.95"/>
+          <filter id="axisSoftGlow" x="-400%" y="-5%" width="900%" height="110%">
+            <feGaussianBlur stdDeviation="5.5" />
+          </filter>
+          <linearGradient id="mainWhiteCore" gradientUnits="userSpaceOnUse" x1="0" y1="${axisTopY}" x2="0" y2="${axisBotY}">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="${p1}%" stop-color="#ffffff" stop-opacity="0.98"/>
+            <stop offset="${p2}%" stop-color="#ffffff" stop-opacity="0.98"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="mainWhiteHalo" gradientUnits="userSpaceOnUse" x1="0" y1="${axisTopY}" x2="0" y2="${axisBotY}">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="${p1}%" stop-color="#ffffff" stop-opacity="0.34"/>
+            <stop offset="${p2}%" stop-color="#ffffff" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
           </linearGradient>
         </defs>
       `];
 
-      // Eje principal recto inamovible de principio a fin (siempre sólido y brillante)
+      // Eje principal blanco recto y luminoso de principio a fin, difuminado en ambos extremos
       svgParts.push(`
-        <line x1="${AXIS_X}" y1="${totalStageH - 64}" x2="${AXIS_X}" y2="56"
-          stroke="url(#mainAxisGrad)" stroke-width="6" stroke-linecap="round" opacity="0.28" filter="url(#glow)" />
-        <line x1="${AXIS_X}" y1="${totalStageH - 64}" x2="${AXIS_X}" y2="56"
-          stroke="url(#mainAxisGrad)" stroke-width="3" stroke-linecap="round" opacity="0.95" />
+        <rect x="${AXIS_X - 7}" y="${axisTopY}" width="14" height="${axisH}" fill="url(#mainWhiteHalo)" filter="url(#axisSoftGlow)" />
+        <rect x="${AXIS_X - 2.6}" y="${axisTopY}" width="5.2" height="${axisH}" rx="2.6" fill="url(#mainWhiteHalo)" />
+        <rect x="${AXIS_X - 1.3}" y="${axisTopY}" width="2.6" height="${axisH}" rx="1.3" fill="url(#mainWhiteCore)" />
       `);
 
       function smoothCurve(x1, y1, x2, y2) {
@@ -3320,7 +3336,7 @@
         <div class="section-divider"></div>
         <div style="font-size:11.5px; font-weight:700; color:var(--gold); margin-bottom:7px;">Leyenda visual</div>
         <div class="legend-grid">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--gold);height:4px;"></span> Línea principal recta</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#ffffff;height:4px;box-shadow:0 0 8px rgba(255,255,255,0.85);"></span> Línea principal recta</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--crimson);border-radius:50%;width:9px;height:9px;"></span> Evento convergente</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--cyan);"></span> Ramificación encadenada</div>
           <div class="legend-item"><span class="legend-swatch" style="border-top:2.5px dashed var(--violet);height:0;"></span> Línea paralela</div>
