@@ -1335,6 +1335,337 @@
     .linked-ev-row:active { background: rgba(255,255,255,0.09); }
     .era-check-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 
+
+    /* V3.1: RADAR CHART, ENERGY WHEEL, VERSIONS & CONFIG */
+    .version-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .version-tabs-bar::-webkit-scrollbar { display: none; }
+    .ver-pill {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ver-pill.active {
+      background: linear-gradient(135deg, rgba(240,195,109,0.24), rgba(139,92,246,0.32));
+      border-color: var(--gold);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(240,195,109,0.28);
+    }
+    .ver-pill.add-ver {
+      border-style: dashed;
+      border-color: rgba(56,189,248,0.55);
+      color: var(--cyan);
+      background: rgba(56,189,248,0.08);
+    }
+
+    .char-ver-badge {
+      position: absolute;
+      bottom: 7px; right: 7px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(6, 8, 22, 0.88);
+      border: 1px solid rgba(240, 195, 109, 0.55);
+      color: var(--gold);
+      backdrop-filter: blur(6px);
+    }
+    .char-pot-badge {
+      position: absolute;
+      bottom: 7px; left: 7px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(6, 8, 22, 0.84);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #eef2ff;
+      backdrop-filter: blur(6px);
+    }
+
+    .compare-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+    .compare-row select {
+      background: rgba(5, 7, 22, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .viz-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 42%, rgba(30, 34, 78, 0.48) 0%, rgba(6, 8, 24, 0.88) 100%);
+    }
+    .viz-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .viz-title {
+      font-family: 'Cinzel', serif;
+      font-size: 12.2px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+    .viz-svg-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .viz-svg-box svg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .stat-deltas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .stat-delta-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.04);
+      font-size: 11px;
+    }
+    .delta-up { color: #34d399; font-weight: 700; }
+    .delta-down { color: #fb7185; font-weight: 700; }
+    .delta-eq { color: var(--text-muted); }
+
+    /* Stat Editor Sliders */
+    .stat-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-slider-row {
+      display: grid;
+      grid-template-columns: 102px 1fr 52px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .stat-slider-row .s-lbl {
+      color: #dbeafe;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stat-slider-row input[type="range"],
+    .energy-slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .num-mini {
+      width: 100%;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(5, 7, 22, 0.85);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    /* Tricolor Energy Bar */
+    .energy-tri-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      margin: 6px 0 10px;
+    }
+    .energy-tri-seg {
+      height: 100%;
+      transition: width 0.08s linear;
+    }
+
+    .energy-slider-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 50px 30px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .energy-name-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .energy-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .lock-mini-btn {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .lock-mini-btn.locked {
+      border-color: var(--gold);
+      background: rgba(240, 195, 109, 0.22);
+      color: var(--gold);
+    }
+
+    .energy-pot-box {
+      margin-top: 8px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(255,255,255,0.14);
+      display: grid;
+      grid-template-columns: 82px 1fr 50px;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .energy-legend-mini {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 10.5px;
+    }
+    .en-leg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .style-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .style-pill-det {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+    .tech-pill-det {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(240, 195, 109, 0.12);
+      border: 1px solid rgba(240, 195, 109, 0.42);
+      color: #fef3c7;
+    }
+
+    .cfg-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .cfg-row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(5, 7, 20, 0.78);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .cfg-row input[type="color"] {
+      width: 36px; height: 34px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #07091b;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cfg-sub-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin: -3px 0 6px 2px;
+    }
+
+    .ver-edit-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(240, 195, 109, 0.35);
+      background: rgba(240, 195, 109, 0.06);
+      margin-bottom: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -1476,7 +1807,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "3.0";
+    const APP_VERSION = "3.1";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
@@ -1537,45 +1868,534 @@
       return ev;
     }
 
-    // Sistemas de energía de Zykora (con soporte para energías personalizadas)
-    const ENERGY_PRESETS = [
-      { key: "Bakora",      label: "Bakora",      icon: "🔥", color: "#f59e0b" },
-      { key: "Hakora",      label: "Hakora",      icon: "🌊", color: "#38bdf8" },
-      { key: "Ánima",       label: "Ánima",       icon: "✦",  color: "#a78bfa" },
-      { key: "Híbrida",     label: "Híbrida",     icon: "◈",  color: "#e879f9" },
-      { key: "Sin energía", label: "Sin energía", icon: "⚔",  color: "#94a3b8" }
-    ];
+    // =====================================================
+    // SISTEMA CONFIGURABLE DE PERSONAJES (V3.1)
+    // Atributos (Radar), Energías (Rueda + Potencial), Estilos
+    // =====================================================
+    function defaultCharConfig() {
+      return {
+        statMax: 100,
+        attributes: [
+          { id: "attr_fuerza",       name: "Fuerza" },
+          { id: "attr_magia",        name: "Magia" },
+          { id: "attr_inteligencia", name: "Inteligencia" },
+          { id: "attr_agilidad",     name: "Agilidad" },
+          { id: "attr_resistencia",  name: "Resistencia" },
+          { id: "attr_persistencia", name: "Persistencia" }
+        ],
+        energies: {
+          primary: {
+            arkora: { name: "Arkora", color: "#facc15" },
+            bakora: { name: "Bakora", color: "#3b82f6" },
+            hakora: { name: "Hakora", color: "#ef4444" }
+          },
+          secondary: {
+            arkora_bakora: { name: "Energía Natural",   color: "#22c55e" },
+            bakora_hakora: { name: "Energía Maldita",   color: "#a855f7" },
+            hakora_arkora: { name: "Energía del Vacío", color: "#f97316" }
+          }
+        },
+        styles: [
+          "Combate cuerpo a cuerpo",
+          "Estrategia",
+          "Largo alcance",
+          "Sigilo",
+          "Soporte",
+          "Defensivo",
+          "Velocista",
+          "Manipulador",
+          "Creacionista"
+        ]
+      };
+    }
+
+    function normalizeCharConfig(raw) {
+      const def = defaultCharConfig();
+      if (!raw || typeof raw !== "object") return def;
+      const statMax = Number(raw.statMax) === 10 ? 10 : 100;
+      const attributes = (Array.isArray(raw.attributes) && raw.attributes.length >= 3)
+        ? raw.attributes.map((a, i) => ({
+            id: a.id || uid("attr"),
+            name: String(a.name || `Atributo ${i + 1}`).trim()
+          }))
+        : def.attributes;
+      const pRaw = raw.energies?.primary || {};
+      const sRaw = raw.energies?.secondary || {};
+      const energies = {
+        primary: {
+          arkora: { name: String(pRaw.arkora?.name || def.energies.primary.arkora.name).trim(), color: pRaw.arkora?.color || def.energies.primary.arkora.color },
+          bakora: { name: String(pRaw.bakora?.name || def.energies.primary.bakora.name).trim(), color: pRaw.bakora?.color || def.energies.primary.bakora.color },
+          hakora: { name: String(pRaw.hakora?.name || def.energies.primary.hakora.name).trim(), color: pRaw.hakora?.color || def.energies.primary.hakora.color }
+        },
+        secondary: {
+          arkora_bakora: { name: String(sRaw.arkora_bakora?.name || def.energies.secondary.arkora_bakora.name).trim(), color: sRaw.arkora_bakora?.color || def.energies.secondary.arkora_bakora.color },
+          bakora_hakora: { name: String(sRaw.bakora_hakora?.name || def.energies.secondary.bakora_hakora.name).trim(), color: sRaw.bakora_hakora?.color || def.energies.secondary.bakora_hakora.color },
+          hakora_arkora: { name: String(sRaw.hakora_arkora?.name || def.energies.secondary.hakora_arkora.name).trim(), color: sRaw.hakora_arkora?.color || def.energies.secondary.hakora_arkora.color }
+        }
+      };
+      const styles = (Array.isArray(raw.styles) && raw.styles.length > 0)
+        ? [...new Set(raw.styles.map(s => String(s || "").trim()).filter(Boolean))]
+        : def.styles;
+      return { statMax, attributes, energies, styles };
+    }
 
     const CHAR_STATUS_LIST = ["Vivo", "Fallecido", "Desconocido", "Trascendido", "Sellado"];
 
+    // -----------------------------------------------------
+    // GEOMETRÍA Y COLOR DE LA RUEDA ENERGÉTICA (6 SECTORES)
+    // -----------------------------------------------------
+    function hexToRgb(hex = "#facc15") {
+      const clean = String(hex).replace("#", "");
+      if (clean.length !== 6) return { r: 250, g: 204, b: 21 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function mixHex(hexA, hexB, t) {
+      const a = hexToRgb(hexA);
+      const b = hexToRgb(hexB);
+      const r = Math.round(a.r + (b.r - a.r) * t);
+      const g = Math.round(a.g + (b.g - a.g) * t);
+      const bl = Math.round(a.b + (b.b - a.b) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function clampNum(v, lo, hi) {
+      const n = Number(v);
+      if (Number.isNaN(n)) return lo;
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    function normalizeEnergyMix(raw) {
+      let a = clampNum(raw?.arkora ?? 34, 0, 100);
+      let b = clampNum(raw?.bakora ?? 33, 0, 100);
+      let h = clampNum(raw?.hakora ?? 33, 0, 100);
+      let pot = clampNum(raw?.potential ?? 50, 0, 100);
+      const sum = a + b + h;
+      if (sum <= 0.001) {
+        a = 34; b = 33; h = 33;
+      } else if (Math.abs(sum - 100) > 0.01) {
+        a = Math.round((a / sum) * 100);
+        b = Math.round((b / sum) * 100);
+        h = 100 - a - b;
+        if (h < 0) { b += h; h = 0; }
+      } else {
+        a = Math.round(a); b = Math.round(b); h = 100 - a - b;
+      }
+      return { arkora: a, bakora: b, hakora: h, potential: Math.round(pot) };
+    }
+
+    // Rebalanceo interactivo con candado opcional garantizando arkora + bakora + hakora === 100
+    function rebalanceEnergyMix(current, changedKey, newValue, lockedKeysSet = new Set()) {
+      const keys = ["arkora", "bakora", "hakora"];
+      const out = { arkora: Math.round(current.arkora), bakora: Math.round(current.bakora), hakora: Math.round(current.hakora), potential: Math.round(current.potential) };
+      const otherLocked = keys.filter(k => k !== changedKey && lockedKeysSet.has(k));
+      const unlockedOthers = keys.filter(k => k !== changedKey && !lockedKeysSet.has(k));
+
+      const lockedSum = otherLocked.reduce((s, k) => s + out[k], 0);
+      const maxAllowed = Math.max(0, 100 - lockedSum);
+      out[changedKey] = clampNum(Math.round(newValue), 0, maxAllowed);
+
+      const rem = Math.max(0, 100 - lockedSum - out[changedKey]);
+      if (unlockedOthers.length === 1) {
+        out[unlockedOthers[0]] = rem;
+      } else if (unlockedOthers.length === 2) {
+        const [k1, k2] = unlockedOthers;
+        const prevSum = out[k1] + out[k2];
+        if (prevSum <= 0) {
+          out[k1] = Math.floor(rem / 2);
+          out[k2] = rem - out[k1];
+        } else {
+          out[k1] = Math.round((out[k1] / prevSum) * rem);
+          out[k2] = rem - out[k1];
+          if (out[k2] < 0) { out[k1] += out[k2]; out[k2] = 0; }
+        }
+      }
+      return out;
+    }
+
+    function energyTypeStringToMix(energyType = "") {
+      const t = String(energyType || "").toLowerCase();
+      if (t.includes("natural")) return { arkora: 50, bakora: 50, hakora: 0, potential: 55 };
+      if (t.includes("maldit"))  return { arkora: 0, bakora: 50, hakora: 50, potential: 55 };
+      if (t.includes("vacío") || t.includes("vacio")) return { arkora: 50, bakora: 0, hakora: 50, potential: 55 };
+      if (t.includes("arkora"))  return { arkora: 100, bakora: 0, hakora: 0, potential: 60 };
+      if (t.includes("bakora"))  return { arkora: 0, bakora: 100, hakora: 0, potential: 60 };
+      if (t.includes("hakora"))  return { arkora: 0, bakora: 0, hakora: 100, potential: 60 };
+      return { arkora: 34, bakora: 33, hakora: 33, potential: 50 };
+    }
+
+    function getEnergyWheelAnchors(cfg = charConfig) {
+      const p = cfg.energies.primary;
+      const s = cfg.energies.secondary;
+      // En sentido horario desde arriba (-90° / 270°)
+      return [
+        { key: "arkora",        deg: 270, name: p.arkora.name,        color: p.arkora.color,        primary: true },
+        { key: "arkora_bakora", deg: 330, name: s.arkora_bakora.name, color: s.arkora_bakora.color, primary: false },
+        { key: "bakora",        deg: 30,  name: p.bakora.name,        color: p.bakora.color,        primary: true },
+        { key: "bakora_hakora", deg: 90,  name: s.bakora_hakora.name, color: s.bakora_hakora.color, primary: false },
+        { key: "hakora",        deg: 150, name: p.hakora.name,        color: p.hakora.color,        primary: true },
+        { key: "hakora_arkora", deg: 210, name: s.hakora_arkora.name, color: s.hakora_arkora.color, primary: false }
+      ];
+    }
+
+    function computeEnergyProfile(energyRaw, cfg = charConfig) {
+      const en = normalizeEnergyMix(energyRaw);
+      const wa = en.arkora / 100;
+      const wb = en.bakora / 100;
+      const wh = en.hakora / 100;
+      const S3 = Math.sqrt(3) / 2;
+      // Arkora = (0, -1), Bakora = (+sqrt(3)/2, +0.5), Hakora = (-sqrt(3)/2, +0.5)
+      const vx = (wb - wh) * S3;
+      const vy = -wa + 0.5 * (wb + wh);
+      const mag = Math.hypot(vx, vy);
+
+      if (mag < 0.045) {
+        return {
+          key: "equilibrio",
+          name: "Equilibrio Tri-Energía",
+          color: "#f8fafc",
+          angleRad: 0,
+          angleDeg: 0,
+          balanceFactor: mag / 0.12,
+          mag,
+          mix: en,
+          isCenter: true
+        };
+      }
+
+      const angleRad = Math.atan2(vy, vx);
+      const angleDeg = ((angleRad * 180) / Math.PI + 360) % 360;
+      const anchors = getEnergyWheelAnchors(cfg);
+
+      // Encontrar el sector más cercano (cada uno abarca 60°)
+      const distDeg = (d1, d2) => {
+        const diff = Math.abs(d1 - d2) % 360;
+        return diff > 180 ? 360 - diff : diff;
+      };
+      let best = anchors[0];
+      let bestD = 999;
+      anchors.forEach(an => {
+        const d = distDeg(angleDeg, an.deg);
+        if (d < bestD) { bestD = d; best = an; }
+      });
+
+      // Interpolar color suavemente entre los dos anclajes adyacentes (paso de 60°)
+      const posFromTop = ((angleDeg - 270) + 360) % 360;
+      const segIdx = Math.floor(posFromTop / 60) % 6;
+      const t = (posFromTop % 60) / 60;
+      const a1 = anchors[segIdx];
+      const a2 = anchors[(segIdx + 1) % 6];
+      const blendedColor = mixHex(a1.color, a2.color, t);
+
+      return {
+        key: best.key,
+        name: best.name,
+        color: bestD <= 14 ? best.color : blendedColor,
+        sectorColor: best.color,
+        angleRad,
+        angleDeg,
+        balanceFactor: Math.min(1, mag / 0.12),
+        mag,
+        mix: en,
+        isCenter: false
+      };
+    }
+
+    function getEnergyFilterChoices(cfg = charConfig) {
+      return [
+        ...getEnergyWheelAnchors(cfg).map(a => ({ key: a.key, name: a.name, color: a.color })),
+        { key: "equilibrio", name: "Equilibrio", color: "#f8fafc" }
+      ];
+    }
+
     function getEnergyMeta(energyType = "") {
-      const clean = String(energyType || "").trim();
-      const found = ENERGY_PRESETS.find(p => p.key.toLowerCase() === clean.toLowerCase());
-      if (found) return found;
-      if (!clean) return { key: "Sin definir", label: "Sin definir", icon: "✦", color: "#f0c36d" };
-      return { key: clean, label: clean, icon: "✧", color: "#34d399" };
+      const cfg = typeof charConfig !== "undefined" ? charConfig : defaultCharConfig();
+      const anchors = getEnergyWheelAnchors(cfg);
+      const q = String(energyType || "").trim().toLowerCase();
+      const found = anchors.find(a => a.key.toLowerCase() === q || a.name.toLowerCase() === q);
+      if (found) return { key: found.key, label: found.name, icon: found.primary ? "◈" : "✧", color: found.color };
+      if (q === "equilibrio") return { key: "equilibrio", label: "Equilibrio", icon: "✦", color: "#f8fafc" };
+      return { key: q || "arkora", label: energyType || "Arkora", icon: "✧", color: cfg.energies.primary.arkora.color };
+    }
+
+    // -----------------------------------------------------
+    // NORMALIZACIÓN DE VERSIONES Y PERSONAJES (MIGRACIÓN AUTO V3.0 -> V3.1)
+    // -----------------------------------------------------
+    function defaultStatsObj(cfg = charConfig) {
+      const s = {};
+      const base = Math.round(cfg.statMax * 0.5);
+      cfg.attributes.forEach(a => { s[a.id] = base; });
+      return s;
+    }
+
+    function normalizeVersion(raw, idx = 0, fallbackChar = {}, cfg = charConfig) {
+      const v = { ...(raw || {}) };
+      v.id = v.id || uid("ver");
+      v.code = String(v.code || `V${idx + 1}`).trim();
+      v.label = String(v.label || (idx === 0 ? "Inicial" : "")).trim();
+      v.eraId = v.eraId || (Array.isArray(fallbackChar.eraIds) ? (fallbackChar.eraIds[0] || "") : "");
+      v.status = String(v.status || fallbackChar.status || "Vivo").trim();
+      v.role = String(v.role || fallbackChar.role || "").trim();
+      v.summary = String(v.summary ?? fallbackChar.summary ?? "").trim();
+      v.image = String(v.image ?? "").trim();
+      v.notes = String(v.notes || "").trim();
+
+      const stats = {};
+      const rawStats = (v.stats && typeof v.stats === "object") ? v.stats : {};
+      cfg.attributes.forEach(attr => {
+        const val = rawStats[attr.id];
+        stats[attr.id] = (val === undefined || val === null || Number.isNaN(Number(val)))
+          ? Math.round(cfg.statMax * 0.5)
+          : clampNum(val, 0, cfg.statMax);
+      });
+      // Preservar claves de atributos extra por si el usuario editó la lista
+      Object.keys(rawStats).forEach(k => {
+        if (!(k in stats)) stats[k] = clampNum(rawStats[k], 0, cfg.statMax);
+      });
+      v.stats = stats;
+
+      v.energy = normalizeEnergyMix(v.energy || energyTypeStringToMix(fallbackChar.energyType));
+      v.styles = Array.isArray(v.styles)
+        ? v.styles.map(x => String(x).trim()).filter(Boolean)
+        : (Array.isArray(fallbackChar.specialties) ? fallbackChar.specialties.map(x => String(x).trim()).filter(Boolean) : []);
+      v.techniques = Array.isArray(v.techniques)
+        ? v.techniques.map(x => String(x).trim()).filter(Boolean)
+        : (Array.isArray(fallbackChar.abilities) ? fallbackChar.abilities.map(x => String(x).trim()).filter(Boolean) : []);
+      return v;
     }
 
     function normalizeCharacter(raw) {
-      const c = { ...raw };
+      const cfg = (typeof charConfig !== "undefined" && charConfig) ? charConfig : defaultCharConfig();
+      const c = { ...(raw || {}) };
       c.id = c.id || uid("char");
       c.name = String(c.name || "").trim();
       c.alias = String(c.alias || "").trim();
-      c.energyType = String(c.energyType || "Bakora").trim();
-      c.energyColor = c.energyColor || getEnergyMeta(c.energyType).color;
-      c.role = String(c.role || "").trim();
       c.faction = String(c.faction || "").trim();
-      c.status = String(c.status || "Vivo").trim();
-      c.eraIds = Array.isArray(c.eraIds) ? c.eraIds.filter(Boolean) : (c.eraId ? [c.eraId] : []);
-      c.abilities = Array.isArray(c.abilities) ? c.abilities.map(x => String(x).trim()).filter(Boolean) : [];
-      c.specialties = Array.isArray(c.specialties) ? c.specialties.map(x => String(x).trim()).filter(Boolean) : [];
-      c.summary = String(c.summary || "").trim();
       c.bio = String(c.bio || "").trim();
       c.image = String(c.image || "").trim();
       c.isHidden = !!c.isHidden;
+
+      if (Array.isArray(c.versions) && c.versions.length > 0) {
+        c.versions = c.versions.map((v, i) => normalizeVersion(v, i, c, cfg));
+      } else {
+        // Migración automática desde ficha v3.0 sin versiones
+        const v1 = normalizeVersion({
+          id: uid("ver"),
+          code: "V1",
+          label: "Inicial",
+          eraId: Array.isArray(c.eraIds) ? (c.eraIds[0] || "") : (c.eraId || ""),
+          status: c.status || "Vivo",
+          role: c.role || "",
+          summary: c.summary || "",
+          image: c.image || "",
+          energy: energyTypeStringToMix(c.energyType),
+          styles: Array.isArray(c.specialties) ? c.specialties : [],
+          techniques: Array.isArray(c.abilities) ? c.abilities : [],
+          notes: ""
+        }, 0, c, cfg);
+        c.versions = [v1];
+      }
+
+      if (!c.defaultVersionId || !c.versions.some(v => v.id === c.defaultVersionId)) {
+        c.defaultVersionId = c.versions[c.versions.length - 1].id;
+      }
+
+      // Sincronizar campos espejo en raíz para búsqueda rápida y compatibilidad
+      const activeVer = c.versions.find(v => v.id === c.defaultVersionId) || c.versions[0];
+      const ep = computeEnergyProfile(activeVer.energy, cfg);
+      c.energyType = ep.name;
+      c.energyKey = ep.key;
+      c.energyColor = ep.color;
+      c.status = activeVer.status;
+      c.role = activeVer.role;
+      c.summary = activeVer.summary;
+      const eraSet = new Set(Array.isArray(c.eraIds) ? c.eraIds.filter(Boolean) : []);
+      c.versions.forEach(v => { if (v.eraId) eraSet.add(v.eraId); });
+      c.eraIds = [...eraSet];
+      if (!c.image) {
+        const withImg = c.versions.find(v => v.image);
+        if (withImg) c.image = withImg.image;
+      }
       return c;
     }
 
+    function getDisplayVersion(ch, verId = null) {
+      if (!ch || !Array.isArray(ch.versions) || !ch.versions.length) return null;
+      if (verId) {
+        const found = ch.versions.find(v => v.id === verId);
+        if (found) return found;
+      }
+      return ch.versions.find(v => v.id === ch.defaultVersionId) || ch.versions[ch.versions.length - 1];
+    }
+
+    function getVersionPortrait(ch, ver) {
+      if (ver?.image) return ver.image;
+      if (ch?.image) return ch.image;
+      const any = (ch?.versions || []).find(v => v.image);
+      return any ? any.image : "";
+    }
+
+    // =====================================================
+    // RENDERIZADORES SVG: RADAR CHART & RUEDA ENERGÉTICA
+    // =====================================================
+    function renderRadarSvg(stats, compareStats = null, accentColor = "#facc15", cfg = charConfig) {
+      const attrs = cfg.attributes;
+      const maxV = cfg.statMax || 100;
+      const n = attrs.length;
+      const cx = 160, cy = 136, R = 84;
+      const ringLevels = [0.25, 0.5, 0.75, 1];
+
+      const pt = (idx, ratio) => {
+        const ang = (-Math.PI / 2) + (idx * 2 * Math.PI) / n;
+        return { x: cx + Math.cos(ang) * R * ratio, y: cy + Math.sin(ang) * R * ratio, ang };
+      };
+
+      const polyStr = (statMap) => attrs.map((a, i) => {
+        const v = clampNum(statMap?.[a.id] ?? 0, 0, maxV);
+        const p = pt(i, v / maxV);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }).join(" ");
+
+      let parts = [`<svg viewBox="0 0 320 272" xmlns="http://www.w3.org/2000/svg">`];
+
+      // Anillos concéntricos poligonales
+      ringLevels.forEach((lv, ri) => {
+        const pts = attrs.map((_, i) => {
+          const p = pt(i, lv);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(" ");
+        parts.push(`<polygon points="${pts}" fill="${ri === 3 ? 'rgba(255,255,255,0.03)' : 'none'}" stroke="rgba(148,163,255,${ri === 3 ? 0.34 : 0.16})" stroke-width="${ri === 3 ? 1.3 : 1}" />`);
+      });
+
+      // Ejes radiales
+      attrs.forEach((_, i) => {
+        const p = pt(i, 1);
+        parts.push(`<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="rgba(148,163,255,0.2)" stroke-width="1" />`);
+      });
+
+      // Polígono comparativo fantasma (versión anterior)
+      if (compareStats) {
+        parts.push(`<polygon points="${polyStr(compareStats)}" fill="rgba(226,232,240,0.09)" stroke="rgba(226,232,240,0.68)" stroke-width="1.6" stroke-dasharray="4 4" />`);
+      }
+
+      // Polígono activo
+      parts.push(`<polygon points="${polyStr(stats)}" fill="${esc(accentColor)}" fill-opacity="0.28" stroke="${esc(accentColor)}" stroke-width="2.4" stroke-linejoin="round" />`);
+
+      // Vértices luminosos + etiquetas
+      attrs.forEach((a, i) => {
+        const v = clampNum(stats?.[a.id] ?? 0, 0, maxV);
+        const vp = pt(i, v / maxV);
+        const lp = pt(i, 1.24);
+        const anchor = Math.abs(Math.cos(lp.ang)) < 0.22 ? "middle" : (Math.cos(lp.ang) > 0 ? "start" : "end");
+        const ly = lp.y + (Math.sin(lp.ang) < -0.6 ? -2 : (Math.sin(lp.ang) > 0.6 ? 6 : 2));
+        parts.push(`<circle cx="${vp.x.toFixed(1)}" cy="${vp.y.toFixed(1)}" r="3.8" fill="${esc(accentColor)}" stroke="#fff" stroke-width="1.2" />`);
+        parts.push(`<text x="${lp.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="#e2e8f0" font-size="11" font-weight="600">${esc(a.name)}</text>`);
+        parts.push(`<text x="${lp.x.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anchor}" fill="${esc(accentColor)}" font-size="10.5" font-weight="800">${Math.round(v)}</text>`);
+      });
+
+      parts.push(`</svg>`);
+      return parts.join("");
+    }
+
+    function renderEnergyWheelSvg(energyMix, compareMix = null, uidSuffix = "w", cfg = charConfig) {
+      const cx = 170, cy = 142, R = 82;
+      const prof = computeEnergyProfile(energyMix, cfg);
+      const anchors = getEnergyWheelAnchors(cfg);
+
+      // Posición del punto actual
+      const dotR = prof.isCenter ? 0 : (prof.mix.potential / 100) * R * prof.balanceFactor;
+      const dotX = cx + Math.cos(prof.angleRad) * dotR;
+      const dotY = cy + Math.sin(prof.angleRad) * dotR;
+      const orbSize = 5.5 + (prof.mix.potential / 100) * 4.5;
+
+      // Posición fantasma comparativa
+      let compHtml = "";
+      if (compareMix) {
+        const cp = computeEnergyProfile(compareMix, cfg);
+        const cR = cp.isCenter ? 0 : (cp.mix.potential / 100) * R * cp.balanceFactor;
+        const cX = cx + Math.cos(cp.angleRad) * cR;
+        const cY = cy + Math.sin(cp.angleRad) * cR;
+        compHtml = `
+          <line x1="${cX.toFixed(1)}" y1="${cY.toFixed(1)}" x2="${dotX.toFixed(1)}" y2="${dotY.toFixed(1)}" stroke="rgba(255,255,255,0.68)" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="${cX.toFixed(1)}" cy="${cY.toFixed(1)}" r="5" fill="rgba(15,23,42,0.85)" stroke="rgba(226,232,240,0.85)" stroke-width="1.6" stroke-dasharray="2 2" />
+        `;
+      }
+
+      // Arcos cromáticos de los 6 sectores (60° cada uno)
+      const arcPath = (degStart, degEnd, rad) => {
+        const r1 = (degStart * Math.PI) / 180;
+        const r2 = (degEnd * Math.PI) / 180;
+        const x1 = cx + Math.cos(r1) * rad;
+        const y1 = cy + Math.sin(r1) * rad;
+        const x2 = cx + Math.cos(r2) * rad;
+        const y2 = cy + Math.sin(r2) * rad;
+        return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rad} ${rad} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      };
+
+      let parts = [`<svg viewBox="0 0 340 284" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ewOrb_${uidSuffix}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${prof.color}" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="${prof.color}" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="${prof.color}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>`];
+
+      // Cuñas de color suaves de fondo por sector
+      anchors.forEach(an => {
+        const r1 = ((an.deg - 30) * Math.PI) / 180;
+        const r2 = ((an.deg + 30) * Math.PI) / 180;
+        const x1 = cx + Math.cos(r1) * R;
+        const y1 = cy + Math.sin(r1) * R;
+        const x2 = cx + Math.cos(r2) * R;
+        const y2 = cy + Math.sin(r2) * R;
+        parts.push(`<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${esc(an.color)}" fill-opacity="${an.primary ? 0.14 : 0.09}" />`);
+        parts.push(`<path d="${arcPath(an.deg - 29, an.deg + 29, R)}" fill="none" stroke="${esc(an.color)}" stroke-width="${an.primary ? 5.2 : 3.8}" stroke-linecap="round" opacity="0.9" />`);
+      });
+
+      // Anillos de Potencial (25, 50, 75, 100)
+      [0.25, 0.5, 0.75].forEach(lv => {
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${(R * lv).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="3 4" />`);
+      });
+
+      // Triángulo interno uniendo las 3 primarias (visualiza las mezclas secundarias)
+      const pPts = anchors.filter(a => a.primary).map(a => {
+        const r = (a.deg * Math.PI) / 180;
+        return `${(cx + Math.cos(r) * R).toFixed(1)},${(cy + Math.sin(r) * R).toFixed(1)}`;
+      }).join(" ");
+      parts.push(`<polygon points="${pPts}" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" />`);
+
+      // Líneas divisorias sutiles y nodos del perímetro + etiquetas
+      anchors.forEach(an => {
+        const rad = (an.deg * Math.PI) / 180;
+        const px = cx + Math.cos(rad) * R;
+        const py = cy + Math.sin(rad) * R;
+        const lx = cx + Math.cos(rad) * (R + (an.primary ? 24 : 26));
+        const ly = cy + Math.sin(rad) * (R + (an.primary ? 22 : 24));
+        const anchor = Math.abs(Math.cos(rad)) < 0.25 ? "middle" : (Math.cos(rad) > 0 ? "start" : "end");
+        const shortName = an.name.replace(/^Energía\s+(del\s+|de\s+|la\s+)?/i, "");
+        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${an.primary ? 5 : 3.8}" fill="${esc(an.color)}" stroke="#060714" stroke-width="1.3" />`);
+        parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" fill="${esc(an.color)}" font-size="${an.primary ? 11.5 : 10}" font-weight="${an.primary ? 800 : 700}">${esc(shortName)}</text>`);
+      });
+
+      // Vector y orbe del personaje
+      if (!prof.isCenter) {
+        parts.push(`<line x1="${cx}" y1="${cy}" x2="${dotX.toFixed(1)}" y2="${dotY.toFixed(1)}" stroke="${prof.color}" stroke-width="2" opacity="0.72" />`);
+      }
+      parts.push(compHtml);
+      parts.push(`<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="${(orbSize * 2.5).toFixed(1)}" fill="url(#ewOrb_${uidSuffix})" />`);
+      parts.push(`<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="${orbSize.toFixed(1)}" fill="${prof.color}" stroke="#ffffff" stroke-width="1.8" />`);
+
+      // Punto de equilibrio central
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="2.2" fill="rgba(255,255,255,0.55)" />`);
+
+      parts.push(`</svg>`);
+      return parts.join("");
+    }
 
     // Layout Constants (virtual px)
     const CANVAS_W = 1220;
@@ -1611,15 +2431,16 @@
     let initialLoadDone = false;
     let ensuredEraBreaksOnce = false;
     let activeTab = "tree"; // "tree" | "characters"
+    let charConfig = defaultCharConfig();
     let eras = [];
     let arcs = [];
     let events = [];
     let characters = [];
+    let charFilters = { search: "", energy: "", style: "", eraId: "" };
     let pinHash = "";
     let isUnlocked = false;
     let moveMode = false;
     let showHidden = true;
-    let charFilters = { search: "", energy: "", eraId: "" };
     let showAllProphecies = false;
     let focusProphecyId = "";
     let zoom = 1;
@@ -1678,16 +2499,17 @@
 
     function saveLocalMirror() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, pinHash, savedAt: Date.now() }));
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, charConfig, pinHash, savedAt: Date.now() }));
       } catch (e) {}
     }
 
     function loadLocalMirror() {
       try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v2") || localStorage.getItem("zykora_timeline_cache_v1");
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v3") || localStorage.getItem("zykora_timeline_cache_v2") || localStorage.getItem("zykora_timeline_cache_v1");
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
+          charConfig = normalizeCharConfig(parsed.charConfig);
           eras = parsed.eras;
           arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
           events = parsed.events.map(normalizeEvent);
@@ -2007,9 +2829,11 @@
         onSnapshot(cfgRef, (snap) => {
           if (snap.exists()) {
             const data = snap.data();
+            if (data.charConfig) charConfig = normalizeCharConfig(data.charConfig);
             eras = Array.isArray(data.eras) ? data.eras : [];
             arcs = Array.isArray(data.arcs) ? data.arcs : [];
             if (data.pinHash) pinHash = data.pinHash;
+            characters = characters.map(normalizeCharacter);
             saveLocalMirror();
             renderAll();
           }
@@ -2072,6 +2896,7 @@
         await setDoc(doc(db, ...CONFIG_PATH), {
           eras,
           arcs,
+          charConfig,
           pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
           initialized: true,
           updatedAt: Date.now()
@@ -2215,6 +3040,7 @@
           firstBatch.set(doc(db, ...CONFIG_PATH), {
             eras,
             arcs,
+            charConfig,
             pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
             initialized: true,
             updatedAt: Date.now()
@@ -2372,21 +3198,8 @@
     }
 
     // =====================================================
-    // FASE 2: APARTADO DE PERSONAJES (GRILLA, FICHA Y FORM)
+    // FASE 2 (v3.1): PERSONAJES — RADAR, RUEDA ENERGÉTICA, ESTILO Y VERSIONES
     // =====================================================
-    function getAvailableEnergyTypes() {
-      const list = ENERGY_PRESETS.map(p => ({ ...p }));
-      const known = new Set(list.map(p => p.key.toLowerCase()));
-      characters.forEach(c => {
-        const k = (c.energyType || "").trim();
-        if (k && !known.has(k.toLowerCase())) {
-          known.add(k.toLowerCase());
-          list.push({ key: k, label: k, icon: "✧", color: c.energyColor || "#34d399" });
-        }
-      });
-      return list;
-    }
-
     function renderCharactersView() {
       const wrap = $("chars-inner");
       if (!wrap) return;
@@ -2395,37 +3208,49 @@
       const q = (charFilters.search || "").trim().toLowerCase();
 
       const filtered = visiblePool.filter(c => {
-        if (charFilters.energy && c.energyType.toLowerCase() !== charFilters.energy.toLowerCase()) return false;
+        const dv = getDisplayVersion(c);
+        const ep = computeEnergyProfile(dv?.energy, charConfig);
+        if (charFilters.energy && ep.key !== charFilters.energy) return false;
         if (charFilters.eraId && !(c.eraIds || []).includes(charFilters.eraId)) return false;
+        if (charFilters.style && !(c.versions || []).some(v => (v.styles || []).some(s => s.toLowerCase() === charFilters.style.toLowerCase()))) return false;
         if (q) {
-          const hay = `${c.name} ${c.alias} ${c.role} ${c.faction} ${c.energyType} ${c.summary} ${c.bio} ${(c.abilities || []).join(" ")} ${(c.specialties || []).join(" ")}`.toLowerCase();
+          const allVerText = (c.versions || []).map(v => `${v.code} ${v.label} ${v.role} ${v.summary} ${(v.styles || []).join(" ")} ${(v.techniques || []).join(" ")}`).join(" ");
+          const hay = `${c.name} ${c.alias} ${c.faction} ${ep.name} ${c.bio} ${allVerText}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      const energies = getAvailableEnergyTypes();
+      const energyChoices = getEnergyFilterChoices(charConfig);
       const orderedEras = sortedEras();
+      const styleChoices = charConfig.styles || [];
       const unlinkedNames = isUnlocked ? getUnregisteredEventCharNames() : [];
 
-      // Preservar foco y cursor del buscador si el usuario está escribiendo
       const activeEl = document.activeElement;
       const wasSearchFocused = activeEl && activeEl.id === "char-search-box";
       const selStart = wasSearchFocused ? activeEl.selectionStart : null;
+      const hasAnyCharFlt = !!(charFilters.search || charFilters.energy || charFilters.eraId || charFilters.style);
 
       wrap.innerHTML = `
         <div class="char-search-row">
-          <input id="char-search-box" class="char-search-input" type="text" placeholder="🔍 Buscar personaje, energía, habilidad o especialidad..." value="${esc(charFilters.search)}" />
-          ${(charFilters.search || charFilters.energy || charFilters.eraId) ? `<button id="char-reset-flt" class="btn" style="padding:0 12px;">✕</button>` : ""}
+          <input id="char-search-box" class="char-search-input" type="text" placeholder="🔍 Buscar personaje, energía, estilo o técnica..." value="${esc(charFilters.search)}" />
+          ${hasAnyCharFlt ? `<button id="char-reset-flt" class="btn" style="padding:0 12px;">✕</button>` : ""}
         </div>
 
         <div class="char-filter-strip" aria-label="Filtrar por energía">
-          <button class="c-pill ${!charFilters.energy ? "active" : ""}" data-cf-energy="">⚡ Todas</button>
-          ${energies.map(en => `
-            <button class="c-pill ${charFilters.energy.toLowerCase() === en.key.toLowerCase() ? "active" : ""}" data-cf-energy="${esc(en.key)}">
+          <button class="c-pill ${!charFilters.energy ? "active" : ""}" data-cf-energy="">◈ Todas</button>
+          ${energyChoices.map(en => `
+            <button class="c-pill ${charFilters.energy === en.key ? "active" : ""}" data-cf-energy="${esc(en.key)}">
               <span class="dot" style="background:${esc(en.color)}"></span>
-              <span>${esc(en.icon)} ${esc(en.label)}</span>
+              <span>${esc(en.name.replace(/^Energía\s+(del\s+)?/i, ""))}</span>
             </button>
+          `).join("")}
+        </div>
+
+        <div class="char-filter-strip" aria-label="Filtrar por estilo">
+          <button class="c-pill ${!charFilters.style ? "active" : ""}" data-cf-style="">🎯 Todos estilos</button>
+          ${styleChoices.map(st => `
+            <button class="c-pill ${charFilters.style === st ? "active" : ""}" data-cf-style="${esc(st)}">${esc(st)}</button>
           `).join("")}
         </div>
 
@@ -2441,7 +3266,10 @@
 
         <div class="char-meta-bar">
           <span>Mostrando <strong>${filtered.length}</strong> de ${visiblePool.length} personaje(s)</span>
-          ${isUnlocked ? `<button id="char-quick-new" class="chip-btn unlocked" style="height:28px;font-size:11px;">＋ Nuevo</button>` : ""}
+          <div style="display:flex;gap:5px;">
+            ${isUnlocked ? `<button id="char-cfg-quick" class="chip-btn" style="height:28px;font-size:11px;" title="Editar atributos, energías y estilos">⚙️</button>` : ""}
+            ${isUnlocked ? `<button id="char-quick-new" class="chip-btn unlocked" style="height:28px;font-size:11px;">＋ Nuevo</button>` : ""}
+          </div>
         </div>
 
         ${unlinkedNames.length ? `
@@ -2456,24 +3284,30 @@
         ${filtered.length ? `
           <div class="char-grid">
             ${filtered.map(ch => {
-              const eMeta = getEnergyMeta(ch.energyType);
-              const col = ch.energyColor || eMeta.color;
+              const dv = getDisplayVersion(ch);
+              const ep = computeEnergyProfile(dv?.energy, charConfig);
+              const col = ep.color;
+              const portrait = getVersionPortrait(ch, dv);
               const evCount = getEventsForCharacter(ch).length;
               const eraNames = (ch.eraIds || []).map(id => eras.find(e => e.id === id)?.name).filter(Boolean);
-              const previewTags = [...(ch.specialties || []).slice(0, 2), ...(ch.abilities || []).slice(0, 1)].slice(0, 3);
+              const previewTags = [...(dv?.styles || []).slice(0, 2), ...(dv?.techniques || []).slice(0, 1)].slice(0, 3);
+              const verCount = (ch.versions || []).length;
+              const shortEn = ep.name.replace(/^Energía\s+(del\s+)?/i, "");
               return `
                 <article class="char-card ${ch.isHidden ? "is-hidden-char" : ""}" data-char-id="${esc(ch.id)}" style="--char-color:${esc(col)};">
                   <div class="char-portrait-wrap">
-                    ${ch.image
-                      ? `<img src="${esc(ch.image)}" alt="${esc(ch.name)}" loading="lazy" />`
+                    ${portrait
+                      ? `<img src="${esc(portrait)}" alt="${esc(ch.name)}" loading="lazy" />`
                       : `<div class="char-monogram">${esc(getInitials(ch.name))}</div>`}
-                    <span class="char-energy-badge">${esc(eMeta.icon)} ${esc(ch.energyType || "Sin definir")}</span>
+                    <span class="char-energy-badge">${esc(shortEn)}</span>
                     ${ch.isHidden ? `<span class="char-hidden-badge" title="Personaje oculto">👁️‍🗨️</span>` : ""}
+                    <span class="char-pot-badge">Pot. ${ep.mix.potential}%</span>
+                    <span class="char-ver-badge">${esc(dv?.code || "V1")}${verCount > 1 ? ` · ${verCount}` : ""}</span>
                   </div>
                   <div class="char-card-body">
                     <div class="char-name">${esc(ch.name)}</div>
                     ${ch.alias ? `<div class="char-alias">${esc(ch.alias)}</div>` : ""}
-                    ${(ch.role || ch.faction) ? `<div class="char-role-line">${esc([ch.role, ch.faction].filter(Boolean).join(" · "))}</div>` : ""}
+                    ${(dv?.role || ch.faction) ? `<div class="char-role-line">${esc([dv?.role, ch.faction].filter(Boolean).join(" · "))}</div>` : ""}
                     ${previewTags.length ? `<div class="char-chips-mini">${previewTags.map(t => `<span class="char-chip-mini">${esc(t)}</span>`).join("")}</div>` : ""}
                     <div class="char-card-footer">
                       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${eraNames.length ? esc(eraNames[0] + (eraNames.length > 1 ? ` +${eraNames.length - 1}` : "")) : "Sin Era"}</span>
@@ -2492,8 +3326,8 @@
             </div>
             <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;line-height:1.45;">
               ${characters.length === 0
-                ? "Creá la primera ficha con su tipo de energía (Bakora, Hakora, Ánima...), habilidades, especialidades, era y retrato."
-                : "Probá limpiar la búsqueda o cambiar la Era/Energía seleccionada."}
+                ? "Creá la primera ficha con Radar de atributos, Rueda Energética (Arkora, Bakora, Hakora + Potencial), Estilo, Técnicas y Versiones (V1, V2...)."
+                : "Probá limpiar la búsqueda o cambiar los filtros seleccionados."}
             </p>
             ${characters.length === 0
               ? `<button id="char-empty-add" class="btn btn-primary">＋ Crear primer personaje</button>`
@@ -2512,28 +3346,24 @@
         renderCharactersView();
       });
 
-      wrap.querySelector("#char-reset-flt")?.addEventListener("click", () => {
-        charFilters = { search: "", energy: "", eraId: "" };
+      const resetAllCharFlt = () => {
+        charFilters = { search: "", energy: "", style: "", eraId: "" };
         renderCharactersView();
-      });
-      wrap.querySelector("#char-empty-reset")?.addEventListener("click", () => {
-        charFilters = { search: "", energy: "", eraId: "" };
-        renderCharactersView();
-      });
+      };
+      wrap.querySelector("#char-reset-flt")?.addEventListener("click", resetAllCharFlt);
+      wrap.querySelector("#char-empty-reset")?.addEventListener("click", resetAllCharFlt);
+      wrap.querySelector("#char-cfg-quick")?.addEventListener("click", openCharacterConfigModal);
       wrap.querySelector("#char-quick-new")?.addEventListener("click", () => openCharacterForm());
       wrap.querySelector("#char-empty-add")?.addEventListener("click", () => openCharacterForm());
 
       wrap.querySelectorAll("[data-cf-energy]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          charFilters.energy = btn.dataset.cfEnergy;
-          renderCharactersView();
-        });
+        btn.addEventListener("click", () => { charFilters.energy = btn.dataset.cfEnergy; renderCharactersView(); });
+      });
+      wrap.querySelectorAll("[data-cf-style]").forEach(btn => {
+        btn.addEventListener("click", () => { charFilters.style = btn.dataset.cfStyle; renderCharactersView(); });
       });
       wrap.querySelectorAll("[data-cf-era]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          charFilters.eraId = btn.dataset.cfEra;
-          renderCharactersView();
-        });
+        btn.addEventListener("click", () => { charFilters.eraId = btn.dataset.cfEra; renderCharactersView(); });
       });
       wrap.querySelectorAll("[data-create-from-tag]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2548,62 +3378,145 @@
       });
     }
 
-    function openCharacterDetail(charId) {
+    function openCharacterDetail(charId, selectedVerId = null, compareVerId = "") {
       const ch = characters.find(x => x.id === charId);
       if (!ch) return;
-      const eMeta = getEnergyMeta(ch.energyType);
-      const col = ch.energyColor || eMeta.color;
-      const linkedEvents = getEventsForCharacter(ch);
-      const charEras = (ch.eraIds || []).map(id => eras.find(e => e.id === id)).filter(Boolean);
+      const ver = getDisplayVersion(ch, selectedVerId);
+      const compVer = compareVerId && compareVerId !== ver.id ? ch.versions.find(v => v.id === compareVerId) : null;
 
-      openSheet(`${eMeta.icon} ${ch.name}`, `
+      const ep = computeEnergyProfile(ver.energy, charConfig);
+      const col = ep.color;
+      const pCfg = charConfig.energies.primary;
+      const portrait = getVersionPortrait(ch, ver);
+      const linkedEvents = getEventsForCharacter(ch);
+      const verEra = eras.find(e => e.id === ver.eraId);
+      const isMainVer = ch.defaultVersionId === ver.id;
+
+      const deltasHtml = compVer ? `
+        <div class="stat-deltas-grid">
+          ${charConfig.attributes.map(a => {
+            const cur = Math.round(clampNum(ver.stats?.[a.id] ?? 0, 0, charConfig.statMax));
+            const prev = Math.round(clampNum(compVer.stats?.[a.id] ?? 0, 0, charConfig.statMax));
+            const diff = cur - prev;
+            const cls = diff > 0 ? "delta-up" : (diff < 0 ? "delta-down" : "delta-eq");
+            const txt = diff > 0 ? `▲ +${diff}` : (diff < 0 ? `▼ ${diff}` : `= 0`);
+            return `<div class="stat-delta-item"><span>${esc(a.name)}</span><span class="${cls}">${prev} → ${cur} (${txt})</span></div>`;
+          }).join("")}
+        </div>
+      ` : "";
+
+      const potDiffHtml = compVer ? (() => {
+        const d = Math.round(ver.energy.potential - compVer.energy.potential);
+        const cls = d > 0 ? "delta-up" : (d < 0 ? "delta-down" : "delta-eq");
+        return ` <span class="${cls}" style="font-size:11px;">(${d > 0 ? `+${d}` : d}% vs ${esc(compVer.code)})</span>`;
+      })() : "";
+
+      openSheet(`${ch.name} · ${ver.code}`, `
+        <div class="version-tabs-bar" aria-label="Versiones de ${esc(ch.name)}">
+          ${ch.versions.map(v => `
+            <button class="ver-pill ${v.id === ver.id ? "active" : ""}" data-switch-ver="${esc(v.id)}">
+              ${ch.defaultVersionId === v.id ? "★ " : ""}${esc(v.code)}${v.label ? ` · ${esc(v.label)}` : ""}
+            </button>
+          `).join("")}
+          ${isUnlocked ? `<button class="ver-pill add-ver" id="act-dup-ver">＋ Nueva versión</button>` : ""}
+        </div>
+
+        ${ch.versions.length > 1 ? `
+          <div class="compare-row">
+            <span>👻 Comparar con:</span>
+            <select id="det-compare-sel">
+              <option value="">Ninguna</option>
+              ${ch.versions.filter(v => v.id !== ver.id).map(v => `
+                <option value="${esc(v.id)}" ${compareVerId === v.id ? "selected" : ""}>${esc(v.code)}${v.label ? ` · ${esc(v.label)}` : ""}</option>
+              `).join("")}
+            </select>
+          </div>
+        ` : ""}
+
         <div class="char-detail-header" style="--char-color:${esc(col)};">
-          ${ch.image
-            ? `<img src="${esc(ch.image)}" id="char-img-zoom" class="char-detail-avatar" alt="${esc(ch.name)}" />`
+          ${portrait
+            ? `<img src="${esc(portrait)}" id="char-img-zoom" class="char-detail-avatar" alt="${esc(ch.name)}" />`
             : `<div class="char-detail-monogram">${esc(getInitials(ch.name))}</div>`}
           <div style="min-width:0; flex:1;">
             <div style="font-family:'Cinzel',serif; font-size:17px; font-weight:800; color:#fff; line-height:1.2;">${esc(ch.name)}</div>
             ${ch.alias ? `<div style="font-size:12px; color:${esc(col)}; font-weight:600; margin-top:2px;">${esc(ch.alias)}</div>` : ""}
             <div class="detail-meta" style="margin:7px 0 0;">
-              <span class="meta-pill" style="border-color:${esc(col)}; color:${esc(col)};">${esc(eMeta.icon)} ${esc(ch.energyType || "Sin definir")}</span>
-              ${ch.status ? `<span class="meta-pill">${esc(ch.status)}</span>` : ""}
+              <span class="meta-pill" style="border-color:${esc(col)}; color:${esc(col)};">${esc(ep.name)}</span>
+              ${ver.status ? `<span class="meta-pill">${esc(ver.status)}</span>` : ""}
               ${ch.isHidden ? `<span class="meta-pill" style="border-color:var(--violet);color:#ddd6fe;">👁️ Oculto</span>` : ""}
             </div>
           </div>
         </div>
 
-        ${(ch.role || ch.faction || charEras.length) ? `
+        ${(ver.role || ch.faction || verEra) ? `
           <div class="detail-meta" style="margin-bottom:8px;">
-            ${ch.role ? `<span class="meta-pill">🎭 ${esc(ch.role)}</span>` : ""}
+            ${ver.role ? `<span class="meta-pill">🎭 ${esc(ver.role)}</span>` : ""}
             ${ch.faction ? `<span class="meta-pill">🏛 ${esc(ch.faction)}</span>` : ""}
-            ${charEras.map(er => `<span class="meta-pill" style="border-color:${esc(er.color || '#f0c36d')}88; color:${esc(er.color || '#f0c36d')};">🌌 ${esc(er.name)}</span>`).join("")}
+            ${verEra ? `<span class="meta-pill" style="border-color:${esc(verEra.color || '#f0c36d')}88; color:${esc(verEra.color || '#f0c36d')};">🌌 ${esc(verEra.name)}</span>` : ""}
           </div>
         ` : ""}
 
-        ${ch.summary ? `<p style="font-size:13.5px; line-height:1.5; color:#eef2ff; margin:6px 0 10px;">${esc(ch.summary)}</p>` : ""}
+        ${ver.summary ? `<p style="font-size:13.4px; line-height:1.5; color:#eef2ff; margin:6px 0 8px;">${esc(ver.summary)}</p>` : ""}
 
-        ${(ch.abilities || []).length ? `
-          <div class="detail-block" style="--char-color:${esc(col)};">
-            <div class="detail-block-title">⚡ Habilidades</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${ch.abilities.map(ab => `<span class="ability-pill">${esc(ab)}</span>`).join("")}
-            </div>
+        <!-- RADAR CHART DE ATRIBUTOS -->
+        <div class="viz-panel">
+          <div class="viz-title-row">
+            <span class="viz-title">📊 Atributos (${ver.code})</span>
+            <span style="font-size:10.5px;color:var(--text-muted);">Escala 0–${charConfig.statMax}${compVer ? ` · ┄ ${esc(compVer.code)}` : ""}</span>
           </div>
-        ` : ""}
+          <div class="viz-svg-box">${renderRadarSvg(ver.stats, compVer?.stats || null, col, charConfig)}</div>
+          ${deltasHtml}
+        </div>
 
-        ${(ch.specialties || []).length ? `
+        <!-- RUEDA ENERGÉTICA -->
+        <div class="viz-panel">
+          <div class="viz-title-row">
+            <span class="viz-title">◈ Rueda Energética</span>
+            <span style="font-size:11px;font-weight:700;color:${esc(col)};">${esc(ep.name)}</span>
+          </div>
+          <div class="energy-tri-bar">
+            <div class="energy-tri-seg" style="width:${ver.energy.arkora}%;background:${esc(pCfg.arkora.color)};"></div>
+            <div class="energy-tri-seg" style="width:${ver.energy.bakora}%;background:${esc(pCfg.bakora.color)};"></div>
+            <div class="energy-tri-seg" style="width:${ver.energy.hakora}%;background:${esc(pCfg.hakora.color)};"></div>
+          </div>
+          <div class="viz-svg-box">${renderEnergyWheelSvg(ver.energy, compVer?.energy || null, "det", charConfig)}</div>
+          <div class="energy-legend-mini">
+            <span class="en-leg-pill"><span class="energy-dot" style="background:${esc(pCfg.arkora.color)}"></span>${esc(pCfg.arkora.name)} ${ver.energy.arkora}%</span>
+            <span class="en-leg-pill"><span class="energy-dot" style="background:${esc(pCfg.bakora.color)}"></span>${esc(pCfg.bakora.name)} ${ver.energy.bakora}%</span>
+            <span class="en-leg-pill"><span class="energy-dot" style="background:${esc(pCfg.hakora.color)}"></span>${esc(pCfg.hakora.name)} ${ver.energy.hakora}%</span>
+            <span class="en-leg-pill" style="border-color:${esc(col)}88;">Potencial ${ver.energy.potential}%${potDiffHtml}</span>
+          </div>
+        </div>
+
+        ${(ver.styles || []).length ? `
           <div class="detail-block">
-            <div class="detail-block-title">🎯 Especialidades</div>
+            <div class="detail-block-title">🎯 Estilo</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${ch.specialties.map(sp => `<span class="specialty-pill">${esc(sp)}</span>`).join("")}
+              ${ver.styles.map(st => `<span class="style-pill-det">${esc(st)}</span>`).join("")}
             </div>
+          </div>
+        ` : ""}
+
+        ${(ver.techniques || []).length ? `
+          <div class="detail-block">
+            <div class="detail-block-title">⚡ Técnicas / Poderes propios</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${ver.techniques.map(tc => `<span class="tech-pill-det">${esc(tc)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${ver.notes ? `
+          <div class="detail-block" style="border-color:rgba(240,195,109,0.28);">
+            <div class="detail-block-title">📝 Notas de evolución (${esc(ver.code)})</div>
+            <p style="font-size:12.5px; line-height:1.5; color:#dbeafe; margin:0; white-space:pre-wrap;">${esc(ver.notes)}</p>
           </div>
         ` : ""}
 
         ${ch.bio ? `
           <div class="lore-box">
             <button class="lore-toggle" id="btn-char-bio-toggle">
-              <span>📜 Historia y Notas completas</span>
+              <span>📜 Historia general</span>
               <span id="char-bio-arrow">▼</span>
             </button>
             <div class="lore-content open" id="char-bio-content">${esc(ch.bio)}</div>
@@ -2630,24 +3543,34 @@
             <button class="btn btn-cosmic btn-full" style="margin-top:6px;" id="act-char-filter-tree">🔍 Ver recorrido completo en el Árbol</button>
           ` : `
             <p style="font-size:12px; color:var(--text-muted); margin:0; line-height:1.45;">
-              Todavía no aparece en ningún evento. Al crear o editar un evento en el Árbol, tocá <strong>+${esc(ch.name)}</strong> para vincularlo automáticamente.
+              Todavía no aparece en ningún evento. Al editar un evento del Árbol, tocá <strong>+${esc(ch.name)}</strong> para vincularlo.
             </p>
           `}
         </div>
 
         ${isUnlocked ? `
           <div class="quick-action-grid">
-            <button class="btn btn-primary" id="act-char-edit">✏️ Editar ficha</button>
+            <button class="btn btn-primary" id="act-char-edit">✏️ Editar ${esc(ver.code)}</button>
             <button class="btn" id="act-char-hidden">${ch.isHidden ? "👁️ Hacer Público" : "👁️‍🗨️ Hacer Oculto"}</button>
-            <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="act-char-del">🗑 Eliminar personaje</button>
+            ${!isMainVer ? `<button class="btn" style="grid-column:1 / -1;" id="act-char-setmain">★ Fijar ${esc(ver.code)} como versión principal en la grilla</button>` : ""}
+            <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="act-char-del">🗑 Eliminar personaje completo</button>
           </div>
         ` : `
           <div class="section-divider"></div>
-          <button class="btn btn-full" id="act-char-unlock">🔒 Desbloquear para editar esta ficha</button>
+          <button class="btn btn-full" id="act-char-unlock">🔒 Desbloquear para editar o crear versiones</button>
         `}
       `, (body) => {
+        body.querySelectorAll("[data-switch-ver]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const nextId = btn.dataset.switchVer;
+            openCharacterDetail(ch.id, nextId, compareVerId === nextId ? "" : compareVerId);
+          });
+        });
+        body.querySelector("#det-compare-sel")?.addEventListener("change", (e) => {
+          openCharacterDetail(ch.id, ver.id, e.target.value);
+        });
         body.querySelector("#char-img-zoom")?.addEventListener("click", () => {
-          $("lightbox-img").src = ch.image;
+          $("lightbox-img").src = portrait;
           $("lightbox").classList.add("open");
         });
         body.querySelector("#btn-char-bio-toggle")?.addEventListener("click", () => {
@@ -2661,10 +3584,7 @@
             closeSheet();
             activeTab = "tree";
             renderAll();
-            setTimeout(() => {
-              scrollToEvent(evId);
-              openEventDetail(evId);
-            }, 60);
+            setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 60);
           });
         });
         body.querySelector("#act-char-filter-tree")?.addEventListener("click", () => {
@@ -2680,248 +3600,662 @@
           body.querySelector("#act-char-unlock")?.addEventListener("click", openPinModal);
           return;
         }
-        body.querySelector("#act-char-edit").addEventListener("click", () => openCharacterForm({ editing: ch }));
+        body.querySelector("#act-dup-ver")?.addEventListener("click", async () => {
+          const nextNum = ch.versions.length + 1;
+          const cloned = normalizeVersion({
+            ...JSON.parse(JSON.stringify(ver)),
+            id: uid("ver"),
+            code: `V${nextNum}`,
+            label: `Evolución ${nextNum}`,
+            notes: ""
+          }, ch.versions.length, ch, charConfig);
+          const updated = normalizeCharacter({
+            ...ch,
+            versions: [...ch.versions, cloned],
+            defaultVersionId: cloned.id,
+            updatedAt: Date.now()
+          });
+          await persistCharacter(updated);
+          toast(`✨ ${cloned.code} creada a partir de ${ver.code}`);
+          openCharacterForm({ editing: updated, activeVerId: cloned.id });
+        });
+        body.querySelector("#act-char-edit").addEventListener("click", () => openCharacterForm({ editing: ch, activeVerId: ver.id }));
+        body.querySelector("#act-char-setmain")?.addEventListener("click", async () => {
+          await persistCharacter({ ...ch, defaultVersionId: ver.id, updatedAt: Date.now() });
+          toast(`★ ${ver.code} fijada en la grilla`);
+          openCharacterDetail(ch.id, ver.id, compareVerId);
+        });
         body.querySelector("#act-char-hidden").addEventListener("click", async () => {
           const next = !ch.isHidden;
           await persistCharacter({ ...ch, isHidden: next, updatedAt: Date.now() });
           toast(next ? "👁️‍🗨️ Personaje marcado como Oculto" : "👁️ Personaje ahora es Público");
-          openCharacterDetail(ch.id);
+          openCharacterDetail(ch.id, ver.id, compareVerId);
         });
         body.querySelector("#act-char-del").addEventListener("click", async () => {
-          if (!confirm(`¿Eliminar la ficha de "${ch.name}"? (Los eventos de la línea de tiempo no se borrarán).`)) return;
+          if (!confirm(`¿Eliminar por completo a "${ch.name}" y todas sus versiones? (Los eventos no se borrarán).`)) return;
           await deleteCharacterById(ch.id);
           closeSheet();
-          toast("🗑 Ficha eliminada");
+          toast("🗑 Personaje eliminado");
         });
       });
     }
 
-    function openCharacterForm({ editing = null, preset = {} } = {}) {
+    function openCharacterForm({ editing = null, preset = {}, activeVerId = null } = {}) {
       if (!ensureUnlocked()) return;
-      const ch = editing ? normalizeCharacter(editing) : normalizeCharacter({
-        id: uid("char"),
-        name: preset.name || "",
-        alias: preset.alias || "",
-        energyType: preset.energyType || "Bakora",
-        energyColor: preset.energyColor || "#f59e0b",
-        role: preset.role || "",
-        faction: preset.faction || "",
-        status: preset.status || "Vivo",
-        eraIds: Array.isArray(preset.eraIds) ? preset.eraIds : (sortedEras().length ? [sortedEras()[0].id] : []),
-        abilities: preset.abilities || [],
-        specialties: preset.specialties || [],
-        summary: preset.summary || "",
-        bio: preset.bio || "",
-        image: preset.image || "",
-        isHidden: !!preset.isHidden
-      });
 
-      const isPresetEnergy = ENERGY_PRESETS.some(p => p.key.toLowerCase() === ch.energyType.toLowerCase());
-      let selectedColor = ch.energyColor || getEnergyMeta(ch.energyType).color;
-      let currentImage = ch.image || "";
-      let selectedEraIds = new Set(ch.eraIds || []);
+      const draft = editing
+        ? normalizeCharacter(JSON.parse(JSON.stringify(editing)))
+        : normalizeCharacter({
+            id: uid("char"),
+            name: preset.name || "",
+            alias: preset.alias || "",
+            faction: preset.faction || "",
+            bio: preset.bio || "",
+            isHidden: !!preset.isHidden,
+            versions: [{
+              id: uid("ver"),
+              code: "V1",
+              label: "Inicial",
+              eraId: Array.isArray(preset.eraIds) && preset.eraIds[0] ? preset.eraIds[0] : (sortedEras()[0]?.id || ""),
+              status: "Vivo",
+              role: "",
+              summary: "",
+              image: "",
+              stats: defaultStatsObj(charConfig),
+              energy: { arkora: 34, bakora: 33, hakora: 33, potential: 50 },
+              styles: [],
+              techniques: [],
+              notes: ""
+            }]
+          });
+
+      let curVerId = (activeVerId && draft.versions.some(v => v.id === activeVerId))
+        ? activeVerId
+        : (draft.defaultVersionId || draft.versions[0].id);
+
+      const lockedEnergies = new Set();
       const orderedEras = sortedEras();
 
-      openSheet(editing ? `Editar · ${ch.name}` : "Nuevo Personaje", `
-        <div class="field">
-          <label for="cf-name">Nombre del personaje *</label>
-          <input id="cf-name" type="text" placeholder="Ej.: Kaelen, Draxor..." value="${esc(ch.name)}" />
-        </div>
-        <div class="field">
-          <label for="cf-alias">Apodo / Título (opcional)</label>
-          <input id="cf-alias" type="text" placeholder="Ej.: El Portador del Alba, Heraldo de Kenora..." value="${esc(ch.alias)}" />
-        </div>
+      function syncDraftFromDOM(body) {
+        if (!body) return;
+        const nameEl = body.querySelector("#cf-name");
+        if (!nameEl) return;
+        draft.name = nameEl.value.trim();
+        draft.alias = body.querySelector("#cf-alias").value.trim();
+        draft.faction = body.querySelector("#cf-faction").value.trim();
+        draft.bio = body.querySelector("#cf-bio").value.trim();
+        draft.isHidden = body.querySelector("#cf-hidden").checked;
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="cf-energy">Tipo de Energía</label>
-            <select id="cf-energy">
-              ${ENERGY_PRESETS.map(p => `<option value="${esc(p.key)}" ${isPresetEnergy && ch.energyType.toLowerCase() === p.key.toLowerCase() ? "selected" : ""}>${esc(p.icon)} ${esc(p.label)}</option>`).join("")}
-              <option value="__custom__" ${!isPresetEnergy ? "selected" : ""}>✧ Otra energía...</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cf-status">Estado</label>
-            <select id="cf-status">
-              ${CHAR_STATUS_LIST.map(st => `<option value="${esc(st)}" ${ch.status === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
-            </select>
-          </div>
-        </div>
+        const v = draft.versions.find(x => x.id === curVerId);
+        if (!v) return;
+        v.code = body.querySelector("#cf-vcode").value.trim() || v.code;
+        v.label = body.querySelector("#cf-vlabel").value.trim();
+        v.eraId = body.querySelector("#cf-vera").value;
+        v.status = body.querySelector("#cf-vstatus").value;
+        v.role = body.querySelector("#cf-vrole").value.trim();
+        v.summary = body.querySelector("#cf-vsummary").value.trim();
+        v.notes = body.querySelector("#cf-vnotes").value.trim();
+        v.techniques = body.querySelector("#cf-vtech").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+        // stats, energy, styles, image se mantienen en tiempo real sobre v
+      }
 
-        <div class="field" id="cf-energy-custom-wrap" style="display:${!isPresetEnergy ? "block" : "none"};">
-          <label for="cf-energy-custom">Nombre de la energía personalizada</label>
-          <input id="cf-energy-custom" type="text" placeholder="Ej.: Bakora Oscuro, Eco Primordial..." value="${!isPresetEnergy ? esc(ch.energyType) : ""}" />
-        </div>
+      function renderFormSheet() {
+        const v = draft.versions.find(x => x.id === curVerId) || draft.versions[0];
+        curVerId = v.id;
+        const ep = computeEnergyProfile(v.energy, charConfig);
+        const pCfg = charConfig.energies.primary;
+        const curImg = v.image || "";
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="cf-role">Rol / Arquetipo</label>
-            <input id="cf-role" type="text" placeholder="Ej.: Protagonista, Antagonista..." value="${esc(ch.role)}" />
-          </div>
-          <div class="field">
-            <label for="cf-faction">Facción / Origen / Raza</label>
-            <input id="cf-faction" type="text" placeholder="Ej.: Orden del Sol, Territorio Sur..." value="${esc(ch.faction)}" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Era(s) a las que pertenece</label>
-          <div class="era-check-grid" id="cf-eras">
-            ${orderedEras.map(er => `
-              <button type="button" class="f-chip ${selectedEraIds.has(er.id) ? "active" : ""}" data-c-era="${esc(er.id)}" style="${selectedEraIds.has(er.id) ? `border-color:${esc(er.color || '#f0c36d')};` : ""}">
-                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${esc(er.color || '#f0c36d')};margin-right:4px;"></span>${esc(er.name)}
+        openSheet(editing ? `Editar · ${draft.name || "Personaje"}` : "Nuevo Personaje", `
+          <!-- VERSIONES -->
+          <div class="version-tabs-bar">
+            ${draft.versions.map(ver => `
+              <button type="button" class="ver-pill ${ver.id === curVerId ? "active" : ""}" data-fv-switch="${esc(ver.id)}">
+                ${draft.defaultVersionId === ver.id ? "★ " : ""}${esc(ver.code)}
               </button>
             `).join("")}
+            <button type="button" class="ver-pill add-ver" id="cf-add-ver">＋ Duplicar como V${draft.versions.length + 1}</button>
           </div>
-          <div class="hint">Podés seleccionar una o varias Eras si el personaje atraviesa más de una época.</div>
-        </div>
 
-        <div class="field">
-          <label for="cf-abilities">Habilidades (separadas por coma)</label>
-          <textarea id="cf-abilities" style="min-height:58px;" placeholder="Ej.: Canalización Bakora, Manipulación de gravedad, Paso etéreo...">${esc((ch.abilities || []).join(", "))}</textarea>
-        </div>
-
-        <div class="field">
-          <label for="cf-specialties">Especialidades (separadas por coma)</label>
-          <input id="cf-specialties" type="text" placeholder="Ej.: Combate cuerpo a cuerpo, Estrategia, Forja rúnica..." value="${esc((ch.specialties || []).join(", "))}" />
-        </div>
-
-        <div class="field">
-          <label for="cf-summary">Resumen breve (visible en la tarjeta)</label>
-          <textarea id="cf-summary" style="min-height:54px;" placeholder="1 o 2 líneas sobre quién es y qué busca...">${esc(ch.summary)}</textarea>
-        </div>
-
-        <div class="field">
-          <label for="cf-bio">Historia completa / Personalidad / Secretos</label>
-          <textarea id="cf-bio" style="min-height:92px;" placeholder="Desarrollá su origen, motivaciones, evolución, relaciones o secretos...">${esc(ch.bio)}</textarea>
-        </div>
-
-        <label class="toggle-card">
-          <div>
-            <div style="font-size:12.5px; font-weight:700; color:#e9d5ff;">👁️‍🗨️ Personaje Oculto / Secreto</div>
-            <div style="font-size:11px; color:var(--text-muted);">Se oculta cuando desactivás el ícono del ojo arriba (ideal para spoilers).</div>
+          <!-- DATOS COMPARTIDOS -->
+          <div class="field">
+            <label for="cf-name">Nombre del personaje *</label>
+            <input id="cf-name" type="text" placeholder="Ej.: Kaelen, Varkam, Kaelia..." value="${esc(draft.name)}" />
           </div>
-          <input id="cf-hidden" type="checkbox" ${ch.isHidden ? "checked" : ""} />
-        </label>
-
-        <div class="field">
-          <label>Color de energía / acento visual</label>
-          <div class="swatches" id="cf-swatches">
-            ${COLOR_SWATCHES.map(s => `<div class="swatch ${selectedColor.toLowerCase() === s.color.toLowerCase() ? "active" : ""}" data-col="${s.color}" title="${esc(s.name)}" style="background:${s.color}"></div>`).join("")}
-            <input type="color" id="cf-col-custom" value="${esc(selectedColor)}" style="width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer;" title="Color personalizado" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="cf-alias">Apodo / Título</label>
+              <input id="cf-alias" type="text" placeholder="Ej.: La Matriarca del Eco..." value="${esc(draft.alias)}" />
+            </div>
+            <div class="field">
+              <label for="cf-faction">Facción / Raza / Origen</label>
+              <input id="cf-faction" type="text" placeholder="Ej.: Zykorito, Consejo..." value="${esc(draft.faction)}" />
+            </div>
           </div>
-        </div>
 
-        <div class="field">
-          <label>Retrato o boceto del personaje (opcional)</label>
-          <div class="btn-row" style="margin-bottom:6px;">
-            <label class="btn" style="cursor:pointer;">
-              📷 Subir desde galería
-              <input id="cf-img-file" type="file" accept="image/*" style="display:none;" />
-            </label>
-            <button type="button" class="btn btn-danger" id="cf-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
+          <!-- CABECERA DE LA VERSIÓN ACTIVA -->
+          <div class="ver-edit-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+              <strong style="font-family:'Cinzel',serif;font-size:12.5px;color:var(--gold);">Editando versión ${esc(v.code)}</strong>
+              <div style="display:flex;gap:5px;">
+                ${draft.defaultVersionId !== v.id ? `<button type="button" class="chip-btn" style="height:26px;font-size:10.5px;" id="cf-set-default">★ Principal</button>` : `<span style="font-size:10.5px;color:var(--emerald);font-weight:700;">★ En grilla</span>`}
+                ${draft.versions.length > 1 ? `<button type="button" class="chip-btn hidden-off" style="height:26px;font-size:10.5px;" id="cf-del-ver">🗑 Borrar</button>` : ""}
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:8px;">
+                <label for="cf-vcode">Código</label>
+                <input id="cf-vcode" type="text" placeholder="V1" value="${esc(v.code)}" />
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="cf-vlabel">Etiqueta / Etapa</label>
+                <input id="cf-vlabel" type="text" placeholder="Ej.: Inicial, Post-guerra..." value="${esc(v.label)}" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:8px;">
+                <label for="cf-vera">Era de esta versión</label>
+                <select id="cf-vera">
+                  <option value="">— Sin Era —</option>
+                  ${orderedEras.map(er => `<option value="${esc(er.id)}" ${v.eraId === er.id ? "selected" : ""}>${esc(er.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="cf-vstatus">Estado</label>
+                <select id="cf-vstatus">
+                  ${CHAR_STATUS_LIST.map(st => `<option value="${esc(st)}" ${v.status === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="cf-vrole">Rol / Arquetipo</label>
+              <input id="cf-vrole" type="text" placeholder="Ej.: Protagonista, Antagonista, Mentor..." value="${esc(v.role)}" />
+            </div>
           </div>
-          <input id="cf-img-url" type="url" placeholder="...o pegá una URL de imagen https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
-          <div id="cf-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
-        </div>
 
-        <button id="cf-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar personaje en la nube</button>
-      `, (body) => {
-        const energySel = body.querySelector("#cf-energy");
-        const customWrap = body.querySelector("#cf-energy-custom-wrap");
-        energySel.addEventListener("change", () => {
-          const v = energySel.value;
-          customWrap.style.display = v === "__custom__" ? "block" : "none";
-          if (v !== "__custom__") {
-            const presetMeta = getEnergyMeta(v);
-            selectedColor = presetMeta.color;
-            body.querySelector("#cf-col-custom").value = selectedColor;
-            body.querySelectorAll("#cf-swatches .swatch").forEach(sw => {
-              sw.classList.toggle("active", sw.dataset.col.toLowerCase() === selectedColor.toLowerCase());
+          <!-- RADAR CHART DE ATRIBUTOS -->
+          <div class="viz-panel">
+            <div class="viz-title-row">
+              <span class="viz-title">📊 Radar de Atributos (0–${charConfig.statMax})</span>
+              <button type="button" class="chip-btn" style="height:26px;font-size:10.5px;" id="cf-open-cfg-1">⚙️ Ejes</button>
+            </div>
+            <div class="viz-svg-box" id="cf-radar-box">${renderRadarSvg(v.stats, null, ep.color, charConfig)}</div>
+            <div class="stat-editor-grid">
+              ${charConfig.attributes.map(a => {
+                const val = Math.round(clampNum(v.stats?.[a.id] ?? 0, 0, charConfig.statMax));
+                return `
+                  <div class="stat-slider-row">
+                    <span class="s-lbl" title="${esc(a.name)}">${esc(a.name)}</span>
+                    <input type="range" min="0" max="${charConfig.statMax}" step="1" value="${val}" data-stat-range="${esc(a.id)}" />
+                    <input type="number" class="num-mini" min="0" max="${charConfig.statMax}" value="${val}" data-stat-num="${esc(a.id)}" />
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- RUEDA ENERGÉTICA (100% EN 3 + POTENCIAL INDEPENDIENTE) -->
+          <div class="viz-panel">
+            <div class="viz-title-row">
+              <span class="viz-title">◈ Rueda Energética</span>
+              <span id="cf-en-dominant" style="font-size:11px;font-weight:700;color:${esc(ep.color)};">${esc(ep.name)}</span>
+            </div>
+
+            <div class="energy-tri-bar">
+              <div class="energy-tri-seg" id="cf-tri-arkora" style="width:${v.energy.arkora}%;background:${esc(pCfg.arkora.color)};"></div>
+              <div class="energy-tri-seg" id="cf-tri-bakora" style="width:${v.energy.bakora}%;background:${esc(pCfg.bakora.color)};"></div>
+              <div class="energy-tri-seg" id="cf-tri-hakora" style="width:${v.energy.hakora}%;background:${esc(pCfg.hakora.color)};"></div>
+            </div>
+
+            <div class="viz-svg-box" id="cf-wheel-box">${renderEnergyWheelSvg(v.energy, null, "form", charConfig)}</div>
+
+            <div style="margin-top:8px;">
+              ${["arkora", "bakora", "hakora"].map(k => {
+                const cfgE = pCfg[k];
+                const isLk = lockedEnergies.has(k);
+                return `
+                  <div class="energy-slider-row">
+                    <span class="energy-name-tag" style="color:${esc(cfgE.color)};"><span class="energy-dot" style="background:${esc(cfgE.color)}"></span>${esc(cfgE.name)}</span>
+                    <input type="range" min="0" max="100" step="1" value="${v.energy[k]}" data-en-range="${k}" style="accent-color:${esc(cfgE.color)};" />
+                    <input type="number" class="num-mini" min="0" max="100" value="${v.energy[k]}" data-en-num="${k}" />
+                    <button type="button" class="lock-mini-btn ${isLk ? "locked" : ""}" data-en-lock="${k}" title="Fijar porcentaje al mover las otras">${isLk ? "🔒" : "🔓"}</button>
+                  </div>
+                `;
+              }).join("")}
+              <div style="font-size:10.5px;color:var(--text-muted);text-align:right;" id="cf-en-sum-lbl">Suma de las 3 energías: 100%</div>
+
+              <div class="energy-pot-box">
+                <span class="energy-name-tag" style="color:#fff;">✨ Potencial</span>
+                <input type="range" min="0" max="100" step="1" value="${v.energy.potential}" id="cf-pot-range" style="accent-color:#ffffff;" />
+                <input type="number" class="num-mini" min="0" max="100" value="${v.energy.potential}" id="cf-pot-num" />
+              </div>
+              <div class="hint" style="margin-top:4px;">Independiente (0–100%): define qué tan lejos del centro se ubica el punto en la rueda (y su aura si es equilibrio exacto).</div>
+            </div>
+          </div>
+
+          <!-- ESTILO (CHIPS EDITABLES DESDE AJUSTES) -->
+          <div class="field" style="margin-top:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+              <label style="margin:0;">🎯 Estilo de combate / rol</label>
+              <button type="button" id="cf-open-cfg-2" style="background:none;border:none;color:var(--cyan);font-size:11px;font-weight:600;cursor:pointer;">⚙️ Editar categorías</button>
+            </div>
+            <div class="style-chip-grid" id="cf-styles-grid">
+              ${charConfig.styles.map(st => {
+                const active = (v.styles || []).some(x => x.toLowerCase() === st.toLowerCase());
+                return `<button type="button" class="f-chip ${active ? "active" : ""}" data-cf-style-chip="${esc(st)}">${esc(st)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- TÉCNICAS / PODERES PROPIOS -->
+          <div class="field">
+            <label for="cf-vtech">⚡ Técnicas / Poderes propios (separados por coma o salto de línea)</label>
+            <textarea id="cf-vtech" style="min-height:60px;" placeholder="Ej.: Eco de Sombras, Golpe del Vacío, Barrera Natural...">${esc((v.techniques || []).join(", "))}</textarea>
+          </div>
+
+          <div class="field">
+            <label for="cf-vsummary">Resumen breve de esta versión</label>
+            <textarea id="cf-vsummary" style="min-height:52px;" placeholder="Qué caracteriza a ${esc(v.code)}...">${esc(v.summary)}</textarea>
+          </div>
+
+          <div class="field">
+            <label for="cf-vnotes">Notas de evolución (${esc(v.code)})</label>
+            <textarea id="cf-vnotes" style="min-height:54px;" placeholder="Por qué cambió respecto a la versión anterior...">${esc(v.notes)}</textarea>
+          </div>
+
+          <!-- RETRATO DE LA VERSIÓN -->
+          <div class="field">
+            <label>Retrato o boceto de ${esc(v.code)} (opcional)</label>
+            <div class="btn-row" style="margin-bottom:6px;">
+              <label class="btn" style="cursor:pointer;">
+                📷 Subir desde galería
+                <input id="cf-img-file" type="file" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-danger" id="cf-img-clear" style="display:${curImg ? "inline-flex" : "none"}">Quitar</button>
+            </div>
+            <input id="cf-img-url" type="url" placeholder="...o pegá una URL https://..." value="${curImg.startsWith("data:") ? "" : esc(curImg)}" />
+            <div id="cf-img-prev" class="img-preview-box">${curImg ? `<img src="${esc(curImg)}" alt="Vista previa" />` : ""}</div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- HISTORIA GENERAL COMPARTIDA -->
+          <div class="field">
+            <label for="cf-bio">📜 Historia general / Personalidad / Secretos (compartida)</label>
+            <textarea id="cf-bio" style="min-height:82px;" placeholder="Origen, motivaciones y relaciones del personaje...">${esc(draft.bio)}</textarea>
+          </div>
+
+          <label class="toggle-card">
+            <div>
+              <div style="font-size:12.5px; font-weight:700; color:#e9d5ff;">👁️‍🗨️ Personaje Oculto / Secreto</div>
+              <div style="font-size:11px; color:var(--text-muted);">Se oculta al desactivar el ojo arriba.</div>
+            </div>
+            <input id="cf-hidden" type="checkbox" ${draft.isHidden ? "checked" : ""} />
+          </label>
+
+          <button type="button" id="cf-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar personaje y versiones</button>
+        `, (body) => {
+          const refreshCharts = () => {
+            const prof = computeEnergyProfile(v.energy, charConfig);
+            body.querySelector("#cf-en-dominant").textContent = prof.name;
+            body.querySelector("#cf-en-dominant").style.color = prof.color;
+            body.querySelector("#cf-radar-box").innerHTML = renderRadarSvg(v.stats, null, prof.color, charConfig);
+            body.querySelector("#cf-wheel-box").innerHTML = renderEnergyWheelSvg(v.energy, null, "form", charConfig);
+            body.querySelector("#cf-tri-arkora").style.width = `${v.energy.arkora}%`;
+            body.querySelector("#cf-tri-bakora").style.width = `${v.energy.bakora}%`;
+            body.querySelector("#cf-tri-hakora").style.width = `${v.energy.hakora}%`;
+            body.querySelector("#cf-en-sum-lbl").textContent = `Suma de las 3 energías: ${v.energy.arkora + v.energy.bakora + v.energy.hakora}%`;
+          };
+
+          // Version switching / duplicating / deleting
+          body.querySelectorAll("[data-fv-switch]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              syncDraftFromDOM(body);
+              curVerId = btn.dataset.fvSwitch;
+              renderFormSheet();
             });
-          }
-        });
-
-        body.querySelectorAll("[data-c-era]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const id = btn.dataset.cEra;
-            if (selectedEraIds.has(id)) selectedEraIds.delete(id);
-            else selectedEraIds.add(id);
-            btn.classList.toggle("active", selectedEraIds.has(id));
           });
-        });
-
-        body.querySelectorAll("#cf-swatches .swatch").forEach(sw => {
-          sw.addEventListener("click", () => {
-            selectedColor = sw.dataset.col;
-            body.querySelector("#cf-col-custom").value = selectedColor;
-            body.querySelectorAll("#cf-swatches .swatch").forEach(x => x.classList.remove("active"));
-            sw.classList.add("active");
+          body.querySelector("#cf-add-ver").addEventListener("click", () => {
+            syncDraftFromDOM(body);
+            const nextNum = draft.versions.length + 1;
+            const cloned = normalizeVersion({
+              ...JSON.parse(JSON.stringify(v)),
+              id: uid("ver"),
+              code: `V${nextNum}`,
+              label: `Evolución ${nextNum}`,
+              notes: ""
+            }, draft.versions.length, draft, charConfig);
+            draft.versions.push(cloned);
+            curVerId = cloned.id;
+            toast(`✨ Duplicado como ${cloned.code} — editá solo lo que cambió`);
+            renderFormSheet();
           });
-        });
-        body.querySelector("#cf-col-custom").addEventListener("input", (e) => {
-          selectedColor = e.target.value;
-          body.querySelectorAll("#cf-swatches .swatch").forEach(x => x.classList.remove("active"));
-        });
+          body.querySelector("#cf-set-default")?.addEventListener("click", () => {
+            syncDraftFromDOM(body);
+            draft.defaultVersionId = v.id;
+            toast(`★ ${v.code} se mostrará en la grilla`);
+            renderFormSheet();
+          });
+          body.querySelector("#cf-del-ver")?.addEventListener("click", () => {
+            if (draft.versions.length <= 1) return;
+            if (!confirm(`¿Borrar la versión ${v.code}?`)) return;
+            draft.versions = draft.versions.filter(x => x.id !== v.id);
+            if (draft.defaultVersionId === v.id) draft.defaultVersionId = draft.versions[draft.versions.length - 1].id;
+            curVerId = draft.versions[draft.versions.length - 1].id;
+            renderFormSheet();
+          });
 
-        body.querySelector("#cf-img-file").addEventListener("change", async (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          try {
-            toast("Comprimiendo retrato...");
-            currentImage = await compressImageFile(f, 720, 0.75);
+          // Atributos sliders + numeric inputs
+          body.querySelectorAll("[data-stat-range]").forEach(rng => {
+            rng.addEventListener("input", () => {
+              const id = rng.dataset.statRange;
+              const val = clampNum(rng.value, 0, charConfig.statMax);
+              v.stats[id] = val;
+              const numEl = body.querySelector(`[data-stat-num="${id}"]`);
+              if (numEl) numEl.value = val;
+              const prof = computeEnergyProfile(v.energy, charConfig);
+              body.querySelector("#cf-radar-box").innerHTML = renderRadarSvg(v.stats, null, prof.color, charConfig);
+            });
+          });
+          body.querySelectorAll("[data-stat-num]").forEach(numEl => {
+            numEl.addEventListener("input", () => {
+              const id = numEl.dataset.statNum;
+              const val = clampNum(numEl.value, 0, charConfig.statMax);
+              v.stats[id] = val;
+              const rng = body.querySelector(`[data-stat-range="${id}"]`);
+              if (rng) rng.value = val;
+              const prof = computeEnergyProfile(v.energy, charConfig);
+              body.querySelector("#cf-radar-box").innerHTML = renderRadarSvg(v.stats, null, prof.color, charConfig);
+            });
+          });
+
+          // Energías auto-balanceadas + candados
+          const applyEnergyChange = (key, rawVal) => {
+            if (lockedEnergies.has(key)) {
+              toast("Destrabá el candado de esta energía para moverla");
+              body.querySelector(`[data-en-range="${key}"]`).value = v.energy[key];
+              body.querySelector(`[data-en-num="${key}"]`).value = v.energy[key];
+              return;
+            }
+            v.energy = rebalanceEnergyMix(v.energy, key, rawVal, lockedEnergies);
+            ["arkora", "bakora", "hakora"].forEach(k => {
+              body.querySelector(`[data-en-range="${k}"]`).value = v.energy[k];
+              body.querySelector(`[data-en-num="${k}"]`).value = v.energy[k];
+            });
+            refreshCharts();
+          };
+          body.querySelectorAll("[data-en-range]").forEach(rng => {
+            rng.addEventListener("input", () => applyEnergyChange(rng.dataset.enRange, rng.value));
+          });
+          body.querySelectorAll("[data-en-num]").forEach(numEl => {
+            numEl.addEventListener("change", () => applyEnergyChange(numEl.dataset.enNum, numEl.value));
+          });
+          body.querySelectorAll("[data-en-lock]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const k = btn.dataset.enLock;
+              if (lockedEnergies.has(k)) {
+                lockedEnergies.delete(k);
+              } else {
+                if (lockedEnergies.size >= 2) {
+                  toast("Dejá al menos una energía libre para que sumen 100%");
+                  return;
+                }
+                lockedEnergies.add(k);
+              }
+              const isLk = lockedEnergies.has(k);
+              btn.classList.toggle("locked", isLk);
+              btn.textContent = isLk ? "🔒" : "🔓";
+            });
+          });
+
+          // Potencial independiente
+          const potRng = body.querySelector("#cf-pot-range");
+          const potNum = body.querySelector("#cf-pot-num");
+          potRng.addEventListener("input", () => {
+            v.energy.potential = clampNum(potRng.value, 0, 100);
+            potNum.value = v.energy.potential;
+            refreshCharts();
+          });
+          potNum.addEventListener("input", () => {
+            v.energy.potential = clampNum(potNum.value, 0, 100);
+            potRng.value = v.energy.potential;
+            refreshCharts();
+          });
+
+          // Estilos chips
+          body.querySelectorAll("[data-cf-style-chip]").forEach(chip => {
+            chip.addEventListener("click", () => {
+              const st = chip.dataset.cfStyleChip;
+              if (!Array.isArray(v.styles)) v.styles = [];
+              const idx = v.styles.findIndex(x => x.toLowerCase() === st.toLowerCase());
+              if (idx >= 0) v.styles.splice(idx, 1);
+              else v.styles.push(st);
+              chip.classList.toggle("active", idx < 0);
+            });
+          });
+
+          // Atajos a Ajustes de Sistema de Personajes
+          const goCfg = () => {
+            syncDraftFromDOM(body);
+            openCharacterConfigModal(() => renderFormSheet());
+          };
+          body.querySelector("#cf-open-cfg-1").addEventListener("click", goCfg);
+          body.querySelector("#cf-open-cfg-2").addEventListener("click", goCfg);
+
+          // Retrato
+          body.querySelector("#cf-img-file").addEventListener("change", async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            try {
+              toast("Comprimiendo retrato...");
+              v.image = await compressImageFile(f, 720, 0.75);
+              body.querySelector("#cf-img-url").value = "";
+              body.querySelector("#cf-img-prev").innerHTML = `<img src="${v.image}" alt="Vista previa" />`;
+              body.querySelector("#cf-img-clear").style.display = "inline-flex";
+            } catch { toast("No se pudo procesar la imagen"); }
+          });
+          body.querySelector("#cf-img-url").addEventListener("input", (e) => {
+            const u = e.target.value.trim();
+            v.image = u;
+            body.querySelector("#cf-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" />` : "";
+            body.querySelector("#cf-img-clear").style.display = u ? "inline-flex" : "none";
+          });
+          body.querySelector("#cf-img-clear").addEventListener("click", () => {
+            v.image = "";
             body.querySelector("#cf-img-url").value = "";
-            body.querySelector("#cf-img-prev").innerHTML = `<img src="${currentImage}" alt="Vista previa" />`;
-            body.querySelector("#cf-img-clear").style.display = "inline-flex";
-          } catch { toast("No se pudo procesar la imagen"); }
-        });
-        body.querySelector("#cf-img-url").addEventListener("input", (e) => {
-          const u = e.target.value.trim();
-          currentImage = u;
-          body.querySelector("#cf-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" />` : "";
-          body.querySelector("#cf-img-clear").style.display = u ? "inline-flex" : "none";
-        });
-        body.querySelector("#cf-img-clear").addEventListener("click", () => {
-          currentImage = "";
-          body.querySelector("#cf-img-url").value = "";
-          body.querySelector("#cf-img-prev").innerHTML = "";
-          body.querySelector("#cf-img-clear").style.display = "none";
-        });
-
-        body.querySelector("#cf-save").addEventListener("click", async () => {
-          const name = body.querySelector("#cf-name").value.trim();
-          if (!name) { toast("Escribí el nombre del personaje"); return; }
-
-          const chosenEnergy = energySel.value === "__custom__"
-            ? (body.querySelector("#cf-energy-custom").value.trim() || "Especial")
-            : energySel.value;
-
-          const parseTags = (raw) => raw.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-
-          const saved = normalizeCharacter({
-            id: ch.id,
-            name,
-            alias: body.querySelector("#cf-alias").value.trim(),
-            energyType: chosenEnergy,
-            energyColor: selectedColor,
-            role: body.querySelector("#cf-role").value.trim(),
-            faction: body.querySelector("#cf-faction").value.trim(),
-            status: body.querySelector("#cf-status").value,
-            eraIds: [...selectedEraIds],
-            abilities: parseTags(body.querySelector("#cf-abilities").value),
-            specialties: parseTags(body.querySelector("#cf-specialties").value),
-            summary: body.querySelector("#cf-summary").value.trim(),
-            bio: body.querySelector("#cf-bio").value.trim(),
-            image: currentImage,
-            isHidden: body.querySelector("#cf-hidden").checked,
-            updatedAt: Date.now()
+            body.querySelector("#cf-img-prev").innerHTML = "";
+            body.querySelector("#cf-img-clear").style.display = "none";
           });
 
-          await persistCharacter(saved, editing ? ch.name : "");
-          closeSheet();
-          toast(editing ? "✓ Ficha actualizada" : "✓ Personaje creado en la nube");
+          // Guardar personaje completo
+          body.querySelector("#cf-save").addEventListener("click", async () => {
+            syncDraftFromDOM(body);
+            if (!draft.name) { toast("Escribí el nombre del personaje"); return; }
+            draft.updatedAt = Date.now();
+            const clean = normalizeCharacter(draft);
+            await persistCharacter(clean, editing ? editing.name : "");
+            closeSheet();
+            toast(editing ? "✓ Personaje y versiones actualizados" : "✓ Personaje creado en la nube");
+          });
         });
-      });
+      }
+
+      renderFormSheet();
+    }
+
+    // =====================================================
+    // AJUSTES DEL SISTEMA DE PERSONAJES (ATRIBUTOS, ENERGÍAS, ESTILOS)
+    // =====================================================
+    function openCharacterConfigModal(onDoneReturn = null) {
+      if (!ensureUnlocked()) return;
+      const draftCfg = JSON.parse(JSON.stringify(charConfig));
+
+      function renderCfg() {
+        const p = draftCfg.energies.primary;
+        const s = draftCfg.energies.secondary;
+
+        openSheet("⚙️ Sistema de Personajes", `
+          <div class="info-callout">Personalizá los ejes del Radar Chart, los nombres y colores de las 6 energías y las categorías de Estilo. Los cambios se sincronizan en Firebase para todos tus personajes.</div>
+
+          <!-- 1) ATRIBUTOS & ESCALA -->
+          <h3 style="font-family:'Cinzel',serif;font-size:13.5px;color:var(--gold);margin:6px 0 8px;">📊 Atributos del Radar Chart</h3>
+          <div class="field">
+            <label for="cfg-statmax">Escala máxima</label>
+            <select id="cfg-statmax">
+              <option value="100" ${Number(draftCfg.statMax) === 100 ? "selected" : ""}>0 a 100 (mayor precisión entre versiones)</option>
+              <option value="10" ${Number(draftCfg.statMax) === 10 ? "selected" : ""}>0 a 10 (escala clásica RPG)</option>
+            </select>
+          </div>
+          <div id="cfg-attrs-list">
+            ${draftCfg.attributes.map((a, idx) => `
+              <div class="cfg-row">
+                <input type="text" value="${esc(a.name)}" data-cfg-attr-idx="${idx}" placeholder="Nombre del atributo" />
+                <button type="button" class="close-btn" style="width:30px;height:30px;font-size:12px;color:#fecdd3;" data-cfg-attr-del="${idx}" title="Quitar">🗑</button>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="btn btn-full" id="cfg-attr-add" style="margin-top:4px;">＋ Agregar atributo</button>
+
+          <div class="section-divider"></div>
+
+          <!-- 2) ENERGÍAS PRIMARIAS Y SECUNDARIAS -->
+          <h3 style="font-family:'Cinzel',serif;font-size:13.5px;color:var(--gold);margin:0 0 8px;">◈ Energías Primarias (100% entre las 3)</h3>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-a" value="${esc(p.arkora.color)}" />
+            <input type="text" id="cfg-name-a" value="${esc(p.arkora.name)}" placeholder="Primaria 1" />
+          </div>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-b" value="${esc(p.bakora.color)}" />
+            <input type="text" id="cfg-name-b" value="${esc(p.bakora.name)}" placeholder="Primaria 2" />
+          </div>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-h" value="${esc(p.hakora.color)}" />
+            <input type="text" id="cfg-name-h" value="${esc(p.hakora.name)}" placeholder="Primaria 3" />
+          </div>
+
+          <h3 style="font-family:'Cinzel',serif;font-size:13px;color:var(--cyan);margin:12px 0 8px;">✧ Energías Secundarias (intermedias)</h3>
+          <div class="cfg-sub-lbl">Entre ${esc(p.arkora.name)} y ${esc(p.bakora.name)}:</div>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-ab" value="${esc(s.arkora_bakora.color)}" />
+            <input type="text" id="cfg-name-ab" value="${esc(s.arkora_bakora.name)}" />
+          </div>
+          <div class="cfg-sub-lbl">Entre ${esc(p.bakora.name)} y ${esc(p.hakora.name)}:</div>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-bh" value="${esc(s.bakora_hakora.color)}" />
+            <input type="text" id="cfg-name-bh" value="${esc(s.bakora_hakora.name)}" />
+          </div>
+          <div class="cfg-sub-lbl">Entre ${esc(p.hakora.name)} y ${esc(p.arkora.name)}:</div>
+          <div class="cfg-row">
+            <input type="color" id="cfg-col-ha" value="${esc(s.hakora_arkora.color)}" />
+            <input type="text" id="cfg-name-ha" value="${esc(s.hakora_arkora.name)}" />
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- 3) CATEGORÍAS DE ESTILO -->
+          <h3 style="font-family:'Cinzel',serif;font-size:13.5px;color:var(--gold);margin:0 0 8px;">🎯 Categorías de Estilo</h3>
+          <div id="cfg-styles-list">
+            ${draftCfg.styles.map((st, idx) => `
+              <div class="cfg-row">
+                <input type="text" value="${esc(st)}" data-cfg-style-idx="${idx}" />
+                <button type="button" class="close-btn" style="width:30px;height:30px;font-size:12px;color:#fecdd3;" data-cfg-style-del="${idx}">🗑</button>
+              </div>
+            `).join("")}
+          </div>
+          <div class="cfg-row" style="margin-top:6px;">
+            <input type="text" id="cfg-style-new" placeholder="Nueva categoría (ej.: Alquimista)..." />
+            <button type="button" class="btn" id="cfg-style-add">＋</button>
+          </div>
+
+          <div class="section-divider"></div>
+          <div class="btn-row">
+            <button type="button" id="cfg-save-all" class="btn btn-primary" style="flex:1;">💾 Guardar configuración</button>
+            <button type="button" id="cfg-reset-def" class="btn btn-danger">Restaurar</button>
+          </div>
+        `, (body) => {
+          const captureInputs = () => {
+            draftCfg.statMax = Number(body.querySelector("#cfg-statmax").value) === 10 ? 10 : 100;
+            body.querySelectorAll("[data-cfg-attr-idx]").forEach(el => {
+              draftCfg.attributes[Number(el.dataset.cfgAttrIdx)].name = el.value.trim();
+            });
+            draftCfg.energies.primary.arkora = { name: body.querySelector("#cfg-name-a").value.trim() || "Arkora", color: body.querySelector("#cfg-col-a").value };
+            draftCfg.energies.primary.bakora = { name: body.querySelector("#cfg-name-b").value.trim() || "Bakora", color: body.querySelector("#cfg-col-b").value };
+            draftCfg.energies.primary.hakora = { name: body.querySelector("#cfg-name-h").value.trim() || "Hakora", color: body.querySelector("#cfg-col-h").value };
+            draftCfg.energies.secondary.arkora_bakora = { name: body.querySelector("#cfg-name-ab").value.trim() || "Energía Natural", color: body.querySelector("#cfg-col-ab").value };
+            draftCfg.energies.secondary.bakora_hakora = { name: body.querySelector("#cfg-name-bh").value.trim() || "Energía Maldita", color: body.querySelector("#cfg-col-bh").value };
+            draftCfg.energies.secondary.hakora_arkora = { name: body.querySelector("#cfg-name-ha").value.trim() || "Energía del Vacío", color: body.querySelector("#cfg-col-ha").value };
+            body.querySelectorAll("[data-cfg-style-idx]").forEach(el => {
+              draftCfg.styles[Number(el.dataset.cfgStyleIdx)] = el.value.trim();
+            });
+            draftCfg.styles = draftCfg.styles.filter(Boolean);
+          };
+
+          body.querySelector("#cfg-attr-add").addEventListener("click", () => {
+            captureInputs();
+            draftCfg.attributes.push({ id: uid("attr"), name: `Atributo ${draftCfg.attributes.length + 1}` });
+            renderCfg();
+          });
+          body.querySelectorAll("[data-cfg-attr-del]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              captureInputs();
+              if (draftCfg.attributes.length <= 3) { toast("El Radar necesita al menos 3 atributos"); return; }
+              draftCfg.attributes.splice(Number(btn.dataset.cfgAttrDel), 1);
+              renderCfg();
+            });
+          });
+          body.querySelector("#cfg-style-add").addEventListener("click", () => {
+            captureInputs();
+            const val = body.querySelector("#cfg-style-new").value.trim();
+            if (!val) return;
+            if (!draftCfg.styles.some(x => x.toLowerCase() === val.toLowerCase())) draftCfg.styles.push(val);
+            renderCfg();
+          });
+          body.querySelectorAll("[data-cfg-style-del]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              captureInputs();
+              draftCfg.styles.splice(Number(btn.dataset.cfgStyleDel), 1);
+              renderCfg();
+            });
+          });
+          body.querySelector("#cfg-reset-def").addEventListener("click", () => {
+            if (!confirm("¿Restaurar atributos, energías y estilos predeterminados de Zykora?")) return;
+            Object.assign(draftCfg, defaultCharConfig());
+            renderCfg();
+          });
+          body.querySelector("#cfg-save-all").addEventListener("click", async () => {
+            const oldMax = charConfig.statMax || 100;
+            captureInputs();
+            const newMax = draftCfg.statMax;
+            charConfig = normalizeCharConfig(draftCfg);
+
+            // Si cambió la escala (10 <-> 100), ofrecer reescalar valores existentes
+            if (oldMax !== newMax && characters.length > 0 && confirm(`Cambiaste la escala de ${oldMax} a ${newMax}. ¿Reescalar proporcionalmente los valores de tus personajes ya guardados?`)) {
+              const factor = newMax / oldMax;
+              const updatedChars = characters.map(c => {
+                const nextVers = (c.versions || []).map(ver => {
+                  const ns = {};
+                  Object.keys(ver.stats || {}).forEach(k => {
+                    ns[k] = clampNum(Math.round(ver.stats[k] * factor), 0, newMax);
+                  });
+                  return { ...ver, stats: ns };
+                });
+                return normalizeCharacter({ ...c, versions: nextVers, updatedAt: Date.now() });
+              });
+              await persistConfig();
+              await replaceAllCharacters(updatedChars);
+            } else {
+              characters = characters.map(normalizeCharacter);
+              await persistConfig();
+            }
+
+            toast("✓ Sistema de personajes actualizado");
+            if (typeof onDoneReturn === "function") onDoneReturn();
+            else closeSheet();
+          });
+        });
+      }
+
+      renderCfg();
     }
 
     function renderEraBar() {
@@ -4648,23 +5982,29 @@
           const eraIds = Array.isArray(a.character.eraNames)
             ? a.character.eraNames.map(n => resolveEraId(n)).filter(Boolean)
             : (a.character.eraName ? [resolveEraId(a.character.eraName)] : []);
-          const eMeta = getEnergyMeta(a.character.energyType);
+          const enMix = a.character.energy ? normalizeEnergyMix(a.character.energy) : energyTypeStringToMix(a.character.energyType);
           await persistCharacter({
             id: a.character.id || uid("char"),
             name: a.character.name,
             alias: a.character.alias || "",
-            energyType: a.character.energyType || "Bakora",
-            energyColor: a.character.energyColor || eMeta.color,
-            role: a.character.role || "",
             faction: a.character.faction || "",
-            status: a.character.status || "Vivo",
-            eraIds,
-            abilities: Array.isArray(a.character.abilities) ? a.character.abilities : [],
-            specialties: Array.isArray(a.character.specialties) ? a.character.specialties : [],
-            summary: a.character.summary || "",
             bio: a.character.bio || "",
-            image: "",
             isHidden: !!a.character.isHidden,
+            versions: [{
+              id: uid("ver"),
+              code: "V1",
+              label: a.character.versionLabel || "Inicial",
+              eraId: eraIds[0] || "",
+              status: a.character.status || "Vivo",
+              role: a.character.role || "",
+              summary: a.character.summary || "",
+              image: "",
+              stats: a.character.stats || defaultStatsObj(charConfig),
+              energy: enMix,
+              styles: Array.isArray(a.character.styles) ? a.character.styles : (Array.isArray(a.character.specialties) ? a.character.specialties : []),
+              techniques: Array.isArray(a.character.techniques) ? a.character.techniques : (Array.isArray(a.character.abilities) ? a.character.abilities : []),
+              notes: ""
+            }],
             updatedAt: Date.now()
           });
           applied++;
@@ -4672,8 +6012,22 @@
           const target = characters.find(c => c.id === a.targetId) || findCharacterByName(a.targetName || a.character?.name);
           if (target) {
             const patch = { ...(a.character || {}) };
-            if (Array.isArray(patch.eraNames)) patch.eraIds = patch.eraNames.map(n => resolveEraId(n)).filter(Boolean);
-            await persistCharacter({ ...target, ...patch, id: target.id, updatedAt: Date.now() }, target.name);
+            const clone = JSON.parse(JSON.stringify(target));
+            if (patch.alias !== undefined) clone.alias = patch.alias;
+            if (patch.faction !== undefined) clone.faction = patch.faction;
+            if (patch.bio !== undefined) clone.bio = patch.bio;
+            if (patch.isHidden !== undefined) clone.isHidden = !!patch.isHidden;
+            const dv = getDisplayVersion(clone);
+            if (dv) {
+              if (patch.role !== undefined) dv.role = patch.role;
+              if (patch.status !== undefined) dv.status = patch.status;
+              if (patch.summary !== undefined) dv.summary = patch.summary;
+              if (patch.energy) dv.energy = normalizeEnergyMix(patch.energy);
+              if (patch.stats) dv.stats = { ...dv.stats, ...patch.stats };
+              if (Array.isArray(patch.styles)) dv.styles = patch.styles;
+              if (Array.isArray(patch.techniques)) dv.techniques = patch.techniques;
+            }
+            await persistCharacter({ ...clone, id: target.id, updatedAt: Date.now() }, target.name);
             applied++;
           }
         } else if (a.action === "delete_character") {
@@ -4750,7 +6104,7 @@
             eras: sortedEras().map(e => ({ id: e.id, name: e.name, order: e.order })),
             arcs: arcs.map(a => ({ name: a.name, startEventId: a.startEventId, endEventId: a.endEventId })),
             events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, lane: e.lane, title: e.title, isHidden: e.isHidden, characters: e.characters })),
-            characters: characters.map(c => ({ id: c.id, name: c.name, alias: c.alias, energyType: c.energyType, role: c.role, eraIds: c.eraIds, abilities: c.abilities, specialties: c.specialties }))
+            characters: characters.map(c => { const dv = getDisplayVersion(c); return { id: c.id, name: c.name, alias: c.alias, version: dv?.code, energy: dv?.energy, role: dv?.role, styles: dv?.styles, techniques: dv?.techniques }; })
           };
 
           const systemInstruction = `Sos el asistente cronológico del universo Zykora.
@@ -4764,7 +6118,7 @@ Tipos de action permitidos:
 - {"action":"insert_after","targetTitle":"...","event":{...}}
 - {"action":"update_event","targetTitle":"...","event":{solo campos a cambiar, ej. isHidden:true o prophecyLinks:[...]}}
 - {"action":"delete_event","targetTitle":"..."}
-- {"action":"create_character","character":{"name":"...","alias":"...","energyType":"Bakora|Hakora|Ánima|Híbrida|Sin energía","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"abilities":["..."],"specialties":["..."],"summary":"...","bio":"...","isHidden":false}}
+- {"action":"create_character","character":{"name":"...","alias":"...","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"energy":{"arkora":50,"bakora":50,"hakora":0,"potential":75},"styles":["Estrategia"],"techniques":["..."],"summary":"...","bio":"...","isHidden":false}}
 - {"action":"update_character","targetName":"...","character":{...}}
 - {"action":"delete_character","targetName":"..."}
 
@@ -4832,7 +6186,7 @@ ${JSON.stringify(context)}`;
             eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden })),
             personajes: characters.map(c => ({ id: c.id, name: c.name, energyType: c.energyType, role: c.role }))
           };
-          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v3.0 con formato {"actions": [...]}.
+          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v3.1 con formato {"actions": [...]}.
 Acciones:
 - {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#a78bfa","breakTitle":"..."}}
 - {"action":"create_arc","arc":{"name":"...","description":"...","color":"#38bdf8","side":"left|right","startTitle":"...","endTitle":"..."}}
@@ -4841,7 +6195,7 @@ Acciones:
 - {"action":"insert_after","targetTitle":"...","event":{...}}
 - {"action":"update_event","targetTitle":"...","event":{...}}
 - {"action":"delete_event","targetTitle":"..."}
-- {"action":"create_character","character":{"name":"...","alias":"...","energyType":"Bakora|Hakora|Ánima|Híbrida|Sin energía","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"abilities":["..."],"specialties":["..."],"summary":"...","bio":"...","isHidden":false}}
+- {"action":"create_character","character":{"name":"...","alias":"...","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"energy":{"arkora":50,"bakora":50,"hakora":0,"potential":75},"styles":["Estrategia"],"techniques":["..."],"summary":"...","bio":"...","isHidden":false}}
 - {"action":"update_character","targetName":"...","character":{...}}
 - {"action":"delete_character","targetName":"..."}
 
@@ -4869,6 +6223,7 @@ Quiero agregar lo siguiente: `;
               body.querySelector("#imp-full-restore").addEventListener("click", async () => {
                 if (!confirm("¿Reemplazar todo el árbol actual con este respaldo?")) return;
                 const oldIds = events.map(e => e.id);
+                if (parsed.charConfig) charConfig = normalizeCharConfig(parsed.charConfig);
                 eras = parsed.eras;
                 arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
                 await persistBatch(parsed.events, oldIds, true);
@@ -4942,10 +6297,11 @@ Quiero agregar lo siguiente: `;
           <button id="st-export" class="btn" style="flex:1;">⬇ Exportar .JSON</button>
           <button id="st-open-imp" class="btn" style="flex:1;">⬆ Restaurar</button>
         </div>
-        <div class="btn-row">
+        <div class="btn-row" style="margin-bottom:8px;">
           <button id="st-eras-btn" class="btn" style="flex:1;">🗂 Eras</button>
           <button id="st-arcs-btn" class="btn" style="flex:1;">⏳ Arcos</button>
         </div>
+        <button id="st-charcfg-btn" class="btn btn-cosmic btn-full">📊 Atributos, Energías y Estilos (Personajes)</button>
       `, (body) => {
         body.querySelector("#st-save-ai").addEventListener("click", () => {
           const k = body.querySelector("#st-apikey").value.trim();
@@ -4971,7 +6327,7 @@ Quiero agregar lo siguiente: `;
           toast("🔒 PIN actualizado en la nube");
         });
         body.querySelector("#st-export").addEventListener("click", () => {
-          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), eras, arcs, events, characters }, null, 2);
+          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), charConfig, eras, arcs, events, characters }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
@@ -4982,6 +6338,7 @@ Quiero agregar lo siguiente: `;
         body.querySelector("#st-open-imp").addEventListener("click", openImportModal);
         body.querySelector("#st-eras-btn").addEventListener("click", () => openErasManager());
         body.querySelector("#st-arcs-btn").addEventListener("click", () => openArcsManager());
+        body.querySelector("#st-charcfg-btn").addEventListener("click", () => openCharacterConfigModal());
       });
     }
 
