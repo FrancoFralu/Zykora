@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, viewport-fit=cover" />
+  <meta name="theme-color" content="#060714" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zykora" />
+  <title>Zykora — Árbol Temporal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307091a'/%3E%3Cpath d='M32 54V12M32 38C20 36 16 28 16 20M32 30C44 28 48 22 48 14' stroke='%23d4af37' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='12' r='5' fill='%237c3aed'/%3E%3Ccircle cx='16' cy='20' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='48' cy='14' r='4' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='54' r='4' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2307091a'/%3E%3Cpath d='M90 150V34M90 108C56 102 44 78 44 56M90 86C124 80 136 62 136 38' stroke='%23d4af37' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='90' cy='34' r='13' fill='%238b5cf6'/%3E%3Ccircle cx='44' cy='56' r='11' fill='%2338bdf8'/%3E%3Ccircle cx='136' cy='38' r='11' fill='%23f59e0b'/%3E%3Ccircle cx='90' cy='150' r='11' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050612;
+      --bg-mid: #0a0d24;
+      --bg-surface: rgba(16, 20, 46, 0.88);
+      --bg-surface-solid: #10142e;
+      --bg-glass: rgba(13, 17, 40, 0.78);
+      --border: rgba(148, 163, 255, 0.16);
+      --border-strong: rgba(196, 181, 253, 0.34);
+      --text: #eef2ff;
+      --text-muted: #98a2c8;
+      --gold: #f0c36d;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --crimson: #fb7185;
+      --emerald: #34d399;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --topbar-h: 60px;
+      --era-bar-h: 40px;
+      --bottombar-h: 68px;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 15%, #16183f 0%, #090b20 42%, #050612 100%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Starfield backdrop */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: calc(var(--topbar-h) + var(--safe-top));
+      padding: var(--safe-top) 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(6, 7, 20, 0.94) 0%, rgba(6, 7, 20, 0.72) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(240,195,109,0.2), rgba(139,92,246,0.28));
+      border: 1px solid rgba(240,195,109,0.4);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(139,92,246,0.28);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(240, 195, 109, 0.35);
+      white-space: nowrap;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 0 6px currentColor;
+      flex-shrink: 0;
+    }
+    .status-dot.live { background: var(--emerald); color: var(--emerald); }
+    .status-dot.syncing { background: var(--gold); color: var(--gold); animation: pulse 1s infinite; }
+    .status-dot.local { background: #fb923c; color: #fb923c; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.unlocked {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+    }
+    .chip-btn.readonly {
+      border-color: rgba(240, 195, 109, 0.35);
+      color: var(--gold);
+    }
+
+    /* Era jump bar */
+    .era-bar {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--safe-top));
+      left: 0; right: 0;
+      height: var(--era-bar-h);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: rgba(6, 7, 20, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148,163,255,0.1);
+      z-index: 38;
+    }
+    .era-bar::-webkit-scrollbar { display: none; }
+
+    .era-pill {
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .era-pill .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+    .era-pill.add-era {
+      border-style: dashed;
+      border-color: rgba(240,195,109,0.5);
+      color: var(--gold);
+    }
+
+    /* Active filter indicator banner */
+    .filter-banner {
+      display: none;
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top) + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      background: rgba(139, 92, 246, 0.28);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      backdrop-filter: blur(10px);
+      color: #ede9fe;
+      font-size: 11.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      max-width: 92vw;
+      white-space: nowrap;
+    }
+    .filter-banner.show { display: flex; }
+    .filter-banner button {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Main scrollable tree viewport */
+    #viewport {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top));
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom));
+      left: 0; right: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 10;
+      scroll-behavior: auto;
+    }
+
+    #canvas-sizer {
+      position: relative;
+      margin: 0 auto;
+    }
+
+    #tree-stage {
+      position: relative;
+      transform-origin: top left;
+    }
+
+    #tree-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    #era-bands-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #nodes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+
+    /* Era Horizon Bands */
+    .era-band {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      border-radius: 20px;
+      border: 1px dashed rgba(255,255,255,0.11);
+      background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.008) 100%);
+    }
+
+    .era-label-bar {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(8, 10, 26, 0.96);
+      border: 1px solid var(--era-color, var(--gold));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--era-color, var(--gold)) 28%, transparent);
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 6;
+    }
+    .era-label-bar .era-name {
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--era-color, var(--gold));
+    }
+    .era-label-bar .era-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Timeline direction signifiers */
+    .time-marker {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(240, 195, 109, 0.72);
+      text-transform: uppercase;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Event Cards */
+    .event-card {
+      position: absolute;
+      border-radius: 15px;
+      padding: 10px 11px;
+      background: linear-gradient(160deg, rgba(21, 25, 58, 0.94), rgba(11, 13, 33, 0.96));
+      border: 1.5px solid var(--node-color, var(--gold));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 16px color-mix(in srgb, var(--node-color, var(--gold)) 22%, transparent);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+    .event-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, var(--node-color, var(--gold)) 42%, transparent);
+    }
+    .event-card:active { transform: scale(0.97); }
+
+    .event-card.type-trunk {
+      border-width: 2px;
+      background: linear-gradient(160deg, rgba(30, 32, 70, 0.96), rgba(12, 14, 34, 0.98));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6), 0 0 26px color-mix(in srgb, var(--node-color, var(--gold)) 34%, transparent);
+    }
+    .event-card.type-separate {
+      border-style: dashed;
+      background: linear-gradient(160deg, rgba(26, 19, 44, 0.92), rgba(10, 10, 26, 0.95));
+    }
+    .event-card.type-allied {
+      border-style: double;
+      border-width: 3px;
+    }
+    .event-card.dimmed {
+      opacity: 0.18;
+      filter: grayscale(0.75);
+    }
+    .event-card.highlighted {
+      box-shadow: 0 0 0 2px #fff, 0 0 28px var(--node-color, var(--gold));
+    }
+
+    .event-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .event-icon {
+      width: 26px; height: 26px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      background: color-mix(in srgb, var(--node-color, var(--gold)) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--node-color, var(--gold)) 45%, transparent);
+      flex-shrink: 0;
+    }
+    .event-title {
+      font-weight: 700;
+      font-size: 12.2px;
+      line-height: 1.24;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .event-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--node-color, var(--gold));
+      opacity: 0.92;
+    }
+    .event-summary {
+      margin-top: 6px;
+      font-size: 10.7px;
+      line-height: 1.32;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .event-thumb {
+      margin-top: 6px;
+      width: 100%;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .event-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 6px;
+    }
+    .event-tag {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      color: #c7d2fe;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .has-lore-dot {
+      position: absolute;
+      top: 6px; right: 7px;
+      font-size: 10px;
+      opacity: 0.72;
+    }
+
+    /* Floating view controls (Zoom / Center / Roots / Apex) */
+    .floating-controls {
+      position: fixed;
+      right: 10px;
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom) + 12px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 35;
+    }
+    .fab-mini {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(12, 16, 38, 0.88);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .fab-mini:active { transform: scale(0.92); }
+    .fab-mini.label-sm { font-size: 10px; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* Bottom Navigation Bar */
+    .bottombar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: calc(var(--bottombar-h) + var(--safe-bottom));
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(7, 9, 24, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn:active { background: rgba(255,255,255,0.08); color: var(--text); }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, rgba(240,195,109,0.22), rgba(139,92,246,0.32));
+      color: var(--gold);
+      border: 1px solid rgba(240,195,109,0.45);
+    }
+    .nav-btn.disabled-lock {
+      opacity: 0.42;
+    }
+
+    /* Modals & Bottom Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 14, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      background: linear-gradient(180deg, #121636 0%, #090c20 100%);
+      border-top: 1px solid var(--border-strong);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -16px 48px rgba(0,0,0,0.72);
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 680px) {
+      .overlay { align-items: center; padding: 20px; }
+      .sheet { border-radius: 22px; border: 1px solid var(--border-strong); max-height: 86vh; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0.2; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px; height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.22);
+      margin: 10px auto 2px;
+      flex-shrink: 0;
+    }
+    .sheet-header {
+      padding: 10px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0;
+    }
+    .close-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sheet-body {
+      padding: 14px 16px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #c7d2fe;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 7, 20, 0.72);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);
+    }
+    .field textarea { resize: vertical; min-height: 76px; }
+    .field .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .swatch {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 10px rgba(255,255,255,0.45); }
+
+    .icon-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .icon-opt {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-opt.active {
+      border-color: var(--gold);
+      background: rgba(240,195,109,0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #d4af37, #a87b1e);
+      color: #0a0914;
+      border: none;
+    }
+    .btn-cosmic {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      border: none;
+    }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-full { width: 100%; }
+
+    /* Detail Sheet */
+    .detail-hero-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: zoom-in;
+    }
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .meta-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e0e7ff;
+    }
+    .lore-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(5, 7, 22, 0.55);
+      overflow: hidden;
+    }
+    .lore-toggle {
+      width: 100%;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .lore-content {
+      padding: 0 12px 12px;
+      font-size: 13px;
+      line-height: 1.58;
+      color: #dbeafe;
+      white-space: pre-wrap;
+      display: none;
+    }
+    .lore-content.open { display: block; }
+
+    .quick-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Filter Chips */
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .f-chip.active {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: var(--violet);
+      color: #fff;
+    }
+
+    /* Oracle / AI Preview */
+    .preview-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(167,139,250,0.45);
+      background: rgba(139,92,246,0.1);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .preview-card strong { color: var(--gold); }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .era-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 7px;
+    }
+
+    .img-preview-box {
+      position: relative;
+      display: inline-block;
+      margin-top: 6px;
+    }
+    .img-preview-box img {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(15, 23, 52, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,3,10,0.94);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 100%; max-height: 92vh; border-radius: 12px; }
+
+    /* Legend mini */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .legend-swatch {
+      width: 18px; height: 3px; border-radius: 99px; flex-shrink: 0;
+    }
+
+    code.inline {
+      background: rgba(255,255,255,0.09);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      color: var(--gold);
+    }
+
+    .info-callout {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.09);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #dbeafe;
+      margin-bottom: 12px;
+    }
+    .warn-callout {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(240, 195, 109, 0.35);
+      background: rgba(240, 195, 109, 0.09);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #fef3c7;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 21V3M12 15C7.5 14 5.5 11 5.5 7.5M12 12C16.5 11 18.5 8.5 18.5 5" stroke="#f0c36d" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="12" cy="3" r="2.2" fill="#a78bfa"/>
+          <circle cx="5.5" cy="7.5" r="1.9" fill="#38bdf8"/>
+          <circle cx="18.5" cy="5" r="1.9" fill="#f0c36d"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">ZYKORA</div>
+        <div class="status-line">
+          <span id="status-dot" class="status-dot syncing"></span>
+          <span id="status-text">Conectando...</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-search-toggle" class="chip-btn" title="Buscar / Filtrar">🔍</button>
+      <button id="btn-lock" class="chip-btn readonly">🔒 Lectura</button>
+    </div>
+  </header>
+
+  <!-- ERA JUMP BAR -->
+  <nav id="era-bar" class="era-bar" aria-label="Eras de Zykora"></nav>
+
+  <!-- ACTIVE FILTER BANNER -->
+  <div id="filter-banner" class="filter-banner">
+    <span id="filter-banner-text">Filtro activo</span>
+    <button id="btn-clear-filter">Limpiar</button>
+  </div>
+
+  <!-- TREE VIEWPORT -->
+  <main id="viewport">
+    <div id="canvas-sizer">
+      <div id="tree-stage">
+        <div id="era-bands-layer"></div>
+        <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes-layer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING VIEW CONTROLS -->
+  <div class="floating-controls">
+    <button id="btn-zoom-in" class="fab-mini" title="Acercar">+</button>
+    <button id="btn-zoom-fit" class="fab-mini label-sm" title="Vista general / 100%">Fit</button>
+    <button id="btn-zoom-out" class="fab-mini" title="Alejar">−</button>
+    <button id="btn-center" class="fab-mini" title="Centrar en tronco principal">⌖</button>
+    <button id="btn-jump-bottom" class="fab-mini" title="Ir al inicio (raíces)">↓</button>
+  </div>
+
+  <!-- BOTTOM NAV BAR -->
+  <nav class="bottombar" aria-label="Acciones principales">
+    <button id="nav-filters" class="nav-btn">
+      <span class="ico">🎛️</span>
+      <span>Filtros</span>
+    </button>
+    <button id="nav-oracle" class="nav-btn">
+      <span class="ico">✨</span>
+      <span>Oráculo IA</span>
+    </button>
+    <button id="nav-add" class="nav-btn primary">
+      <span class="ico">＋</span>
+      <span>Evento</span>
+    </button>
+    <button id="nav-import" class="nav-btn">
+      <span class="ico">📥</span>
+      <span>Importar</span>
+    </button>
+    <button id="nav-settings" class="nav-btn">
+      <span class="ico">⚙️</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox"><img id="lightbox-img" alt="Boceto ampliado" /></div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="overlay" class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="sheet-title" class="sheet-title">Zykora</h2>
+        <button id="sheet-close" class="close-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, collection, getDoc, getDocs,
+      setDoc, deleteDoc, onSnapshot, writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =====================================================
+    // CONFIGURACIÓN DE FIREBASE (Proyecto: zykora-timeline)
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQFWE7yXfE_Ew4eet8v80jocteB_a_29A",
+      authDomain: "zykora-timeline.firebaseapp.com",
+      projectId: "zykora-timeline",
+      storageBucket: "zykora-timeline.firebasestorage.app",
+      messagingSenderId: "882363906013",
+      appId: "1:882363906013:web:ea3c168caac39f6a27e834",
+      measurementId: "G-E174LNPLQD"
+    };
+
+    // Rutas exactas que coinciden con tu regla: match /zykora/{document=**}
+    const CONFIG_PATH = ["zykora", "config"];
+    const EVENTS_COL_PATH = ["zykora", "data", "events"];
+
+    // Hash SHA-256 del PIN inicial por defecto ("2026")
+    const DEFAULT_PIN_PLAIN = "2026";
+    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v1";
+    const LOCAL_UNLOCK_KEY = "zykora_unlocked_v1";
+    const LOCAL_AI_KEY = "zykora_gemini_api_key_v1";
+    const LOCAL_AI_MODEL = "zykora_gemini_model_v1";
+
+    // =====================================================
+    // PALETA, TIPOS E ÍCONOS
+    // =====================================================
+    const COLOR_SWATCHES = [
+      { color: "#f0c36d", name: "Bakora / Tronco (Dorado)" },
+      { color: "#38bdf8", name: "Hakora (Cian)" },
+      { color: "#a78bfa", name: "Ánima (Violeta)" },
+      { color: "#fb7185", name: "Convergencia / Crisis (Carmesí)" },
+      { color: "#34d399", name: "Esmeralda / Vida" },
+      { color: "#f59e0b", name: "Ámbar / Forja" },
+      { color: "#e879f9", name: "Nebulosa / Enigma" },
+      { color: "#94a3b8", name: "Plata / Crónica" }
+    ];
+
+    const ICON_CHOICES = ["✦","◈","⚡","🔥","🌊","☾","☀","⚔","👑","🌀","👁","📜","🪐","🩸","🌿","🏛","💀","⭐"];
+
+    const TYPE_META = {
+      trunk:    { label: "Tronco principal", short: "TRONCO",    desc: "Eje inamovible en el centro" },
+      branch:   { label: "Ramificación",     short: "RAMA",      desc: "Sale del tronco o de otro evento y puede volver a unirse" },
+      parallel: { label: "Línea paralela",   short: "PARALELA",  desc: "Trama continua que corre en paralelo al tronco" },
+      allied:   { label: "Evento aliado",    short: "ALIADO",    desc: "Ocurre en simultáneo e influye en otro evento" },
+      separate: { label: "Evento separado",  short: "SEPARADO",  desc: "Acontecimiento aislado sin flecha al tronco" }
+    };
+
+    // Layout Constants (virtual px)
+    const CANVAS_W = 1120;
+    const LANE_X = {
+      "-2": 115,
+      "-1": 320,
+      "0":  560,
+      "1":  800,
+      "2":  1005
+    };
+    const CARD_W = {
+      trunk:    212,
+      branch:   184,
+      parallel: 184,
+      allied:   178,
+      separate: 168
+    };
+    const CARD_MIN_H = 98;
+    const CARD_IMG_EXTRA = 56;
+    const ROW_GAP = 42;
+    const ERA_PAD_TOP = 64;
+    const ERA_PAD_BOTTOM = 44;
+    const ERA_GAP = 72;
+    const GLOBAL_TOP_PAD = 88;
+    const GLOBAL_BOTTOM_PAD = 110;
+
+    // =====================================================
+    // ESTADO GLOBAL
+    // =====================================================
+    let db = null;
+    let firebaseReady = false;
+    let initialLoadDone = false;
+    let eras = [];
+    let events = [];
+    let pinHash = "";
+    let isUnlocked = false;
+    let zoom = 1;
+    let fitMode = false;
+    let nodePositions = new Map();
+    let totalStageH = 900;
+    let eraTopMap = new Map();
+    let filters = {
+      search: "",
+      eraId: "",
+      character: "",
+      type: ""
+    };
+
+    // =====================================================
+    // UTILIDADES
+    // =====================================================
+    const $ = (id) => document.getElementById(id);
+
+    function uid(prefix = "id") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    async function sha256(str) {
+      const buf = new TextEncoder().encode(String(str));
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function esc(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function toast(msg, ms = 2600) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function setStatus(mode, text) {
+      const dot = $("status-dot");
+      dot.className = `status-dot ${mode}`;
+      $("status-text").textContent = text;
+    }
+
+    function saveLocalMirror() {
+      try {
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, events, pinHash, savedAt: Date.now() }));
+      } catch (e) { /* storage full */ }
+    }
+
+    function loadLocalMirror() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
+          eras = parsed.eras;
+          events = parsed.events;
+          pinHash = parsed.pinHash || "";
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function sortedEras() {
+      return [...eras].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    }
+
+    function sortedEventsInEra(eraId) {
+      return events
+        .filter(e => e.eraId === eraId)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    }
+
+    function getAllCharacters() {
+      const set = new Set();
+      events.forEach(ev => (ev.characters || []).forEach(c => {
+        const t = c.trim();
+        if (t) set.add(t);
+      }));
+      return [...set].sort((a, b) => a.localeCompare(b));
+    }
+
+    function ensureUnlocked() {
+      if (isUnlocked) return true;
+      toast("🔒 Desbloqueá con tu PIN para editar");
+      openPinModal();
+      return false;
+    }
+
+    function updateLockUI() {
+      const btn = $("btn-lock");
+      if (isUnlocked) {
+        btn.className = "chip-btn unlocked";
+        btn.textContent = "🔓 Edición";
+      } else {
+        btn.className = "chip-btn readonly";
+        btn.textContent = "🔒 Lectura";
+      }
+      ["nav-add", "nav-oracle", "nav-import"].forEach(id => {
+        $(id).classList.toggle("disabled-lock", !isUnlocked);
+      });
+    }
+
+    // Datos iniciales solo si la base de Firestore está completamente vacía
+    function buildStarterData() {
+      const e1 = { id: "era_kenora", name: "Era Kenora", subtitle: "Raíces · Ejemplo editable", color: "#f0c36d", order: 0 };
+      const e2 = { id: "era_nulzar", name: "Era Nul-Zar", subtitle: "Expansión · Ejemplo editable", color: "#a78bfa", order: 1 };
+      const sampleEvents = [
+        {
+          id: "ev_seed_1", eraId: "era_kenora", order: 0,
+          type: "trunk", side: "left",
+          title: "Despertar en Zykora",
+          summary: "Nodo inicial del tronco principal (tocá para editar o borrar).",
+          lore: "Este es un ejemplo inicial para mostrarte cómo crece el árbol desde abajo hacia arriba.\n\nPodés desbloquear con el PIN 2026 (y cambiarlo en Ajustes), tocar cualquier tarjeta para editarla, insertar eventos antes/después o borrar estos ejemplos.",
+          characters: ["Ejemplo"], color: "#f0c36d", icon: "✦", image: "",
+          parentId: "", convergesTo: "", linkedTo: ""
+        },
+        {
+          id: "ev_seed_2", eraId: "era_kenora", order: 1,
+          type: "branch", side: "left",
+          title: "Sendero del Bakora",
+          summary: "Ejemplo de ramificación que sale del tronco y luego converge.",
+          lore: "Las ramificaciones salen hacia la izquierda o la derecha del tronco principal y pueden volver a unirse en un evento clave usando el campo 'Converge en'.",
+          characters: ["Ejemplo", "Bakora"], color: "#f59e0b", icon: "🔥", image: "",
+          parentId: "ev_seed_1", convergesTo: "ev_seed_5", linkedTo: ""
+        },
+        {
+          id: "ev_seed_3", eraId: "era_kenora", order: 2,
+          type: "allied", side: "right",
+          title: "Ecos del Hakora",
+          summary: "Evento aliado simultáneo conectado con el tronco.",
+          lore: "Los eventos aliados se ubican junto a su evento relacionado y se unen mediante una línea punteada que marca influencia mutua.",
+          characters: ["Hakora"], color: "#38bdf8", icon: "🌊", image: "",
+          parentId: "", convergesTo: "", linkedTo: "ev_seed_1"
+        },
+        {
+          id: "ev_seed_4", eraId: "era_kenora", order: 3,
+          type: "separate", side: "right",
+          title: "Anomalía aislada",
+          summary: "Evento separado sin conexión directa al tronco.",
+          lore: "Los eventos separados flotan en los extremos exteriores para registrar hechos sueltos, misterios o leyendas que todavía no sabés dónde conectar.",
+          characters: ["Misterio"], color: "#e879f9", icon: "👁", image: "",
+          parentId: "", convergesTo: "", linkedTo: ""
+        },
+        {
+          id: "ev_seed_5", eraId: "era_nulzar", order: 0,
+          type: "trunk", side: "left",
+          title: "Convergencia del Ánima",
+          summary: "Ejemplo de unión donde chocan el tronco y una rama.",
+          lore: "Acá converge la rama 'Sendero del Bakora' con la línea principal. Con el botón '+ Insertar antes' podés meter un evento intermedio y todo lo de arriba se corre automáticamente.",
+          characters: ["Ánima", "Bakora"], color: "#fb7185", icon: "◈", image: "",
+          parentId: "ev_seed_1", convergesTo: "", linkedTo: ""
+        },
+        {
+          id: "ev_seed_6", eraId: "era_nulzar", order: 1,
+          type: "parallel", side: "left",
+          title: "Crónica en paralelo",
+          summary: "Ejemplo de línea paralela corriendo junto al tronco.",
+          lore: "Las líneas paralelas permiten sostener arcos largos independientes que avanzan al mismo ritmo que el eje principal.",
+          characters: ["Ejemplo"], color: "#a78bfa", icon: "🌀", image: "",
+          parentId: "ev_seed_5", convergesTo: "", linkedTo: ""
+        }
+      ];
+      return { eras: [e1, e2], events: sampleEvents };
+    }
+
+    // =====================================================
+    // FIREBASE FIRESTORE (TIEMPO REAL)
+    // =====================================================
+    async function initFirebase() {
+      // Pintar copia local inmediata mientras conecta
+      if (loadLocalMirror()) {
+        renderAll();
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        firebaseReady = true;
+        setStatus("syncing", "Sincronizando...");
+
+        const cfgRef = doc(db, ...CONFIG_PATH);
+        const evCol = collection(db, ...EVENTS_COL_PATH);
+
+        // Verificar si es la primera vez (DB vacía)
+        const cfgSnap = await getDoc(cfgRef);
+        const evSnap = await getDocs(evCol);
+
+        if (!cfgSnap.exists() && evSnap.empty) {
+          const defaultHash = await sha256(DEFAULT_PIN_PLAIN);
+          const seed = buildStarterData();
+          const batch = writeBatch(db);
+          batch.set(cfgRef, {
+            eras: seed.eras,
+            pinHash: defaultHash,
+            initialized: true,
+            updatedAt: Date.now()
+          });
+          seed.events.forEach(ev => {
+            batch.set(doc(db, ...EVENTS_COL_PATH, ev.id), ev);
+          });
+          await batch.commit();
+          toast("✨ Árbol inicial creado en tu nube");
+        } else if (cfgSnap.exists() && !cfgSnap.data().pinHash) {
+          const defaultHash = await sha256(DEFAULT_PIN_PLAIN);
+          await setDoc(cfgRef, { pinHash: defaultHash }, { merge: true });
+        }
+
+        // Listener tiempo real: Config & Eras
+        onSnapshot(cfgRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            eras = Array.isArray(data.eras) ? data.eras : [];
+            if (data.pinHash) pinHash = data.pinHash;
+            saveLocalMirror();
+            renderAll();
+          }
+          setStatus("live", "En vivo · Nube");
+          if (!initialLoadDone) {
+            initialLoadDone = true;
+            setTimeout(() => jumpToBottom(true), 80);
+          }
+        }, (err) => {
+          console.error("Error snapshot config:", err);
+          setStatus("local", "Solo local");
+          toast("No se pudo conectar a Firestore (revisá conexión o reglas)");
+        });
+
+        // Listener tiempo real: Eventos
+        onSnapshot(evCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          events = list;
+          saveLocalMirror();
+          renderAll();
+        }, (err) => {
+          console.error("Error snapshot events:", err);
+          setStatus("local", "Solo local");
+        });
+
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        firebaseReady = false;
+        setStatus("local", "Modo local");
+        if (eras.length === 0) {
+          const seed = buildStarterData();
+          eras = seed.eras;
+          events = seed.events;
+          pinHash = await sha256(DEFAULT_PIN_PLAIN);
+          saveLocalMirror();
+        }
+        renderAll();
+        setTimeout(() => jumpToBottom(true), 80);
+      }
+    }
+
+    async function persistConfig() {
+      saveLocalMirror();
+      if (!firebaseReady) { renderAll(); return; }
+      setStatus("syncing", "Guardando...");
+      try {
+        await setDoc(doc(db, ...CONFIG_PATH), {
+          eras,
+          pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
+          initialized: true,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al guardar");
+        toast("Error al guardar configuración en la nube");
+      }
+    }
+
+    async function persistEvent(ev) {
+      const idx = events.findIndex(x => x.id === ev.id);
+      if (idx >= 0) events[idx] = ev; else events.push(ev);
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Guardando...");
+      try {
+        await setDoc(doc(db, ...EVENTS_COL_PATH, ev.id), ev);
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al guardar");
+        toast("Error al sincronizar evento");
+      }
+    }
+
+    async function persistBatch(upsertEvents = [], deleteIds = [], updateConfig = false) {
+      upsertEvents.forEach(ev => {
+        const i = events.findIndex(x => x.id === ev.id);
+        if (i >= 0) events[i] = ev; else events.push(ev);
+      });
+      if (deleteIds.length) {
+        events = events.filter(x => !deleteIds.includes(x.id));
+        // Limpiar referencias colgantes
+        const delSet = new Set(deleteIds);
+        events.forEach(ev => {
+          if (delSet.has(ev.parentId)) { ev.parentId = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
+          if (delSet.has(ev.convergesTo)) { ev.convergesTo = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
+          if (delSet.has(ev.linkedTo)) { ev.linkedTo = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
+        });
+      }
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Guardando...");
+      try {
+        const batch = writeBatch(db);
+        if (updateConfig) {
+          batch.set(doc(db, ...CONFIG_PATH), {
+            eras,
+            pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
+            initialized: true,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+        // Firestore permite max 500 operaciones por batch; fragmentamos si hace falta
+        const ops = [];
+        upsertEvents.forEach(ev => ops.push({ t: "set", ev }));
+        deleteIds.forEach(id => ops.push({ t: "del", id }));
+        if (ops.length <= 400) {
+          ops.forEach(op => {
+            if (op.t === "set") batch.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
+            else batch.delete(doc(db, ...EVENTS_COL_PATH, op.id));
+          });
+          await batch.commit();
+        } else {
+          await batch.commit();
+          for (let i = 0; i < ops.length; i += 400) {
+            const b2 = writeBatch(db);
+            ops.slice(i, i + 400).forEach(op => {
+              if (op.t === "set") b2.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
+              else b2.delete(doc(db, ...EVENTS_COL_PATH, op.id));
+            });
+            await b2.commit();
+          }
+        }
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al guardar");
+        toast("Error al guardar cambios en la nube");
+      }
+    }
+
+    // Inserción inteligente: corre automáticamente los eventos posteriores hacia arriba
+    async function insertEventWithShift(newEv, referenceOrder = null, mode = "append") {
+      const siblings = sortedEventsInEra(newEv.eraId);
+      const changed = [];
+      let targetOrder = 0;
+
+      if (mode === "before" && referenceOrder !== null) {
+        targetOrder = referenceOrder;
+        siblings.forEach(ev => {
+          if ((ev.order ?? 0) >= targetOrder) {
+            const updated = { ...ev, order: (ev.order ?? 0) + 1 };
+            changed.push(updated);
+          }
+        });
+      } else if (mode === "after" && referenceOrder !== null) {
+        targetOrder = referenceOrder + 1;
+        siblings.forEach(ev => {
+          if ((ev.order ?? 0) >= targetOrder) {
+            const updated = { ...ev, order: (ev.order ?? 0) + 1 };
+            changed.push(updated);
+          }
+        });
+      } else {
+        targetOrder = siblings.length ? Math.max(...siblings.map(e => e.order ?? 0)) + 1 : 0;
+      }
+
+      newEv.order = targetOrder;
+      changed.push(newEv);
+      await persistBatch(changed, [], false);
+      return newEv;
+    }
+
+    // =====================================================
+    // MOTOR DE RENDER DEL ÁRBOL (DE ABAJO HACIA ARRIBA)
+    // =====================================================
+    function estimateCardHeight(ev) {
+      let h = CARD_MIN_H;
+      if (ev.image) h += CARD_IMG_EXTRA;
+      if ((ev.characters || []).length > 0) h += 16;
+      return h;
+    }
+
+    function getLaneForEvent(ev) {
+      if (ev.type === "trunk") return 0;
+      const sideSign = ev.side === "right" ? 1 : -1;
+      if (ev.type === "separate") return sideSign * 2;
+      return sideSign;
+    }
+
+    function matchesFilter(ev) {
+      if (filters.eraId && ev.eraId !== filters.eraId) return false;
+      if (filters.type && ev.type !== filters.type) return false;
+      if (filters.character && !(ev.characters || []).some(c => c.toLowerCase() === filters.character.toLowerCase())) return false;
+      if (filters.search) {
+        const q = filters.search.toLowerCase();
+        const hay = `${ev.title} ${ev.summary} ${ev.lore} ${(ev.characters || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function hasActiveFilter() {
+      return !!(filters.eraId || filters.type || filters.character || filters.search);
+    }
+
+    function renderAll() {
+      renderEraBar();
+      renderFilterBanner();
+      renderTree();
+    }
+
+    function renderEraBar() {
+      const bar = $("era-bar");
+      const list = sortedEras();
+      let html = list.map(era => `
+        <button class="era-pill" data-jump-era="${esc(era.id)}">
+          <span class="dot" style="background:${esc(era.color || '#f0c36d')}"></span>
+          <span>${esc(era.name)}</span>
+        </button>
+      `).join("");
+      html += `<button class="era-pill add-era" id="btn-manage-eras">＋ Eras</button>`;
+      bar.innerHTML = html;
+
+      bar.querySelectorAll("[data-jump-era]").forEach(btn => {
+        btn.addEventListener("click", () => jumpToEra(btn.dataset.jumpEra));
+      });
+      $("btn-manage-eras").addEventListener("click", () => openErasManager());
+    }
+
+    function renderFilterBanner() {
+      const b = $("filter-banner");
+      if (!hasActiveFilter()) { b.classList.remove("show"); return; }
+      const parts = [];
+      if (filters.search) parts.push(`"${filters.search}"`);
+      if (filters.character) parts.push(`👤 ${filters.character}`);
+      if (filters.type) parts.push(TYPE_META[filters.type]?.label || filters.type);
+      if (filters.eraId) {
+        const era = eras.find(e => e.id === filters.eraId);
+        if (era) parts.push(era.name);
+      }
+      $("filter-banner-text").textContent = `Filtro: ${parts.join(" · ")}`;
+      b.classList.add("show");
+    }
+
+    function renderTree() {
+      const stage = $("tree-stage");
+      const bandsLayer = $("era-bands-layer");
+      const svg = $("tree-svg");
+      const nodesLayer = $("nodes-layer");
+
+      nodePositions.clear();
+      eraTopMap.clear();
+
+      const orderedEras = sortedEras();
+      // Construir bloques de abajo hacia arriba: ordenamos eras de futuro (arriba) a pasado (abajo) para asignar Y
+      const erasTopDown = [...orderedEras].reverse();
+
+      let curY = GLOBAL_TOP_PAD;
+      const bandSpecs = [];
+
+      erasTopDown.forEach(era => {
+        const evs = sortedEventsInEra(era.id);
+        // Agrupar aliados en la fila de su target si ese lane está libre
+        const evById = new Map(evs.map(e => [e.id, e]));
+        const placedAllied = new Set();
+        const rows = []; // cada row es array de eventos en la misma banda Y
+
+        // Los eventos de la era se apilan de arriba (mayor order) hacia abajo (menor order)
+        const evsTopDown = [...evs].reverse();
+        const rowMapByHost = new Map();
+
+        evsTopDown.forEach(ev => {
+          if (ev.type === "allied" && ev.linkedTo && evById.has(ev.linkedTo)) {
+            const host = evById.get(ev.linkedTo);
+            const hostLane = getLaneForEvent(host);
+            let myLane = getLaneForEvent(ev);
+            if (myLane === hostLane) myLane = hostLane === 0 ? 1 : (hostLane > 0 ? 2 : -2);
+            // Verificar si el host ya tiene algo en ese lane
+            const existing = rowMapByHost.get(host.id);
+            if (!existing || !existing.some(x => x.lane === myLane)) {
+              const pair = existing || [];
+              pair.push({ ev, lane: myLane });
+              rowMapByHost.set(host.id, pair);
+              placedAllied.add(ev.id);
+            }
+          }
+        });
+
+        evsTopDown.forEach(ev => {
+          if (placedAllied.has(ev.id)) return;
+          const row = [{ ev, lane: getLaneForEvent(ev) }];
+          if (rowMapByHost.has(ev.id)) {
+            rowMapByHost.get(ev.id).forEach(item => row.push(item));
+          }
+          rows.push(row);
+        });
+
+        const bandTop = curY;
+        eraTopMap.set(era.id, bandTop);
+        curY += ERA_PAD_TOP;
+
+        if (rows.length === 0) {
+          curY += 68;
+        } else {
+          rows.forEach((row, rIdx) => {
+            const rowH = Math.max(...row.map(item => estimateCardHeight(item.ev)));
+            row.forEach(({ ev, lane }) => {
+              const w = CARD_W[ev.type] || 184;
+              const h = estimateCardHeight(ev);
+              const cx = LANE_X[String(lane)] ?? 560;
+              const x = cx - w / 2;
+              const y = curY + (rowH - h) / 2;
+              nodePositions.set(ev.id, { ev, x, y, w, h, cx, cy: y + h / 2, lane });
+            });
+            curY += rowH + (rIdx < rows.length - 1 ? ROW_GAP : 0);
+          });
+        }
+
+        curY += ERA_PAD_BOTTOM;
+        const bandHeight = curY - bandTop;
+        bandSpecs.push({ era, top: bandTop, height: bandHeight, empty: rows.length === 0 });
+        curY += ERA_GAP;
+      });
+
+      totalStageH = Math.max(curY + GLOBAL_BOTTOM_PAD - ERA_GAP, 560);
+
+      stage.style.width = `${CANVAS_W}px`;
+      stage.style.height = `${totalStageH}px`;
+      svg.setAttribute("width", CANVAS_W);
+      svg.setAttribute("height", totalStageH);
+      svg.setAttribute("viewBox", `0 0 ${CANVAS_W} ${totalStageH}`);
+
+      // Aplicar zoom actual
+      applyZoomTransform();
+
+      // Render Era Bands + Marcadores de tiempo (Futuro arriba / Raíces abajo)
+      let bandsHtml = `
+        <div class="time-marker" style="top:30px;">▲ Futuro · Ápice de Zykora ▲</div>
+        <div class="time-marker" style="top:${totalStageH - 46}px;">◆ Raíces · Origen de la línea temporal ◆</div>
+      `;
+      bandSpecs.forEach(b => {
+        const c = b.era.color || "#f0c36d";
+        bandsHtml += `
+          <div class="era-band" style="top:${b.top}px; height:${b.height}px; border-color:${esc(c)}33; background:linear-gradient(180deg, ${esc(c)}0c 0%, ${esc(c)}03 100%);">
+            <div class="era-label-bar" data-era-click="${esc(b.era.id)}" style="--era-color:${esc(c)};">
+              <span class="era-name">${esc(b.era.name)}</span>
+              ${b.era.subtitle ? `<span class="era-sub">· ${esc(b.era.subtitle)}</span>` : ""}
+            </div>
+            ${b.empty ? `<div style="position:absolute; left:50%; top:56%; transform:translate(-50%,-50%); font-size:12px; color:rgba(199,210,254,0.45); white-space:nowrap;">Era vacía · Tocá ＋ Evento para añadir</div>` : ""}
+          </div>
+        `;
+      });
+      bandsLayer.innerHTML = bandsHtml;
+      bandsLayer.querySelectorAll("[data-era-click]").forEach(el => {
+        el.addEventListener("click", () => openErasManager(el.dataset.eraClick));
+      });
+
+      // Render SVG Connections
+      let svgParts = [`
+        <defs>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="trunkGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.85"/>
+            <stop offset="50%" stop-color="#f0c36d" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+      `];
+
+      // Eje central inamovible del tronco (guía luminosa de raíces a ápice)
+      const axisX = LANE_X["0"];
+      svgParts.push(`
+        <line x1="${axisX}" y1="${totalStageH - 68}" x2="${axisX}" y2="62"
+          stroke="url(#trunkGrad)" stroke-width="5" stroke-linecap="round" opacity="0.28" filter="url(#glow)" />
+        <line x1="${axisX}" y1="${totalStageH - 68}" x2="${axisX}" y2="62"
+          stroke="url(#trunkGrad)" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.55" />
+      `);
+
+      // Conectar eventos del Tronco secuencialmente de abajo hacia arriba
+      const trunkNodes = [...nodePositions.values()]
+        .filter(n => n.ev.type === "trunk")
+        .sort((a, b) => b.cy - a.cy); // de abajo (mayor y) hacia arriba (menor y)
+      for (let i = 0; i < trunkNodes.length - 1; i++) {
+        const a = trunkNodes[i];
+        const b = trunkNodes[i + 1];
+        svgParts.push(`
+          <line x1="${a.cx}" y1="${a.y}" x2="${b.cx}" y2="${b.y + b.h}"
+            stroke="url(#trunkGrad)" stroke-width="4.2" stroke-linecap="round" filter="url(#glow)" opacity="0.92" />
+        `);
+      }
+
+      // Conectar Líneas Paralelas consecutivas del mismo lado (izquierda o derecha)
+      ["left", "right"].forEach(side => {
+        const parNodes = [...nodePositions.values()]
+          .filter(n => n.ev.type === "parallel" && (n.ev.side || "left") === side)
+          .sort((a, b) => b.cy - a.cy);
+        for (let i = 0; i < parNodes.length - 1; i++) {
+          const a = parNodes[i];
+          const b = parNodes[i + 1];
+          const col = b.ev.color || "#a78bfa";
+          svgParts.push(`
+            <path d="M ${a.cx} ${a.y} C ${a.cx} ${(a.y + b.y + b.h)/2}, ${b.cx} ${(a.y + b.y + b.h)/2}, ${b.cx} ${b.y + b.h}"
+              stroke="${esc(col)}" stroke-width="2.5" stroke-dasharray="7 5" fill="none" opacity="0.82" filter="url(#glow)" />
+          `);
+        }
+      });
+
+      // Helper para curva Bezier suave
+      function bezierPath(x1, y1, x2, y2) {
+        const midY = (y1 + y2) / 2;
+        if (Math.abs(y1 - y2) < 28) {
+          const midX = (x1 + x2) / 2;
+          return `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+        }
+        return `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+      }
+
+      // Conexiones explícitas (parentId, convergesTo, linkedTo)
+      nodePositions.forEach(n => {
+        const ev = n.ev;
+        const col = ev.color || "#38bdf8";
+
+        // 1) Sale de parentId (Ramificación / Paralela)
+        if (ev.parentId && nodePositions.has(ev.parentId) && ev.type !== "trunk") {
+          const p = nodePositions.get(ev.parentId);
+          // Evitar línea duplicada si dos paralelas consecutivas ya se enlazaron
+          let sx = p.cx, sy = p.y;
+          let ex = n.cx, ey = n.y + n.h;
+          if (Math.abs(p.cy - n.cy) < 40) {
+            sx = n.cx > p.cx ? p.x + p.w : p.x; sy = p.cy;
+            ex = n.cx > p.cx ? n.x : n.x + n.w; ey = n.cy;
+          } else if (n.y > p.y) {
+            sy = p.y + p.h; ey = n.y;
+          }
+          const d = bezierPath(sx, sy, ex, ey);
+          const dash = ev.type === "parallel" ? 'stroke-dasharray="6 4"' : '';
+          svgParts.push(`
+            <path d="${d}" stroke="${esc(col)}" stroke-width="2.6" ${dash} fill="none" opacity="0.88" filter="url(#glow)" />
+            <circle cx="${sx}" cy="${sy}" r="3.6" fill="${esc(col)}" />
+            <circle cx="${ex}" cy="${ey}" r="3.6" fill="${esc(col)}" />
+          `);
+        }
+
+        // 2) Converge en convergesTo (Unión de ramas!)
+        if (ev.convergesTo && nodePositions.has(ev.convergesTo)) {
+          const t = nodePositions.get(ev.convergesTo);
+          let sx = n.cx, sy = n.y;
+          let ex = t.cx, ey = t.y + t.h;
+          if (Math.abs(t.cy - n.cy) < 40) {
+            sx = t.cx > n.cx ? n.x + n.w : n.x; sy = n.cy;
+            ex = t.cx > n.cx ? t.x : t.x + t.w; ey = t.cy;
+          } else if (t.y > n.y) {
+            sy = n.y + n.h; ey = t.y;
+          } else {
+            ex = t.cx > n.cx ? t.x : (t.cx < n.cx ? t.x + t.w : t.cx);
+            ey = t.cx !== n.cx ? t.cy : t.y + t.h;
+          }
+          const d = bezierPath(sx, sy, ex, ey);
+          svgParts.push(`
+            <path d="${d}" stroke="${esc(col)}" stroke-width="2.8" fill="none" opacity="0.92" filter="url(#glow)" />
+            <circle cx="${ex}" cy="${ey}" r="5.2" fill="#fb7185" stroke="#fff" stroke-width="1.4" />
+          `);
+        }
+
+        // 3) Evento aliado linkedTo (línea punteada luminosa)
+        if (ev.linkedTo && nodePositions.has(ev.linkedTo)) {
+          const l = nodePositions.get(ev.linkedTo);
+          const sameRow = Math.abs(l.cy - n.cy) < 55;
+          const sx = sameRow ? (l.cx > n.cx ? n.x + n.w : n.x) : n.cx;
+          const sy = sameRow ? n.cy : (n.cy > l.cy ? n.y : n.y + n.h);
+          const ex = sameRow ? (l.cx > n.cx ? l.x : l.x + l.w) : l.cx;
+          const ey = sameRow ? l.cy : (n.cy > l.cy ? l.y + l.h : l.y);
+          svgParts.push(`
+            <path d="${bezierPath(sx, sy, ex, ey)}" stroke="${esc(col)}" stroke-width="2" stroke-dasharray="3 5" fill="none" opacity="0.88" />
+            <circle cx="${sx}" cy="${sy}" r="3" fill="${esc(col)}" />
+            <circle cx="${ex}" cy="${ey}" r="3" fill="${esc(col)}" />
+          `);
+        }
+      });
+
+      svg.innerHTML = svgParts.join("");
+
+      // Render Event Cards
+      const filtering = hasActiveFilter();
+      let cardsHtml = "";
+      nodePositions.forEach(({ ev, x, y, w, h }) => {
+        const match = !filtering || matchesFilter(ev);
+        const typeCls = `type-${ev.type || "branch"}`;
+        const col = ev.color || "#f0c36d";
+        const tags = (ev.characters || []).slice(0, 3);
+        const hasLore = !!(ev.lore && ev.lore.trim());
+        cardsHtml += `
+          <div class="event-card ${typeCls} ${match ? (filtering ? "highlighted" : "") : "dimmed"}"
+               data-ev-id="${esc(ev.id)}"
+               style="left:${x}px; top:${y}px; width:${w}px; height:${h}px; --node-color:${esc(col)};">
+            ${hasLore ? `<span class="has-lore-dot" title="Tiene escena desplegable">📜</span>` : ""}
+            <div class="event-top">
+              <div class="event-icon">${esc(ev.icon || "✦")}</div>
+              <div style="min-width:0; flex:1;">
+                <div class="event-title">${esc(ev.title)}</div>
+                <span class="event-badge">${esc(TYPE_META[ev.type]?.short || "EVENTO")}${ev.convergesTo ? " ⇢ UNIÓN" : ""}</span>
+              </div>
+            </div>
+            ${ev.summary ? `<div class="event-summary">${esc(ev.summary)}</div>` : ""}
+            ${ev.image ? `<img class="event-thumb" src="${esc(ev.image)}" alt="" loading="lazy" />` : ""}
+            ${tags.length ? `<div class="event-tags">${tags.map(t => `<span class="event-tag">${esc(t)}</span>`).join("")}</div>` : ""}
+          </div>
+        `;
+      });
+      nodesLayer.innerHTML = cardsHtml;
+      nodesLayer.querySelectorAll("[data-ev-id]").forEach(el => {
+        el.addEventListener("click", () => openEventDetail(el.dataset.evId));
+      });
+    }
+
+    function applyZoomTransform() {
+      const vp = $("viewport");
+      const stage = $("tree-stage");
+      const sizer = $("canvas-sizer");
+      if (fitMode) {
+        const vw = Math.max(vp.clientWidth - 8, 300);
+        zoom = Math.min(1, vw / CANVAS_W);
+      }
+      stage.style.transform = `scale(${zoom})`;
+      sizer.style.width = `${CANVAS_W * zoom}px`;
+      sizer.style.height = `${totalStageH * zoom}px`;
+      $("btn-zoom-fit").textContent = fitMode ? "100%" : "Fit";
+    }
+
+    function centerOnTrunk(smooth = true) {
+      const vp = $("viewport");
+      const targetX = (LANE_X["0"] * zoom) - vp.clientWidth / 2;
+      vp.scrollTo({ left: Math.max(0, targetX), behavior: smooth ? "smooth" : "auto" });
+    }
+
+    function jumpToBottom(instant = false) {
+      const vp = $("viewport");
+      const targetY = Math.max(0, (totalStageH * zoom) - vp.clientHeight);
+      const targetX = Math.max(0, (LANE_X["0"] * zoom) - vp.clientWidth / 2);
+      vp.scrollTo({ left: targetX, top: targetY, behavior: instant ? "auto" : "smooth" });
+    }
+
+    function jumpToEra(eraId) {
+      if (!eraTopMap.has(eraId)) return;
+      const vp = $("viewport");
+      const y = eraTopMap.get(eraId) * zoom - 16;
+      const x = Math.max(0, (LANE_X["0"] * zoom) - vp.clientWidth / 2);
+      vp.scrollTo({ left: x, top: Math.max(0, y), behavior: "smooth" });
+    }
+
+    // =====================================================
+    // SISTEMA DE MODALES (BOTTOM SHEET)
+    // =====================================================
+    function openSheet(title, html, onMount) {
+      $("sheet-title").textContent = title;
+      $("sheet-body").innerHTML = html;
+      $("overlay").classList.add("open");
+      if (typeof onMount === "function") onMount($("sheet-body"));
+    }
+
+    function closeSheet() {
+      $("overlay").classList.remove("open");
+    }
+
+    $("sheet-close").addEventListener("click", closeSheet);
+    $("overlay").addEventListener("click", (e) => {
+      if (e.target === $("overlay")) closeSheet();
+    });
+
+    // =====================================================
+    // MODAL: PIN DE CREADOR (MODO LECTURA / EDICIÓN)
+    // =====================================================
+    function openPinModal() {
+      if (isUnlocked) {
+        openSheet("Modo Edición Activo", `
+          <div class="info-callout">Tu dispositivo está desbloqueado para editar en tiempo real. Cuando quieras volver a modo lectura (por ejemplo antes de prestar el celu), bloquealo abajo.</div>
+          <div class="btn-row">
+            <button id="btn-do-lock" class="btn btn-primary btn-full">🔒 Bloquear a Solo Lectura</button>
+          </div>
+        `, (body) => {
+          body.querySelector("#btn-do-lock").addEventListener("click", () => {
+            isUnlocked = false;
+            localStorage.removeItem(LOCAL_UNLOCK_KEY);
+            updateLockUI();
+            closeSheet();
+            toast("🔒 Modo lectura activado");
+          });
+        });
+        return;
+      }
+
+      openSheet("Desbloquear Edición", `
+        <div class="info-callout">Ingresá tu PIN de creador para editar eras, eventos, ramas e IA en tiempo real.<br><span style="opacity:.8">PIN inicial por defecto: <code class="inline">2026</code> (cambialo cuando quieras en Ajustes).</span></div>
+        <div class="field">
+          <label for="pin-input">PIN</label>
+          <input id="pin-input" type="password" inputmode="numeric" placeholder="Escribí tu PIN..." autocomplete="off" />
+        </div>
+        <button id="btn-unlock-submit" class="btn btn-primary btn-full">🔓 Desbloquear</button>
+      `, (body) => {
+        const input = body.querySelector("#pin-input");
+        setTimeout(() => input.focus(), 120);
+        const submit = async () => {
+          const val = input.value.trim();
+          if (!val) return;
+          const hashed = await sha256(val);
+          const fallbackHash = await sha256(DEFAULT_PIN_PLAIN);
+          if (hashed === (pinHash || fallbackHash)) {
+            isUnlocked = true;
+            localStorage.setItem(LOCAL_UNLOCK_KEY, hashed);
+            updateLockUI();
+            closeSheet();
+            toast("🔓 Edición desbloqueada");
+          } else {
+            toast("❌ PIN incorrecto");
+            input.value = "";
+            input.focus();
+          }
+        };
+        body.querySelector("#btn-unlock-submit").addEventListener("click", submit);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      });
+    }
+
+    // =====================================================
+    // MODAL: DETALLE DE EVENTO
+    // =====================================================
+    function openEventDetail(evId) {
+      const ev = events.find(x => x.id === evId);
+      if (!ev) return;
+      const era = eras.find(e => e.id === ev.eraId);
+      const parent = events.find(x => x.id === ev.parentId);
+      const conv = events.find(x => x.id === ev.convergesTo);
+      const linked = events.find(x => x.id === ev.linkedTo);
+
+      openSheet(`${ev.icon || "✦"} ${ev.title}`, `
+        ${ev.image ? `<img src="${esc(ev.image)}" class="detail-hero-img" id="detail-img-zoom" alt="Imagen del evento" />` : ""}
+        <div class="detail-meta">
+          <span class="meta-pill" style="border-color:${esc(ev.color || '#f0c36d')}; color:${esc(ev.color || '#f0c36d')}">${esc(TYPE_META[ev.type]?.label || "Evento")}</span>
+          ${era ? `<span class="meta-pill">${esc(era.name)}</span>` : ""}
+          <span class="meta-pill">Posición #${(ev.order ?? 0) + 1}</span>
+        </div>
+        ${ev.summary ? `<p style="font-size:13.8px; line-height:1.5; color:#eef2ff; margin:6px 0 10px;">${esc(ev.summary)}</p>` : ""}
+
+        ${(ev.characters || []).length ? `
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
+            ${ev.characters.map(c => `<button class="f-chip" data-filter-char="${esc(c)}">👤 ${esc(c)}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        ${(parent || conv || linked) ? `
+          <div style="display:flex; flex-direction:column; gap:5px; margin:8px 0 10px; font-size:12px; color:#c7d2fe;">
+            ${parent ? `<div>↳ Nace de: <a href="#" data-jump-ev="${esc(parent.id)}" style="color:var(--gold); text-decoration:none; font-weight:600;">${esc(parent.title)}</a></div>` : ""}
+            ${conv ? `<div>⇢ Converge en: <a href="#" data-jump-ev="${esc(conv.id)}" style="color:#fb7185; text-decoration:none; font-weight:600;">${esc(conv.title)}</a></div>` : ""}
+            ${linked ? `<div>⇄ Aliado con: <a href="#" data-jump-ev="${esc(linked.id)}" style="color:#38bdf8; text-decoration:none; font-weight:600;">${esc(linked.title)}</a></div>` : ""}
+          </div>
+        ` : ""}
+
+        ${ev.lore ? `
+          <div class="lore-box">
+            <button class="lore-toggle" id="btn-lore-toggle">
+              <span>📜 Escena / Lore completo</span>
+              <span id="lore-arrow">▼</span>
+            </button>
+            <div class="lore-content open" id="lore-content">${esc(ev.lore)}</div>
+          </div>
+        ` : ""}
+
+        ${isUnlocked ? `
+          <div class="quick-action-grid">
+            <button class="btn btn-primary" id="act-edit">✏️ Editar evento</button>
+            <button class="btn" id="act-branch">🌿 Ramificar desde acá</button>
+            <button class="btn" id="act-before">⬇️ Insertar antes</button>
+            <button class="btn" id="act-after">⬆️ Insertar después</button>
+            <button class="btn" id="act-allied">⇄ Evento aliado</button>
+            <button class="btn btn-danger" id="act-del">🗑 Eliminar</button>
+          </div>
+        ` : `
+          <div class="section-divider"></div>
+          <button class="btn btn-full" id="act-unlock-from-detail">🔒 Desbloquear para editar o insertar eventos</button>
+        `}
+      `, (body) => {
+        const img = body.querySelector("#detail-img-zoom");
+        if (img) img.addEventListener("click", () => {
+          $("lightbox-img").src = ev.image;
+          $("lightbox").classList.add("open");
+        });
+        const lToggle = body.querySelector("#btn-lore-toggle");
+        if (lToggle) {
+          lToggle.addEventListener("click", () => {
+            const c = body.querySelector("#lore-content");
+            const open = c.classList.toggle("open");
+            body.querySelector("#lore-arrow").textContent = open ? "▼" : "▶";
+          });
+        }
+        body.querySelectorAll("[data-filter-char]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            filters.character = btn.dataset.filterChar;
+            closeSheet();
+            renderAll();
+          });
+        });
+        body.querySelectorAll("[data-jump-ev]").forEach(a => {
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            openEventDetail(a.dataset.jumpEv);
+          });
+        });
+
+        const editBtn = body.querySelector("#act-edit");
+        if (editBtn) {
+          editBtn.addEventListener("click", () => openEventForm({ editing: ev }));
+          body.querySelector("#act-before").addEventListener("click", () => openEventForm({
+            insertMode: "before", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: ev.type, side: ev.side || "left" }
+          }));
+          body.querySelector("#act-after").addEventListener("click", () => openEventForm({
+            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: ev.type, side: ev.side || "left", parentId: ev.type === "trunk" ? "" : ev.id }
+          }));
+          body.querySelector("#act-branch").addEventListener("click", () => openEventForm({
+            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: "branch", side: ev.side === "left" ? "right" : "left", parentId: ev.id, color: "#38bdf8" }
+          }));
+          body.querySelector("#act-allied").addEventListener("click", () => openEventForm({
+            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: "allied", side: ev.side === "right" ? "left" : "right", linkedTo: ev.id, color: "#a78bfa" }
+          }));
+          body.querySelector("#act-del").addEventListener("click", async () => {
+            if (confirm(`¿Eliminar "${ev.title}" de la línea de tiempo?`)) {
+              await persistBatch([], [ev.id], false);
+              closeSheet();
+              toast("🗑 Evento eliminado");
+            }
+          });
+        } else {
+          body.querySelector("#act-unlock-from-detail").addEventListener("click", openPinModal);
+        }
+      });
+    }
+
+    // =====================================================
+    // MODAL: CREAR / EDITAR EVENTO (+ COMPRESIÓN DE IMAGEN)
+    // =====================================================
+    function compressImageFile(file, maxDim = 820, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+              else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+            }
+            const c = document.createElement("canvas");
+            c.width = width; c.height = height;
+            c.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openEventForm({ editing = null, preset = {}, insertMode = "append", refOrder = null } = {}) {
+      if (!ensureUnlocked()) return;
+      if (eras.length === 0) {
+        toast("Primero creá al menos una Era");
+        openErasManager();
+        return;
+      }
+
+      const ev = editing ? { ...editing } : {
+        id: uid("ev"),
+        eraId: preset.eraId || sortedEras()[sortedEras().length - 1]?.id || eras[0].id,
+        order: 0,
+        type: preset.type || "trunk",
+        side: preset.side || "left",
+        title: "",
+        summary: "",
+        lore: "",
+        characters: [],
+        color: preset.color || (preset.type === "trunk" ? "#f0c36d" : "#38bdf8"),
+        icon: preset.icon || "✦",
+        image: "",
+        parentId: preset.parentId || "",
+        convergesTo: preset.convergesTo || "",
+        linkedTo: preset.linkedTo || ""
+      };
+
+      let selectedColor = ev.color || "#f0c36d";
+      let selectedIcon = ev.icon || "✦";
+      let currentImage = ev.image || "";
+
+      const eraOpts = sortedEras().map(er =>
+        `<option value="${esc(er.id)}" ${ev.eraId === er.id ? "selected" : ""}>${esc(er.name)}</option>`
+      ).join("");
+
+      const otherEvents = events
+        .filter(x => x.id !== ev.id)
+        .sort((a, b) => {
+          const ea = eras.find(e => e.id === a.eraId)?.order ?? 0;
+          const eb = eras.find(e => e.id === b.eraId)?.order ?? 0;
+          return ea !== eb ? ea - eb : (a.order ?? 0) - (b.order ?? 0);
+        });
+      const evOptions = (sel) => `<option value="">— Ninguno —</option>` + otherEvents.map(x => {
+        const erName = eras.find(e => e.id === x.eraId)?.name || "";
+        return `<option value="${esc(x.id)}" ${sel === x.id ? "selected" : ""}>${esc(x.title)} (${esc(erName)})</option>`;
+      }).join("");
+
+      const knownChars = getAllCharacters();
+      const modeTitle = editing
+        ? "Editar Evento"
+        : (insertMode === "before" ? "Insertar Evento Antes" : (insertMode === "after" ? "Insertar Evento Después" : "Nuevo Evento"));
+
+      openSheet(modeTitle, `
+        ${insertMode !== "append" && !editing ? `<div class="info-callout">Al guardar, los eventos posteriores de esta Era se correrán automáticamente hacia arriba sin romper conexiones.</div>` : ""}
+        <div class="field">
+          <label for="f-title">Título *</label>
+          <input id="f-title" type="text" placeholder="Ej.: La fractura de Kenora" value="${esc(ev.title)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-era">Era</label>
+            <select id="f-era">${eraOpts}</select>
+          </div>
+          <div class="field">
+            <label for="f-type">Tipo en el árbol</label>
+            <select id="f-type">
+              ${Object.entries(TYPE_META).map(([k, v]) => `<option value="${k}" ${ev.type === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field" id="side-wrap">
+          <label for="f-side">Lado respecto al tronco principal</label>
+          <select id="f-side">
+            <option value="left" ${ev.side !== "right" ? "selected" : ""}>⬅ Izquierda del tronco</option>
+            <option value="right" ${ev.side === "right" ? "selected" : ""}>➡ Derecha del tronco</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-summary">Resumen corto (visible en el árbol)</label>
+          <textarea id="f-summary" style="min-height:58px;" placeholder="1 o 2 líneas sobre qué sucede...">${esc(ev.summary)}</textarea>
+        </div>
+        <div class="field">
+          <label for="f-lore">Texto largo / Escena desplegable</label>
+          <textarea id="f-lore" style="min-height:92px;" placeholder="Desarrollá diálogos, notas, detalles de energías o contexto completo...">${esc(ev.lore)}</textarea>
+        </div>
+        <div class="field">
+          <label for="f-chars">Personajes / Etiquetas (separados por coma)</label>
+          <input id="f-chars" type="text" placeholder="Ej.: Bakora, Protagonista, Facción Norte" value="${esc((ev.characters || []).join(", "))}" />
+          ${knownChars.length ? `<div class="hint">Existentes: ${knownChars.slice(0, 12).map(c => `<a href="#" data-add-char="${esc(c)}" style="color:var(--cyan); margin-right:6px;">+${esc(c)}</a>`).join("")}</div>` : ""}
+        </div>
+
+        <div class="field" id="conn-parent-wrap">
+          <label for="f-parent">Sale / se ramifica desde (opcional)</label>
+          <select id="f-parent">${evOptions(ev.parentId)}</select>
+        </div>
+        <div class="field" id="conn-conv-wrap">
+          <label for="f-conv">Converge / se vuelve a unir en (opcional)</label>
+          <select id="f-conv">${evOptions(ev.convergesTo)}</select>
+          <div class="hint">Ideal para cerrar una ramificación haciéndola chocar con un evento del tronco u otra rama.</div>
+        </div>
+        <div class="field" id="conn-linked-wrap">
+          <label for="f-linked">Evento aliado / simultáneo (opcional)</label>
+          <select id="f-linked">${evOptions(ev.linkedTo)}</select>
+        </div>
+
+        <div class="field">
+          <label>Color del nodo / energía</label>
+          <div class="swatches" id="f-swatches">
+            ${COLOR_SWATCHES.map(s => `<div class="swatch ${selectedColor.toLowerCase() === s.color.toLowerCase() ? "active" : ""}" data-col="${s.color}" title="${esc(s.name)}" style="background:${s.color}"></div>`).join("")}
+            <input type="color" id="f-col-custom" value="${esc(selectedColor)}" style="width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer;" title="Color personalizado" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ícono</label>
+          <div class="icon-picker" id="f-icons">
+            ${ICON_CHOICES.map(ic => `<button type="button" class="icon-opt ${selectedIcon === ic ? "active" : ""}" data-ic="${ic}">${ic}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Imagen o boceto (opcional)</label>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <label class="btn" style="cursor:pointer;">
+              📷 Subir desde galería
+              <input id="f-img-file" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger" id="f-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
+          </div>
+          <input id="f-img-url" type="url" placeholder="...o pegá una URL de imagen https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
+          <div class="hint">Las imágenes subidas se comprimen automáticamente para sincronizarse rápido en Firebase.</div>
+          <div id="f-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
+        </div>
+
+        <button id="f-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar en la nube</button>
+      `, (body) => {
+        const typeSel = body.querySelector("#f-type");
+        const syncTypeVisibility = () => {
+          const t = typeSel.value;
+          body.querySelector("#side-wrap").style.display = t === "trunk" ? "none" : "block";
+          body.querySelector("#conn-parent-wrap").style.display = (t === "trunk" || t === "separate") ? "none" : "block";
+          body.querySelector("#conn-conv-wrap").style.display = (t === "trunk" || t === "separate") ? "none" : "block";
+          body.querySelector("#conn-linked-wrap").style.display = t === "allied" ? "block" : "none";
+        };
+        typeSel.addEventListener("change", syncTypeVisibility);
+        syncTypeVisibility();
+
+        body.querySelectorAll("[data-add-char]").forEach(a => {
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const inp = body.querySelector("#f-chars");
+            const list = inp.value.split(",").map(x => x.trim()).filter(Boolean);
+            if (!list.includes(a.dataset.addChar)) list.push(a.dataset.addChar);
+            inp.value = list.join(", ");
+          });
+        });
+
+        body.querySelectorAll(".swatch").forEach(sw => {
+          sw.addEventListener("click", () => {
+            selectedColor = sw.dataset.col;
+            body.querySelector("#f-col-custom").value = selectedColor;
+            body.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
+            sw.classList.add("active");
+          });
+        });
+        body.querySelector("#f-col-custom").addEventListener("input", (e) => {
+          selectedColor = e.target.value;
+          body.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
+        });
+
+        body.querySelectorAll(".icon-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedIcon = btn.dataset.ic;
+            body.querySelectorAll(".icon-opt").forEach(x => x.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+
+        body.querySelector("#f-img-file").addEventListener("change", async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            toast("Comprimiendo imagen...");
+            currentImage = await compressImageFile(f);
+            body.querySelector("#f-img-url").value = "";
+            body.querySelector("#f-img-prev").innerHTML = `<img src="${currentImage}" alt="Vista previa" />`;
+            body.querySelector("#f-img-clear").style.display = "inline-flex";
+          } catch (err) {
+            toast("No se pudo procesar la imagen");
+          }
+        });
+        body.querySelector("#f-img-url").addEventListener("input", (e) => {
+          const u = e.target.value.trim();
+          currentImage = u;
+          body.querySelector("#f-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" />` : "";
+          body.querySelector("#f-img-clear").style.display = u ? "inline-flex" : "none";
+        });
+        body.querySelector("#f-img-clear").addEventListener("click", () => {
+          currentImage = "";
+          body.querySelector("#f-img-url").value = "";
+          body.querySelector("#f-img-prev").innerHTML = "";
+          body.querySelector("#f-img-clear").style.display = "none";
+        });
+
+        body.querySelector("#f-save").addEventListener("click", async () => {
+          const title = body.querySelector("#f-title").value.trim();
+          if (!title) { toast("Escribí un título para el evento"); return; }
+
+          const chars = body.querySelector("#f-chars").value
+            .split(",").map(s => s.trim()).filter(Boolean);
+
+          const saved = {
+            id: ev.id,
+            eraId: body.querySelector("#f-era").value,
+            order: ev.order ?? 0,
+            type: body.querySelector("#f-type").value,
+            side: body.querySelector("#f-side").value,
+            title,
+            summary: body.querySelector("#f-summary").value.trim(),
+            lore: body.querySelector("#f-lore").value.trim(),
+            characters: chars,
+            color: selectedColor,
+            icon: selectedIcon,
+            image: currentImage,
+            parentId: body.querySelector("#f-parent").value,
+            convergesTo: body.querySelector("#f-conv").value,
+            linkedTo: body.querySelector("#f-linked").value,
+            updatedAt: Date.now()
+          };
+
+          if (editing) {
+            await persistEvent(saved);
+            toast("✓ Evento actualizado");
+          } else {
+            await insertEventWithShift(saved, refOrder, insertMode);
+            toast("✓ Evento agregado en tiempo real");
+          }
+          closeSheet();
+        });
+      });
+    }
+
+    // =====================================================
+    // MODAL: GESTOR DE ERAS
+    // =====================================================
+    function openErasManager(editEraId = null) {
+      const list = sortedEras();
+      const targetEdit = editEraId ? list.find(e => e.id === editEraId) : null;
+
+      openSheet("Eras de Zykora", `
+        <div class="info-callout">Las eras se ordenan de <strong>abajo hacia arriba</strong> (la primera es la más antigua en las raíces).</div>
+        <div id="eras-list">
+          ${list.map((era, idx) => {
+            const count = events.filter(e => e.eraId === era.id).length;
+            return `
+              <div class="era-list-item" style="border-left:4px solid ${esc(era.color || '#f0c36d')}">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:13px;">${esc(era.name)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${esc(era.subtitle || "Sin subtítulo")} · ${count} evento(s)</div>
+                </div>
+                ${isUnlocked ? `
+                  <div style="display:flex; gap:4px;">
+                    <button class="close-btn" style="width:28px;height:28px;font-size:12px;" data-era-up="${esc(era.id)}" ${idx === list.length - 1 ? "disabled" : ""} title="Subir al futuro">▲</button>
+                    <button class="close-btn" style="width:28px;height:28px;font-size:12px;" data-era-down="${esc(era.id)}" ${idx === 0 ? "disabled" : ""} title="Bajar al pasado">▼</button>
+                    <button class="close-btn" style="width:28px;height:28px;font-size:12px;" data-era-edit="${esc(era.id)}" title="Editar">✎</button>
+                    <button class="close-btn" style="width:28px;height:28px;font-size:12px;color:#fecdd3;" data-era-del="${esc(era.id)}" title="Eliminar">🗑</button>
+                  </div>
+                ` : `<button class="chip-btn" data-era-go="${esc(era.id)}">Ir</button>`}
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        ${isUnlocked ? `
+          <div class="section-divider"></div>
+          <h3 style="font-family:'Cinzel',serif; font-size:14px; color:var(--gold); margin:0 0 10px;">
+            ${targetEdit ? `Editar "${esc(targetEdit.name)}"` : "Crear nueva Era"}
+          </h3>
+          <div class="field">
+            <label for="era-name">Nombre de la Era</label>
+            <input id="era-name" type="text" placeholder="Ej.: Era del Despertar" value="${esc(targetEdit?.name || "")}" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="era-sub">Subtítulo / etapa</label>
+              <input id="era-sub" type="text" placeholder="Opcional..." value="${esc(targetEdit?.subtitle || "")}" />
+            </div>
+            <div class="field">
+              <label for="era-color">Color</label>
+              <input id="era-color" type="color" value="${esc(targetEdit?.color || "#a78bfa")}" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:#07091b; padding:3px;" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="era-save" class="btn btn-primary" style="flex:1;">${targetEdit ? "💾 Guardar Era" : "＋ Añadir Era"}</button>
+            ${targetEdit ? `<button id="era-cancel-edit" class="btn">Cancelar</button>` : ""}
+          </div>
+        ` : `<button class="btn btn-full" style="margin-top:10px;" id="era-unlock">🔒 Desbloquear para crear o editar Eras</button>`}
+      `, (body) => {
+        body.querySelectorAll("[data-era-go]").forEach(btn => {
+          btn.addEventListener("click", () => { closeSheet(); jumpToEra(btn.dataset.eraGo); });
+        });
+        if (!isUnlocked) {
+          body.querySelector("#era-unlock")?.addEventListener("click", openPinModal);
+          return;
+        }
+        body.querySelectorAll("[data-era-edit]").forEach(btn => {
+          btn.addEventListener("click", () => openErasManager(btn.dataset.eraEdit));
+        });
+        body.querySelectorAll("[data-era-up]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const ord = sortedEras();
+            const i = ord.findIndex(e => e.id === btn.dataset.eraUp);
+            if (i < ord.length - 1) {
+              const tmp = ord[i]; ord[i] = ord[i + 1]; ord[i + 1] = tmp;
+              eras = ord.map((e, k) => ({ ...e, order: k }));
+              await persistConfig();
+              openErasManager();
+            }
+          });
+        });
+        body.querySelectorAll("[data-era-down]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const ord = sortedEras();
+            const i = ord.findIndex(e => e.id === btn.dataset.eraDown);
+            if (i > 0) {
+              const tmp = ord[i]; ord[i] = ord[i - 1]; ord[i - 1] = tmp;
+              eras = ord.map((e, k) => ({ ...e, order: k }));
+              await persistConfig();
+              openErasManager();
+            }
+          });
+        });
+        body.querySelectorAll("[data-era-del]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const era = eras.find(e => e.id === btn.dataset.eraDel);
+            if (!era) return;
+            if (eras.length <= 1) { toast("Debe quedar al menos una Era"); return; }
+            const evsInEra = events.filter(e => e.eraId === era.id);
+            if (evsInEra.length > 0) {
+              const delAll = confirm(`"${era.name}" tiene ${evsInEra.length} evento(s).\n\nAceptar = Eliminar la Era Y sus eventos.\nCancelar = Cancelar.`);
+              if (!delAll) return;
+              eras = eras.filter(e => e.id !== era.id).sort((a, b) => a.order - b.order).map((e, k) => ({ ...e, order: k }));
+              await persistBatch([], evsInEra.map(e => e.id), true);
+            } else {
+              if (!confirm(`¿Eliminar la Era "${era.name}"?`)) return;
+              eras = eras.filter(e => e.id !== era.id).sort((a, b) => a.order - b.order).map((e, k) => ({ ...e, order: k }));
+              await persistConfig();
+            }
+            toast("Era eliminada");
+            openErasManager();
+          });
+        });
+        body.querySelector("#era-cancel-edit")?.addEventListener("click", () => openErasManager(null));
+        body.querySelector("#era-save").addEventListener("click", async () => {
+          const name = body.querySelector("#era-name").value.trim();
+          if (!name) { toast("Escribí el nombre de la Era"); return; }
+          const subtitle = body.querySelector("#era-sub").value.trim();
+          const color = body.querySelector("#era-color").value;
+          if (targetEdit) {
+            eras = eras.map(e => e.id === targetEdit.id ? { ...e, name, subtitle, color } : e);
+            toast("Era actualizada");
+          } else {
+            const maxOrd = eras.length ? Math.max(...eras.map(e => e.order ?? 0)) + 1 : 0;
+            eras.push({ id: uid("era"), name, subtitle, color, order: maxOrd });
+            toast("Nueva Era creada");
+          }
+          await persistConfig();
+          openErasManager(null);
+        });
+      });
+    }
+
+    // =====================================================
+    // MODAL: FILTROS Y LEYENDA
+    // =====================================================
+    function openFiltersModal() {
+      const chars = getAllCharacters();
+      openSheet("Buscar, Filtrar y Leyenda", `
+        <div class="field">
+          <label for="flt-search">Buscar texto</label>
+          <input id="flt-search" type="text" placeholder="Título, resumen, lore..." value="${esc(filters.search)}" />
+        </div>
+        <div class="field">
+          <label>Era</label>
+          <div class="filter-chips" id="flt-era">
+            <button class="f-chip ${!filters.eraId ? "active" : ""}" data-val="">Todas</button>
+            ${sortedEras().map(er => `<button class="f-chip ${filters.eraId === er.id ? "active" : ""}" data-val="${esc(er.id)}">${esc(er.name)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="field">
+          <label>Tipo de nodo</label>
+          <div class="filter-chips" id="flt-type">
+            <button class="f-chip ${!filters.type ? "active" : ""}" data-val="">Todos</button>
+            ${Object.entries(TYPE_META).map(([k, v]) => `<button class="f-chip ${filters.type === k ? "active" : ""}" data-val="${k}">${esc(v.label)}</button>`).join("")}
+          </div>
+        </div>
+        ${chars.length ? `
+          <div class="field">
+            <label>Personaje / Etiqueta</label>
+            <div class="filter-chips" id="flt-char">
+              <button class="f-chip ${!filters.character ? "active" : ""}" data-val="">Todos</button>
+              ${chars.map(c => `<button class="f-chip ${filters.character === c ? "active" : ""}" data-val="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+        <div class="btn-row" style="margin-top:12px;">
+          <button id="flt-apply" class="btn btn-primary" style="flex:1;">Aplicar filtros</button>
+          <button id="flt-reset" class="btn">Limpiar</button>
+        </div>
+
+        <div class="section-divider"></div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--gold); margin-bottom:7px;">Leyenda visual</div>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--gold);height:4px;"></span> Tronco principal</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--cyan);"></span> Ramificación</div>
+          <div class="legend-item"><span class="legend-swatch" style="border-top:2.5px dashed var(--violet);height:0;"></span> Línea paralela</div>
+          <div class="legend-item"><span class="legend-swatch" style="border-top:2px dotted var(--cyan);height:0;"></span> Evento aliado</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--crimson);border-radius:50%;width:9px;height:9px;"></span> Punto de unión</div>
+          <div class="legend-item"><span class="legend-swatch" style="border:1.5px dashed #e879f9;height:10px;width:14px;background:none;"></span> Evento separado</div>
+        </div>
+      `, (body) => {
+        let draft = { ...filters };
+        const bindChips = (sel, key) => {
+          body.querySelectorAll(`${sel} .f-chip`).forEach(ch => {
+            ch.addEventListener("click", () => {
+              draft[key] = ch.dataset.val;
+              body.querySelectorAll(`${sel} .f-chip`).forEach(x => x.classList.remove("active"));
+              ch.classList.add("active");
+            });
+          });
+        };
+        bindChips("#flt-era", "eraId");
+        bindChips("#flt-type", "type");
+        bindChips("#flt-char", "character");
+
+        body.querySelector("#flt-apply").addEventListener("click", () => {
+          draft.search = body.querySelector("#flt-search").value.trim();
+          filters = draft;
+          renderAll();
+          closeSheet();
+        });
+        body.querySelector("#flt-reset").addEventListener("click", () => {
+          filters = { search: "", eraId: "", character: "", type: "" };
+          renderAll();
+          closeSheet();
+        });
+      });
+    }
+
+    // =====================================================
+    // APLICAR ACCIONES DE IA (ORÁCULO E IMPORTACIÓN)
+    // =====================================================
+    function summarizeActions(actions) {
+      return actions.map((a, i) => {
+        if (a.action === "create_era") return `<div class="preview-card"><strong>${i+1}. Crear Era:</strong> ${esc(a.era?.name || "Sin nombre")}</div>`;
+        if (a.action === "create_event") return `<div class="preview-card"><strong>${i+1}. Nuevo Evento (${esc(TYPE_META[a.event?.type]?.label || "evento")}):</strong> ${esc(a.event?.title || "")}</div>`;
+        if (a.action === "insert_before") return `<div class="preview-card"><strong>${i+1}. Insertar ANTES de</strong> ${esc(a.targetTitle || a.targetId)}: <em>${esc(a.event?.title || "")}</em></div>`;
+        if (a.action === "insert_after") return `<div class="preview-card"><strong>${i+1}. Insertar DESPUÉS de</strong> ${esc(a.targetTitle || a.targetId)}: <em>${esc(a.event?.title || "")}</em></div>`;
+        if (a.action === "update_event") return `<div class="preview-card"><strong>${i+1}. Editar:</strong> ${esc(a.targetTitle || a.targetId || a.event?.id || "")}</div>`;
+        if (a.action === "delete_event") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Eliminar:</strong> ${esc(a.targetTitle || a.targetId || "")}</div>`;
+        return `<div class="preview-card"><strong>${i+1}. Acción desconocida:</strong> ${esc(a.action)}</div>`;
+      }).join("");
+    }
+
+    function resolveEraId(ref) {
+      if (!ref) return sortedEras()[sortedEras().length - 1]?.id || eras[0]?.id;
+      const byId = eras.find(e => e.id === ref);
+      if (byId) return byId.id;
+      const byName = eras.find(e => e.name.toLowerCase() === String(ref).toLowerCase());
+      return byName ? byName.id : (sortedEras()[sortedEras().length - 1]?.id || eras[0]?.id);
+    }
+
+    function resolveEvent(idOrTitle) {
+      if (!idOrTitle) return null;
+      return events.find(e => e.id === idOrTitle) ||
+             events.find(e => e.title.toLowerCase() === String(idOrTitle).toLowerCase()) ||
+             events.find(e => e.title.toLowerCase().includes(String(idOrTitle).toLowerCase()));
+    }
+
+    async function applyAiActions(actions) {
+      let applied = 0;
+      for (const a of actions) {
+        if (a.action === "create_era" && a.era?.name) {
+          const maxOrd = eras.length ? Math.max(...eras.map(e => e.order ?? 0)) + 1 : 0;
+          eras.push({
+            id: a.era.id || uid("era"),
+            name: a.era.name,
+            subtitle: a.era.subtitle || "",
+            color: a.era.color || "#a78bfa",
+            order: maxOrd
+          });
+          await persistConfig();
+          applied++;
+        } else if (a.action === "create_event" && a.event?.title) {
+          const eraId = resolveEraId(a.event.eraId || a.event.eraName);
+          const parentEv = resolveEvent(a.event.parentId || a.event.parentTitle);
+          const convEv = resolveEvent(a.event.convergesTo || a.event.convergesTitle);
+          const linkEv = resolveEvent(a.event.linkedTo || a.event.linkedTitle);
+          await insertEventWithShift({
+            id: a.event.id || uid("ev"),
+            eraId,
+            type: TYPE_META[a.event.type] ? a.event.type : "branch",
+            side: a.event.side === "right" ? "right" : "left",
+            title: a.event.title,
+            summary: a.event.summary || "",
+            lore: a.event.lore || "",
+            characters: Array.isArray(a.event.characters) ? a.event.characters : [],
+            color: a.event.color || "#38bdf8",
+            icon: a.event.icon || "✦",
+            image: "",
+            parentId: parentEv?.id || "",
+            convergesTo: convEv?.id || "",
+            linkedTo: linkEv?.id || "",
+            updatedAt: Date.now()
+          }, null, "append");
+          applied++;
+        } else if ((a.action === "insert_before" || a.action === "insert_after") && a.event?.title) {
+          const refEv = resolveEvent(a.targetId || a.targetTitle);
+          const eraId = refEv ? refEv.eraId : resolveEraId(a.event.eraId || a.event.eraName);
+          const mode = a.action === "insert_before" ? "before" : "after";
+          const parentEv = resolveEvent(a.event.parentId || a.event.parentTitle);
+          const convEv = resolveEvent(a.event.convergesTo || a.event.convergesTitle);
+          const linkEv = resolveEvent(a.event.linkedTo || a.event.linkedTitle);
+          await insertEventWithShift({
+            id: a.event.id || uid("ev"),
+            eraId,
+            type: TYPE_META[a.event.type] ? a.event.type : (refEv?.type || "trunk"),
+            side: a.event.side || refEv?.side || "left",
+            title: a.event.title,
+            summary: a.event.summary || "",
+            lore: a.event.lore || "",
+            characters: Array.isArray(a.event.characters) ? a.event.characters : [],
+            color: a.event.color || refEv?.color || "#f0c36d",
+            icon: a.event.icon || "✦",
+            image: "",
+            parentId: parentEv?.id || "",
+            convergesTo: convEv?.id || "",
+            linkedTo: linkEv?.id || "",
+            updatedAt: Date.now()
+          }, refEv ? (refEv.order ?? 0) : null, refEv ? mode : "append");
+          applied++;
+        } else if (a.action === "update_event") {
+          const target = resolveEvent(a.targetId || a.targetTitle || a.event?.id);
+          if (target) {
+            const merged = { ...target, ...(a.event || {}), id: target.id, updatedAt: Date.now() };
+            if (a.event?.eraName) merged.eraId = resolveEraId(a.event.eraName);
+            await persistEvent(merged);
+            applied++;
+          }
+        } else if (a.action === "delete_event") {
+          const target = resolveEvent(a.targetId || a.targetTitle);
+          if (target) {
+            await persistBatch([], [target.id], false);
+            applied++;
+          }
+        }
+      }
+      return applied;
+    }
+
+    // =====================================================
+    // MODO IA 1: ORÁCULO IA INTEGRADO (GOOGLE AI STUDIO)
+    // =====================================================
+    function openOracleModal() {
+      if (!ensureUnlocked()) return;
+      const savedKey = localStorage.getItem(LOCAL_AI_KEY) || "";
+      const savedModel = localStorage.getItem(LOCAL_AI_MODEL) || "gemini-2.5-flash";
+
+      openSheet("✨ Oráculo IA de Zykora", `
+        ${!savedKey ? `
+          <div class="warn-callout">
+            Para usar el Oráculo directo dentro de tu app, pegá tu clave gratuita de <strong>Google AI Studio</strong> en <strong>Ajustes → Oráculo IA</strong>. La clave se guarda solo en este dispositivo (nunca se sube a GitHub ni a Firebase).
+          </div>
+          <button id="ora-go-settings" class="btn btn-primary btn-full">⚙️ Configurar mi API Key</button>
+          <div class="section-divider"></div>
+        ` : `<div class="info-callout">Conectado al modelo <code class="inline">${esc(savedModel)}</code>. Describí lo que querés cambiar o dictalo con el micrófono; siempre vas a ver una vista previa antes de aplicar.</div>`}
+
+        <div class="field">
+          <label for="ora-prompt">¿Qué querés agregar o modificar en la línea de tiempo?</label>
+          <textarea id="ora-prompt" style="min-height:92px;" placeholder="Ej.: Agregá un evento llamado 'El pacto silencioso' antes de 'Convergencia del Ánima' en Era Nul-Zar, de tipo ramificación derecha con energía Ánima."></textarea>
+        </div>
+        <div class="btn-row">
+          <button id="ora-mic" class="btn" title="Dictar por voz">🎤 Dictar</button>
+          <button id="ora-run" class="btn btn-cosmic" style="flex:1;" ${!savedKey ? "disabled" : ""}>✨ Generar cambios</button>
+        </div>
+        <div id="ora-output" style="margin-top:14px;"></div>
+      `, (body) => {
+        body.querySelector("#ora-go-settings")?.addEventListener("click", openSettingsModal);
+
+        // Dictado por voz (Web Speech API)
+        const micBtn = body.querySelector("#ora-mic");
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          micBtn.style.display = "none";
+        } else {
+          micBtn.addEventListener("click", () => {
+            const rec = new SpeechRec();
+            rec.lang = "es-AR";
+            rec.interimResults = false;
+            micBtn.textContent = "⏺ Escuchando...";
+            rec.onresult = (e) => {
+              const t = e.results[0][0].transcript;
+              const ta = body.querySelector("#ora-prompt");
+              ta.value = (ta.value ? ta.value + " " : "") + t;
+            };
+            rec.onend = () => { micBtn.textContent = "🎤 Dictar"; };
+            rec.onerror = () => { micBtn.textContent = "🎤 Dictar"; toast("No se pudo escuchar el micrófono"); };
+            rec.start();
+          });
+        }
+
+        body.querySelector("#ora-run")?.addEventListener("click", async () => {
+          const prompt = body.querySelector("#ora-prompt").value.trim();
+          if (!prompt) { toast("Contame qué evento querés crear o editar"); return; }
+          const out = body.querySelector("#ora-output");
+          out.innerHTML = `<div class="info-callout">Consultando al Oráculo de Zykora...</div>`;
+
+          const context = {
+            eras: sortedEras().map(e => ({ id: e.id, name: e.name, order: e.order })),
+            events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, side: e.side, title: e.title, summary: e.summary, characters: e.characters }))
+          };
+
+          const systemInstruction = `Sos el asistente cronológico del universo de ficción Zykora.
+Respondé ÚNICAMENTE con un objeto JSON válido con la estructura:
+{"message": "explicación breve en español", "actions": [ ... ]}
+
+Tipos de action permitidos:
+- {"action": "create_era", "era": {"name": "...", "subtitle": "...", "color": "#hex"}}
+- {"action": "create_event", "event": {"eraName": "...", "type": "trunk|branch|parallel|allied|separate", "side": "left|right", "title": "...", "summary": "...", "lore": "...", "characters": ["..."], "color": "#hex", "icon": "✦", "parentTitle": "...", "convergesTitle": "...", "linkedTitle": "..."}}
+- {"action": "insert_before", "targetTitle": "título existente", "event": { ...igual que arriba... }}
+- {"action": "insert_after", "targetTitle": "título existente", "event": { ...igual que arriba... }}
+- {"action": "update_event", "targetTitle": "título existente", "event": { solo campos a cambiar }}
+- {"action": "delete_event", "targetTitle": "título existente"}
+
+Estado actual del árbol (JSON):
+${JSON.stringify(context)}`;
+
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(savedModel)}:generateContent?key=${encodeURIComponent(savedKey)}`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.35 }
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error?.message || `Error HTTP ${res.status}`);
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+            const actions = Array.isArray(parsed.actions) ? parsed.actions : [];
+
+            out.innerHTML = `
+              ${parsed.message ? `<p style="font-size:12.5px; color:#e0e7ff; margin:0 0 8px;">${esc(parsed.message)}</p>` : ""}
+              ${actions.length ? summarizeActions(actions) : `<div class="warn-callout">No se generaron acciones estructuradas. Probá detallar un poco más.</div>`}
+              ${actions.length ? `
+                <div class="btn-row" style="margin-top:8px;">
+                  <button id="ora-apply" class="btn btn-primary" style="flex:1;">✅ Aplicar en la nube</button>
+                  <button id="ora-cancel" class="btn">Descartar</button>
+                </div>
+              ` : ""}
+            `;
+            body.querySelector("#ora-apply")?.addEventListener("click", async () => {
+              const count = await applyAiActions(actions);
+              closeSheet();
+              toast(`✨ ${count} cambio(s) aplicado(s) en la nube`);
+            });
+            body.querySelector("#ora-cancel")?.addEventListener("click", () => { out.innerHTML = ""; });
+          } catch (err) {
+            console.error(err);
+            out.innerHTML = `<div class="warn-callout">Error del Oráculo: ${esc(err.message)}</div>`;
+          }
+        });
+      });
+    }
+
+    // =====================================================
+    // MODO IA 2: IMPORTAR DESDE CHAT (GEMINI)
+    // =====================================================
+    function openImportModal() {
+      if (!ensureUnlocked()) return;
+      openSheet("📥 Importar desde Chat", `
+        <div class="info-callout">
+          Podés hablar de Zykora en Gemini y pegarme acá el bloque JSON que te devuelva. Primero tocá <strong>Copiar plantilla para Gemini</strong> para darle tus eras y eventos actuales.
+        </div>
+        <button id="imp-copy-prompt" class="btn btn-full" style="margin-bottom:12px;">📋 Copiar plantilla con contexto actual</button>
+        <div class="field">
+          <label for="imp-json">Pegá el JSON acá</label>
+          <textarea id="imp-json" style="min-height:130px; font-family:monospace; font-size:12px;" placeholder='{"actions": [{"action": "create_event", "event": {"eraName": "Era Kenora", "type": "branch", "title": "..."}}]}'></textarea>
+        </div>
+        <button id="imp-preview-btn" class="btn btn-cosmic btn-full">👀 Previsualizar cambios</button>
+        <div id="imp-preview" style="margin-top:12px;"></div>
+      `, (body) => {
+        body.querySelector("#imp-copy-prompt").addEventListener("click", async () => {
+          const snapshot = {
+            eras: sortedEras().map(e => ({ name: e.name, id: e.id })),
+            eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title }))
+          };
+          const guide = `Devolveme SOLO un bloque JSON válido para importar a mi app de línea de tiempo de Zykora con formato {"actions": [...]}.
+Acciones soportadas:
+- {"action": "create_era", "era": {"name": "...", "subtitle": "...", "color": "#a78bfa"}}
+- {"action": "create_event", "event": {"eraName": "...", "type": "trunk|branch|parallel|allied|separate", "side": "left|right", "title": "...", "summary": "...", "lore": "...", "characters": ["..."], "color": "#f0c36d", "icon": "✦", "parentTitle": "...", "convergesTitle": "...", "linkedTitle": "..."}}
+- {"action": "insert_before", "targetTitle": "...", "event": {...}}
+- {"action": "insert_after", "targetTitle": "...", "event": {...}}
+- {"action": "update_event", "targetTitle": "...", "event": {...}}
+- {"action": "delete_event", "targetTitle": "..."}
+
+Contexto actual:
+${JSON.stringify(snapshot, null, 2)}
+
+Quiero agregar lo siguiente: `;
+          try {
+            await navigator.clipboard.writeText(guide);
+            toast("📋 Plantilla copiada al portapapeles");
+          } catch {
+            toast("Copiá manualmente desde la caja si el navegador lo bloquea");
+          }
+        });
+
+        body.querySelector("#imp-preview-btn").addEventListener("click", () => {
+          const raw = body.querySelector("#imp-json").value.trim().replace(/^```json|```$/g, "").trim();
+          const out = body.querySelector("#imp-preview");
+          try {
+            const parsed = JSON.parse(raw);
+            let actions = [];
+            if (Array.isArray(parsed)) actions = parsed;
+            else if (Array.isArray(parsed.actions)) actions = parsed.actions;
+            else if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
+              out.innerHTML = `
+                <div class="warn-callout">Detecté un <strong>respaldo completo</strong> (${parsed.eras.length} eras y ${parsed.events.length} eventos). Esto reemplazará el contenido actual.</div>
+                <button id="imp-full-restore" class="btn btn-danger btn-full">⚠️ Restaurar respaldo completo</button>
+              `;
+              body.querySelector("#imp-full-restore").addEventListener("click", async () => {
+                if (!confirm("¿Reemplazar todo el árbol actual con este respaldo?")) return;
+                const oldIds = events.map(e => e.id);
+                eras = parsed.eras;
+                await persistBatch(parsed.events, oldIds, true);
+                closeSheet();
+                toast("✓ Respaldo restaurado en la nube");
+              });
+              return;
+            }
+            if (!actions.length) {
+              out.innerHTML = `<div class="warn-callout">El JSON es válido pero no contiene ninguna acción.</div>`;
+              return;
+            }
+            out.innerHTML = `
+              ${summarizeActions(actions)}
+              <button id="imp-apply-btn" class="btn btn-primary btn-full" style="margin-top:8px;">✅ Aplicar ${actions.length} acción(es) en la nube</button>
+            `;
+            body.querySelector("#imp-apply-btn").addEventListener("click", async () => {
+              const n = await applyAiActions(actions);
+              closeSheet();
+              toast(`✓ ${n} cambio(s) importado(s)`);
+            });
+          } catch (err) {
+            out.innerHTML = `<div class="warn-callout">JSON inválido: ${esc(err.message)}</div>`;
+          }
+        });
+      });
+    }
+
+    // =====================================================
+    // MODAL: AJUSTES, API KEY, PIN Y RESPALDO JSON
+    // =====================================================
+    function openSettingsModal() {
+      const savedKey = localStorage.getItem(LOCAL_AI_KEY) || "";
+      const savedModel = localStorage.getItem(LOCAL_AI_MODEL) || "gemini-2.5-flash";
+
+      openSheet("Ajustes y Respaldos", `
+        <div class="info-callout">
+          <strong>Proyecto Firebase:</strong> <code class="inline">${esc(firebaseConfig.projectId)}</code><br/>
+          <strong>Estado:</strong> ${firebaseReady ? "Conectado a Cloud Firestore en tiempo real" : "Modo local (sin conexión a Firebase)"}<br/>
+          <strong>Total:</strong> ${eras.length} Era(s) · ${events.length} Evento(s)
+        </div>
+
+        <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:10px 0 8px;">✨ Oráculo IA (solo este dispositivo)</h3>
+        <div class="field">
+          <label for="st-apikey">API Key de Google AI Studio</label>
+          <input id="st-apikey" type="password" placeholder="AIza..." value="${esc(savedKey)}" autocomplete="off" />
+          <div class="hint">Se guarda únicamente en el navegador de este celular/PC (<code>localStorage</code>). Nunca se expone en el link público.</div>
+        </div>
+        <div class="field">
+          <label for="st-model">Modelo de Gemini</label>
+          <input id="st-model" type="text" placeholder="gemini-2.5-flash" value="${esc(savedModel)}" />
+        </div>
+        <button id="st-save-ai" class="btn btn-primary btn-full">Guardar config IA local</button>
+
+        <div class="section-divider"></div>
+        <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:0 0 8px;">🔒 Seguridad y PIN de Creador</h3>
+        ${isUnlocked ? `
+          <div class="field">
+            <label for="st-newpin">Cambiar PIN de edición</label>
+            <input id="st-newpin" type="password" inputmode="numeric" placeholder="Nuevo PIN (ej.: 4 a 8 dígitos)" />
+          </div>
+          <div class="btn-row">
+            <button id="st-save-pin" class="btn" style="flex:1;">Actualizar PIN</button>
+            <button id="st-lock-now" class="btn">Bloquear ahora</button>
+          </div>
+          <div class="hint" style="margin-top:6px;">Nota: el PIN evita ediciones accidentales al compartir el link en modo Lectura. Si más adelante querés seguridad bancaria, se puede migrar a Firebase Auth.</div>
+        ` : `<button id="st-unlock" class="btn btn-full">🔒 Desbloquear con PIN para cambiar ajustes</button>`}
+
+        <div class="section-divider"></div>
+        <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:0 0 8px;">💾 Copias de Seguridad</h3>
+        <div class="btn-row">
+          <button id="st-export" class="btn" style="flex:1;">⬇ Exportar respaldo .JSON</button>
+          <button id="st-open-imp" class="btn" style="flex:1;">⬆ Restaurar / Importar</button>
+        </div>
+        <div class="section-divider"></div>
+        <button id="st-eras-btn" class="btn btn-full">🗂 Administrar Eras</button>
+      `, (body) => {
+        body.querySelector("#st-save-ai").addEventListener("click", () => {
+          const k = body.querySelector("#st-apikey").value.trim();
+          const m = body.querySelector("#st-model").value.trim() || "gemini-2.5-flash";
+          if (k) localStorage.setItem(LOCAL_AI_KEY, k); else localStorage.removeItem(LOCAL_AI_KEY);
+          localStorage.setItem(LOCAL_AI_MODEL, m);
+          toast("✓ Configuración de IA guardada en este dispositivo");
+        });
+
+        body.querySelector("#st-unlock")?.addEventListener("click", openPinModal);
+        body.querySelector("#st-lock-now")?.addEventListener("click", () => {
+          isUnlocked = false;
+          localStorage.removeItem(LOCAL_UNLOCK_KEY);
+          updateLockUI();
+          closeSheet();
+          toast("🔒 Modo lectura activado");
+        });
+        body.querySelector("#st-save-pin")?.addEventListener("click", async () => {
+          const np = body.querySelector("#st-newpin").value.trim();
+          if (np.length < 4) { toast("Usá un PIN de al menos 4 caracteres"); return; }
+          pinHash = await sha256(np);
+          localStorage.setItem(LOCAL_UNLOCK_KEY, pinHash);
+          await persistConfig();
+          body.querySelector("#st-newpin").value = "";
+          toast("🔒 PIN actualizado en la nube");
+        });
+
+        body.querySelector("#st-export").addEventListener("click", () => {
+          const payload = JSON.stringify({ app: "Zykora Arbol Temporal", exportedAt: new Date().toISOString(), eras, events }, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `zykora-backup-${new Date().toISOString().slice(0,10)}.json`;
+          a.click();
+          toast("⬇ Respaldo descargado");
+        });
+        body.querySelector("#st-open-imp").addEventListener("click", openImportModal);
+        body.querySelector("#st-eras-btn").addEventListener("click", () => openErasManager());
+      });
+    }
+
+    // =====================================================
+    // FONDO DE ESTRELLAS CÓSMICO
+    // =====================================================
+    function initStarfield() {
+      const c = $("starfield");
+      const ctx = c.getContext("2d");
+      let w, h, stars = [];
+      const resize = () => {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(130, Math.floor(w * h / 7000)) }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.45 + 0.3,
+          a: Math.random() * 0.7 + 0.2,
+          s: Math.random() * 0.012 + 0.004,
+          p: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.8 ? "#f0c36d" : (Math.random() > 0.5 ? "#c4b5fd" : "#e0f2fe")
+        }));
+      };
+      resize();
+      window.addEventListener("resize", () => { resize(); if (fitMode) applyZoomTransform(); });
+      const draw = (t) => {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          const alpha = s.a * (0.65 + 0.35 * Math.sin(t * s.s * 0.06 + s.p));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
+
+    // =====================================================
+    // EVENTOS DE INTERFAZ
+    // =====================================================
+    $("btn-lock").addEventListener("click", openPinModal);
+    $("btn-search-toggle").addEventListener("click", openFiltersModal);
+    $("btn-clear-filter").addEventListener("click", () => {
+      filters = { search: "", eraId: "", character: "", type: "" };
+      renderAll();
+    });
+
+    $("nav-filters").addEventListener("click", openFiltersModal);
+    $("nav-oracle").addEventListener("click", openOracleModal);
+    $("nav-add").addEventListener("click", () => openEventForm());
+    $("nav-import").addEventListener("click", openImportModal);
+    $("nav-settings").addEventListener("click", openSettingsModal);
+
+    $("btn-zoom-in").addEventListener("click", () => {
+      fitMode = false;
+      zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2));
+      applyZoomTransform();
+    });
+    $("btn-zoom-out").addEventListener("click", () => {
+      fitMode = false;
+      zoom = Math.max(0.32, +(zoom - 0.14).toFixed(2));
+      applyZoomTransform();
+    });
+    $("btn-zoom-fit").addEventListener("click", () => {
+      fitMode = !fitMode;
+      if (!fitMode) zoom = 1;
+      applyZoomTransform();
+      centerOnTrunk(true);
+    });
+    $("btn-center").addEventListener("click", () => centerOnTrunk(true));
+    $("btn-jump-bottom").addEventListener("click", () => jumpToBottom(false));
+
+    $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("open"));
+
+    // Restaurar sesión de edición local si coincide con el PIN hash
+    (async () => {
+      initStarfield();
+      const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
+      // Validar apenas cargue Firebase (o contra hash local cacheado)
+      loadLocalMirror();
+      if (storedUnlock && ((pinHash && storedUnlock === pinHash) || storedUnlock === await sha256(DEFAULT_PIN_PLAIN))) {
+        isUnlocked = true;
+      }
+      updateLockUI();
+      await initFirebase();
+      // Revalidar si el PIN remoto cambió
+      if (isUnlocked && pinHash && localStorage.getItem(LOCAL_UNLOCK_KEY) !== pinHash) {
+        isUnlocked = false;
+        localStorage.removeItem(LOCAL_UNLOCK_KEY);
+        updateLockUI();
+      }
+    })();
+  </script>
+</body>
+</html>
