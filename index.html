@@ -10,37 +10,32 @@
   <meta name="apple-mobile-web-app-title" content="Zykora" />
   <title>Zykora — Árbol Temporal</title>
   <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-<script>if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));}</script>
-  
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307091a'/%3E%3Cpath d='M32 54V12M32 38C20 36 16 28 16 20M32 30C44 28 48 22 48 14' stroke='%23d4af37' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='12' r='5' fill='%237c3aed'/%3E%3Ccircle cx='16' cy='20' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='48' cy='14' r='4' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='54' r='4' fill='%23d4af37'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2307091a'/%3E%3Cpath d='M90 150V34M90 108C56 102 44 78 44 56M90 86C124 80 136 62 136 38' stroke='%23d4af37' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='90' cy='34' r='13' fill='%238b5cf6'/%3E%3Ccircle cx='44' cy='56' r='11' fill='%2338bdf8'/%3E%3Ccircle cx='136' cy='38' r='11' fill='%23f59e0b'/%3E%3Ccircle cx='90' cy='150' r='11' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-deep: #050612;
-      --bg-mid: #0a0d24;
-      --bg-surface: rgba(16, 20, 46, 0.88);
-      --bg-surface-solid: #10142e;
-      --bg-glass: rgba(13, 17, 40, 0.78);
+      --bg-surface: rgba(16, 20, 46, 0.9);
       --border: rgba(148, 163, 255, 0.16);
-      --border-strong: rgba(196, 181, 253, 0.34);
+      --border-strong: rgba(196, 181, 253, 0.36);
       --text: #eef2ff;
-      --text-muted: #98a2c8;
+      --text-muted: #9aa4cc;
       --gold: #f0c36d;
       --cyan: #38bdf8;
       --violet: #a78bfa;
       --crimson: #fb7185;
       --emerald: #34d399;
+      --amber: #f59e0b;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --topbar-h: 60px;
+      --topbar-h: 58px;
       --era-bar-h: 40px;
-      --bottombar-h: 68px;
-      --radius: 16px;
+      --bottombar-h: 66px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,12 +46,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 15%, #16183f 0%, #090b20 42%, #050612 100%);
+      background: #050612;
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Starfield backdrop */
     #starfield {
       position: fixed;
       inset: 0;
@@ -64,17 +58,17 @@
       pointer-events: none;
     }
 
-    /* Top Header */
+    /* TOP HEADER */
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
       height: calc(var(--topbar-h) + var(--safe-top));
-      padding: var(--safe-top) 12px 0;
+      padding: var(--safe-top) 10px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: linear-gradient(180deg, rgba(6, 7, 20, 0.94) 0%, rgba(6, 7, 20, 0.72) 100%);
+      gap: 6px;
+      background: linear-gradient(180deg, rgba(6, 7, 20, 0.96) 0%, rgba(6, 7, 20, 0.78) 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -84,43 +78,38 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
-
     .brand-icon {
-      width: 34px; height: 34px;
+      width: 32px; height: 32px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(240,195,109,0.2), rgba(139,92,246,0.28));
-      border: 1px solid rgba(240,195,109,0.4);
+      background: linear-gradient(135deg, rgba(240,195,109,0.2), rgba(139,92,246,0.3));
+      border: 1px solid rgba(240,195,109,0.42);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 0 18px rgba(139,92,246,0.28);
+      box-shadow: 0 0 16px rgba(139,92,246,0.28);
     }
-
     .brand-text { min-width: 0; }
     .brand-title {
       font-family: 'Cinzel', serif;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 0.08em;
       color: var(--gold);
-      line-height: 1.1;
-      text-shadow: 0 0 14px rgba(240, 195, 109, 0.35);
+      line-height: 1.05;
       white-space: nowrap;
     }
-
     .status-line {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-muted);
       margin-top: 2px;
       white-space: nowrap;
     }
-
     .status-dot {
       width: 7px; height: 7px;
       border-radius: 50%;
@@ -131,33 +120,32 @@
     .status-dot.live { background: var(--emerald); color: var(--emerald); }
     .status-dot.syncing { background: var(--gold); color: var(--gold); animation: pulse 1s infinite; }
     .status-dot.local { background: #fb923c; color: #fb923c; }
-
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
-
     .chip-btn {
-      height: 34px;
-      padding: 0 10px;
+      height: 32px;
+      padding: 0 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.05);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .chip-btn:active { transform: scale(0.95); }
     .chip-btn.unlocked {
@@ -169,8 +157,19 @@
       border-color: rgba(240, 195, 109, 0.35);
       color: var(--gold);
     }
+    .chip-btn.active-mode {
+      border-color: rgba(167, 139, 250, 0.8);
+      background: rgba(139, 92, 246, 0.3);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(139,92,246,0.4);
+    }
+    .chip-btn.hidden-off {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.15);
+      color: #fecdd3;
+    }
 
-    /* Era jump bar */
+    /* ERA JUMP BAR */
     .era-bar {
       position: fixed;
       top: calc(var(--topbar-h) + var(--safe-top));
@@ -182,18 +181,17 @@
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
-      background: rgba(6, 7, 20, 0.72);
+      background: rgba(6, 7, 20, 0.78);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(148,163,255,0.1);
       z-index: 38;
     }
     .era-bar::-webkit-scrollbar { display: none; }
-
     .era-pill {
       flex-shrink: 0;
       height: 26px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.14);
       background: rgba(255,255,255,0.04);
@@ -205,48 +203,71 @@
       gap: 5px;
       cursor: pointer;
     }
-    .era-pill .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-    }
+    .era-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
     .era-pill.add-era {
       border-style: dashed;
       border-color: rgba(240,195,109,0.5);
       color: var(--gold);
     }
+    .era-pill.arc-pill {
+      border-color: rgba(56,189,248,0.42);
+      color: #bae6fd;
+      background: rgba(56,189,248,0.08);
+    }
 
-    /* Active filter indicator banner */
-    .filter-banner {
-      display: none;
+    /* MODE & FILTER BANNERS */
+    .top-banner-stack {
       position: fixed;
       top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top) + 6px);
       left: 50%;
       transform: translateX(-50%);
-      z-index: 35;
-      background: rgba(139, 92, 246, 0.28);
-      border: 1px solid rgba(167, 139, 250, 0.55);
-      backdrop-filter: blur(10px);
-      color: #ede9fe;
+      z-index: 36;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+      max-width: 94vw;
+    }
+    .status-banner {
+      display: none;
+      pointer-events: auto;
+      background: rgba(124, 58, 237, 0.34);
+      border: 1px solid rgba(167, 139, 250, 0.65);
+      backdrop-filter: blur(12px);
+      color: #f5f3ff;
       font-size: 11.5px;
+      font-weight: 600;
       padding: 5px 12px;
       border-radius: 999px;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-      max-width: 92vw;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.48);
       white-space: nowrap;
     }
-    .filter-banner.show { display: flex; }
-    .filter-banner button {
-      background: rgba(255,255,255,0.15);
+    .status-banner.show { display: flex; }
+    .status-banner.move-b {
+      background: rgba(217, 119, 6, 0.34);
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #fef3c7;
+    }
+    .status-banner.prophecy-b {
+      background: rgba(168, 85, 247, 0.34);
+      border-color: rgba(232, 121, 249, 0.72);
+      color: #fae8ff;
+    }
+    .status-banner button {
+      background: rgba(255,255,255,0.18);
       border: none;
       color: #fff;
       border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 11px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Main scrollable tree viewport */
+    /* MAIN SCROLLABLE TREE VIEWPORT */
     #viewport {
       position: fixed;
       top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top));
@@ -255,105 +276,141 @@
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 10;
-      scroll-behavior: auto;
     }
+    #canvas-sizer { position: relative; margin: 0 auto; }
+    #tree-stage { position: relative; transform-origin: top left; }
+    #era-bands-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    #tree-svg { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: visible; }
+    #arcs-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    #line-inserts-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+    #nodes-layer { position: absolute; inset: 0; z-index: 7; }
 
-    #canvas-sizer {
-      position: relative;
-      margin: 0 auto;
-    }
-
-    #tree-stage {
-      position: relative;
-      transform-origin: top left;
-    }
-
-    #tree-svg {
+    /* ERA FULL-WIDTH AMBIENT BACKGROUNDS */
+    .era-bg-section {
       position: absolute;
-      inset: 0;
+      left: 0; right: 0;
       pointer-events: none;
-      z-index: 2;
-      overflow: visible;
+      transition: background 0.35s ease;
     }
-
-    #era-bands-layer {
+    .era-horizon-line {
       position: absolute;
-      inset: 0;
+      left: 0; right: 0;
+      height: 2px;
       pointer-events: none;
-      z-index: 1;
+      z-index: 3;
     }
-
-    #nodes-layer {
+    .era-corner-tag {
       position: absolute;
-      inset: 0;
-      z-index: 5;
-    }
-
-    /* Era Horizon Bands */
-    .era-band {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      border-radius: 20px;
-      border: 1px dashed rgba(255,255,255,0.11);
-      background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.008) 100%);
-    }
-
-    .era-label-bar {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      top: -16px;
+      left: 22px;
+      top: 14px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
+      gap: 7px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(8, 10, 26, 0.96);
+      background: rgba(6, 8, 22, 0.84);
       border: 1px solid var(--era-color, var(--gold));
-      box-shadow: 0 0 18px color-mix(in srgb, var(--era-color, var(--gold)) 28%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--era-color, var(--gold)) 26%, transparent);
       pointer-events: auto;
       cursor: pointer;
-      white-space: nowrap;
       z-index: 6;
     }
-    .era-label-bar .era-name {
+    .era-corner-tag .era-name {
       font-family: 'Cinzel', serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--era-color, var(--gold));
     }
-    .era-label-bar .era-sub {
+    .era-corner-tag .era-sub {
       font-size: 10px;
       color: var(--text-muted);
     }
 
-    /* Timeline direction signifiers */
     .time-marker {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 6px;
       font-family: 'Cinzel', serif;
       font-size: 11px;
       letter-spacing: 0.14em;
-      color: rgba(240, 195, 109, 0.72);
+      color: rgba(240, 195, 109, 0.78);
       text-transform: uppercase;
       pointer-events: none;
       white-space: nowrap;
+      text-shadow: 0 0 12px rgba(240, 195, 109, 0.35);
     }
 
-    /* Event Cards */
+    /* DIRECT TAP-TO-INSERT '+' BUTTONS ON THE STRAIGHT MAIN LINE */
+    .line-plus-btn {
+      position: absolute;
+      width: 28px; height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(240, 195, 109, 0.72);
+      background: rgba(10, 13, 34, 0.94);
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 14px rgba(240, 195, 109, 0.32), 0 3px 10px rgba(0,0,0,0.65);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .line-plus-btn:hover, .line-plus-btn:active {
+      transform: scale(1.18);
+      background: rgba(240, 195, 109, 0.24);
+      box-shadow: 0 0 20px rgba(240, 195, 109, 0.65);
+    }
+    .line-plus-btn.subtle-readonly {
+      opacity: 0.28;
+      width: 18px; height: 18px;
+      margin-left: -9px; margin-top: -9px;
+      font-size: 11px;
+    }
+
+    /* ARCS / PERIODS SIDE BRACKETS */
+    .arc-bracket {
+      position: absolute;
+      width: 10px;
+      border-radius: 999px;
+      pointer-events: auto;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .arc-bracket:hover { opacity: 1; transform: scaleX(1.15); }
+    .arc-label-pill {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(7, 9, 24, 0.94);
+      border: 1.5px solid var(--arc-color, var(--cyan));
+      color: var(--arc-color, var(--cyan));
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .arc-bracket.side-left .arc-label-pill { left: 16px; }
+    .arc-bracket.side-right .arc-label-pill { right: 16px; }
+
+    /* EVENT CARDS */
     .event-card {
       position: absolute;
       border-radius: 15px;
-      padding: 10px 11px;
-      background: linear-gradient(160deg, rgba(21, 25, 58, 0.94), rgba(11, 13, 33, 0.96));
+      padding: 9px 11px;
+      background: linear-gradient(160deg, rgba(20, 24, 56, 0.94), rgba(10, 12, 30, 0.96));
       border: 1.5px solid var(--node-color, var(--gold));
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 16px color-mix(in srgb, var(--node-color, var(--gold)) 22%, transparent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--node-color, var(--gold)) 22%, transparent);
       cursor: pointer;
       transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
       overflow: hidden;
@@ -361,36 +418,62 @@
     }
     .event-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, var(--node-color, var(--gold)) 42%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68), 0 0 24px color-mix(in srgb, var(--node-color, var(--gold)) 42%, transparent);
     }
     .event-card:active { transform: scale(0.97); }
 
+    /* Specific Node Types */
     .event-card.type-trunk {
       border-width: 2px;
-      background: linear-gradient(160deg, rgba(30, 32, 70, 0.96), rgba(12, 14, 34, 0.98));
-      box-shadow: 0 10px 28px rgba(0,0,0,0.6), 0 0 26px color-mix(in srgb, var(--node-color, var(--gold)) 34%, transparent);
+      background: linear-gradient(160deg, rgba(30, 32, 72, 0.96), rgba(12, 14, 34, 0.98));
+      box-shadow: 0 10px 28px rgba(0,0,0,0.62), 0 0 24px color-mix(in srgb, var(--node-color, var(--gold)) 32%, transparent);
     }
-    .event-card.type-separate {
+    .event-card.type-convergence {
+      border-width: 2.5px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--node-color, var(--crimson)) 26%, #17163b), rgba(11, 11, 28, 0.98));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, var(--crimson)) 24%, transparent), 0 10px 30px rgba(0,0,0,0.7), 0 0 32px color-mix(in srgb, var(--node-color, var(--crimson)) 45%, transparent);
+    }
+    .event-card.type-era_break {
+      border-width: 2px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      text-align: center;
+      background: linear-gradient(90deg, rgba(11,13,34,0.96), color-mix(in srgb, var(--node-color, var(--gold)) 24%, #111536), rgba(11,13,34,0.96));
+      box-shadow: 0 0 30px color-mix(in srgb, var(--node-color, var(--gold)) 42%, transparent), 0 8px 26px rgba(0,0,0,0.72);
+    }
+    .event-card.type-parallel {
+      border-left-width: 4px;
+      background: linear-gradient(160deg, rgba(22, 20, 56, 0.94), rgba(10, 12, 32, 0.96));
+    }
+    .event-card.type-isolated {
       border-style: dashed;
-      background: linear-gradient(160deg, rgba(26, 19, 44, 0.92), rgba(10, 10, 26, 0.95));
-    }
-    .event-card.type-allied {
-      border-style: double;
-      border-width: 3px;
-    }
-    .event-card.dimmed {
-      opacity: 0.18;
-      filter: grayscale(0.75);
-    }
-    .event-card.highlighted {
-      box-shadow: 0 0 0 2px #fff, 0 0 28px var(--node-color, var(--gold));
+      background: linear-gradient(160deg, rgba(24, 18, 42, 0.92), rgba(10, 10, 26, 0.95));
     }
 
-    .event-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
+    /* Hidden / Secret Event Modifier */
+    .event-card.is-hidden-ev {
+      background: linear-gradient(160deg, rgba(10, 10, 24, 0.84), rgba(6, 6, 16, 0.9));
+      border-style: dotted;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.68), inset 0 0 18px rgba(139, 92, 246, 0.16);
+      opacity: 0.86;
     }
+    .event-card.is-hidden-ev::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(-45deg, rgba(167,139,250,0.04) 0px, rgba(167,139,250,0.04) 6px, transparent 6px, transparent 14px);
+      pointer-events: none;
+    }
+
+    .event-card.dimmed { opacity: 0.16; filter: grayscale(0.75); }
+    .event-card.highlighted { box-shadow: 0 0 0 2px #fff, 0 0 28px var(--node-color, var(--gold)); }
+    .event-card.prophecy-focus {
+      box-shadow: 0 0 0 2px #f0abfc, 0 0 32px rgba(217, 70, 239, 0.72);
+      z-index: 12;
+    }
+
+    .event-top { display: flex; align-items: flex-start; gap: 7px; }
     .event-icon {
       width: 26px; height: 26px;
       border-radius: 9px;
@@ -411,20 +494,44 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .event-badge {
-      display: inline-block;
+    .type-era_break .event-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--node-color, var(--gold));
+    }
+    .event-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
       margin-top: 2px;
-      font-size: 9px;
+    }
+    .event-badge {
+      font-size: 8.8px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--node-color, var(--gold));
-      opacity: 0.92;
+    }
+    .mini-flag {
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+    .mini-flag.hidden-flag {
+      background: rgba(30, 27, 75, 0.85);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.45);
     }
     .event-summary {
-      margin-top: 6px;
-      font-size: 10.7px;
-      line-height: 1.32;
+      margin-top: 5px;
+      font-size: 10.6px;
+      line-height: 1.3;
       color: var(--text-muted);
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -434,22 +541,17 @@
     .event-thumb {
       margin-top: 6px;
       width: 100%;
-      height: 52px;
+      height: 50px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.1);
     }
-    .event-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      margin-top: 6px;
-    }
+    .event-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
     .event-tag {
-      font-size: 9.5px;
+      font-size: 9.3px;
       padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.08);
       color: #c7d2fe;
       max-width: 100%;
       overflow: hidden;
@@ -463,11 +565,41 @@
       opacity: 0.72;
     }
 
-    /* Floating view controls (Zoom / Center / Roots / Apex) */
+    /* OPTIONAL MOVE MODE CONTROLS INSIDE CARDS */
+    .move-controls {
+      position: absolute;
+      bottom: 5px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(5, 7, 22, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      z-index: 15;
+    }
+    .mv-btn {
+      flex: 1;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .mv-btn:active { background: rgba(251, 191, 36, 0.35); transform: scale(0.94); }
+
+    /* FLOATING VIEW CONTROLS */
     .floating-controls {
       position: fixed;
       right: 10px;
-      bottom: calc(var(--bottombar-h) + var(--safe-bottom) + 12px);
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom) + 10px);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -477,7 +609,7 @@
       width: 38px; height: 38px;
       border-radius: 12px;
       border: 1px solid var(--border-strong);
-      background: rgba(12, 16, 38, 0.88);
+      background: rgba(12, 16, 38, 0.9);
       backdrop-filter: blur(10px);
       color: var(--text);
       font-size: 15px;
@@ -485,12 +617,17 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.48);
     }
     .fab-mini:active { transform: scale(0.92); }
-    .fab-mini.label-sm { font-size: 10px; font-weight: 700; letter-spacing: -0.02em; }
+    .fab-mini.label-sm { font-size: 10px; font-weight: 700; }
+    .fab-mini.active-proph {
+      border-color: #e879f9;
+      background: rgba(168, 85, 247, 0.34);
+      box-shadow: 0 0 16px rgba(217, 70, 239, 0.5);
+    }
 
-    /* Bottom Navigation Bar */
+    /* BOTTOM NAVIGATION BAR */
     .bottombar {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -499,13 +636,12 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
-      background: rgba(7, 9, 24, 0.94);
+      background: rgba(7, 9, 24, 0.95);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       z-index: 40;
     }
-
     .nav-btn {
       background: transparent;
       border: none;
@@ -519,24 +655,21 @@
       font-weight: 600;
       border-radius: 12px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
-    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn .ico { font-size: 17px; line-height: 1; }
     .nav-btn:active { background: rgba(255,255,255,0.08); color: var(--text); }
     .nav-btn.primary {
-      background: linear-gradient(135deg, rgba(240,195,109,0.22), rgba(139,92,246,0.32));
+      background: linear-gradient(135deg, rgba(240,195,109,0.22), rgba(139,92,246,0.34));
       color: var(--gold);
       border: 1px solid rgba(240,195,109,0.45);
     }
-    .nav-btn.disabled-lock {
-      opacity: 0.42;
-    }
+    .nav-btn.disabled-lock { opacity: 0.42; }
 
-    /* Modals & Bottom Sheets */
+    /* MODALS / BOTTOM SHEETS */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 14, 0.72);
+      background: rgba(3, 4, 14, 0.74);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 60;
@@ -545,11 +678,10 @@
       justify-content: center;
     }
     .overlay.open { display: flex; }
-
     .sheet {
       width: 100%;
       max-width: 600px;
-      max-height: 88vh;
+      max-height: 89vh;
       background: linear-gradient(180deg, #121636 0%, #090c20 100%);
       border-top: 1px solid var(--border-strong);
       border-left: 1px solid var(--border);
@@ -558,27 +690,26 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 -16px 48px rgba(0,0,0,0.72);
-      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -16px 48px rgba(0,0,0,0.75);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (min-width: 680px) {
       .overlay { align-items: center; padding: 20px; }
       .sheet { border-radius: 22px; border: 1px solid var(--border-strong); max-height: 86vh; }
     }
     @keyframes slideUp {
-      from { transform: translateY(36px); opacity: 0.2; }
+      from { transform: translateY(34px); opacity: 0.25; }
       to { transform: translateY(0); opacity: 1; }
     }
-
     .sheet-handle {
       width: 40px; height: 4px;
       border-radius: 99px;
       background: rgba(255,255,255,0.22);
-      margin: 10px auto 2px;
+      margin: 9px auto 2px;
       flex-shrink: 0;
     }
     .sheet-header {
-      padding: 10px 16px 12px;
+      padding: 9px 16px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -588,7 +719,7 @@
     }
     .sheet-title {
       font-family: 'Cinzel', serif;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--gold);
       margin: 0;
@@ -599,20 +730,20 @@
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.06);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
     .sheet-body {
-      padding: 14px 16px calc(20px + var(--safe-bottom));
+      padding: 14px 16px calc(22px + var(--safe-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Form Controls */
-    .field { margin-bottom: 13px; }
+    /* FORM CONTROLS */
+    .field { margin-bottom: 12px; }
     .field label {
       display: block;
       font-size: 11.5px;
@@ -629,7 +760,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(5, 7, 20, 0.72);
+      background: rgba(5, 7, 20, 0.74);
       color: var(--text);
       font-family: inherit;
       font-size: 14px;
@@ -639,17 +770,27 @@
       border-color: var(--violet);
       box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);
     }
-    .field textarea { resize: vertical; min-height: 76px; }
+    .field textarea { resize: vertical; min-height: 70px; }
     .field .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .swatches {
+    .toggle-card {
       display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.035);
+      margin-bottom: 12px;
+      cursor: pointer;
     }
+    .toggle-card input[type="checkbox"] {
+      width: 20px; height: 20px; accent-color: var(--violet); cursor: pointer; flex-shrink: 0;
+    }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .swatch {
       width: 28px; height: 28px;
       border-radius: 50%;
@@ -658,11 +799,7 @@
     }
     .swatch.active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 10px rgba(255,255,255,0.45); }
 
-    .icon-picker {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .icon-picker { display: flex; flex-wrap: wrap; gap: 6px; }
     .icon-opt {
       width: 34px; height: 34px;
       border-radius: 10px;
@@ -673,62 +810,42 @@
       place-items: center;
       cursor: pointer;
     }
-    .icon-opt.active {
-      border-color: var(--gold);
-      background: rgba(240,195,109,0.2);
-    }
+    .icon-opt.active { border-color: var(--gold); background: rgba(240,195,109,0.2); }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 15px;
+      padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.06);
       color: var(--text);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary {
-      background: linear-gradient(135deg, #d4af37, #a87b1e);
-      color: #0a0914;
-      border: none;
-    }
-    .btn-cosmic {
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      color: #fff;
-      border: none;
-    }
-    .btn-danger {
-      background: rgba(251, 113, 133, 0.16);
-      border-color: rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
-    }
+    .btn-primary { background: linear-gradient(135deg, #d4af37, #a87b1e); color: #0a0914; border: none; }
+    .btn-cosmic { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; border: none; }
+    .btn-proph { background: rgba(168, 85, 247, 0.2); border-color: rgba(216, 180, 254, 0.5); color: #f3e8ff; }
+    .btn-danger { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn-full { width: 100%; }
 
-    /* Detail Sheet */
+    /* DETAIL SHEET */
     .detail-hero-img {
       width: 100%;
-      max-height: 240px;
+      max-height: 230px;
       object-fit: cover;
       border-radius: 14px;
       border: 1px solid var(--border);
       margin-bottom: 12px;
       cursor: zoom-in;
     }
-    .detail-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .meta-pill {
       font-size: 11px;
       padding: 3px 9px;
@@ -770,11 +887,9 @@
     .quick-action-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 14px;
+      gap: 7px;
+      margin-top: 12px;
     }
-
-    /* Filter Chips */
     .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .f-chip {
       padding: 6px 11px;
@@ -785,31 +900,20 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .f-chip.active {
-      background: rgba(139, 92, 246, 0.28);
-      border-color: var(--violet);
-      color: #fff;
-    }
+    .f-chip.active { background: rgba(139, 92, 246, 0.28); border-color: var(--violet); color: #fff; }
 
-    /* Oracle / AI Preview */
     .preview-card {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 12px;
       border: 1px solid rgba(167,139,250,0.45);
       background: rgba(139,92,246,0.1);
-      margin-bottom: 8px;
-      font-size: 12.5px;
+      margin-bottom: 7px;
+      font-size: 12px;
       line-height: 1.4;
     }
     .preview-card strong { color: var(--gold); }
-
-    .section-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 0;
-    }
-
-    .era-list-item {
+    .section-divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .list-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -820,20 +924,9 @@
       background: rgba(255,255,255,0.03);
       margin-bottom: 7px;
     }
+    .img-preview-box { margin-top: 6px; }
+    .img-preview-box img { max-width: 100%; max-height: 130px; border-radius: 10px; border: 1px solid var(--border); }
 
-    .img-preview-box {
-      position: relative;
-      display: inline-block;
-      margin-top: 6px;
-    }
-    .img-preview-box img {
-      max-width: 100%;
-      max-height: 140px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    /* Toast */
     #toast {
       position: fixed;
       top: calc(var(--topbar-h) + var(--era-bar-h) + var(--safe-top) + 12px);
@@ -849,18 +942,17 @@
       z-index: 120;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.62);
       max-width: 90vw;
       text-align: center;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Lightbox */
     #lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(2,3,10,0.94);
+      background: rgba(2,3,10,0.95);
       z-index: 150;
       display: none;
       align-items: center;
@@ -870,28 +962,10 @@
     #lightbox.open { display: flex; }
     #lightbox img { max-width: 100%; max-height: 92vh; border-radius: 12px; }
 
-    /* Legend mini */
-    .legend-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .legend-item {
-      display: flex; align-items: center; gap: 6px;
-    }
-    .legend-swatch {
-      width: 18px; height: 3px; border-radius: 99px; flex-shrink: 0;
-    }
-
-    code.inline {
-      background: rgba(255,255,255,0.09);
-      padding: 2px 5px;
-      border-radius: 5px;
-      font-size: 11.5px;
-      color: var(--gold);
-    }
+    .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; font-size: 11px; color: var(--text-muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 18px; height: 3px; border-radius: 99px; flex-shrink: 0; }
+    code.inline { background: rgba(255,255,255,0.09); padding: 2px 5px; border-radius: 5px; font-size: 11.5px; color: var(--gold); }
 
     .info-callout {
       padding: 10px 12px;
@@ -906,8 +980,8 @@
     .warn-callout {
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid rgba(240, 195, 109, 0.35);
-      background: rgba(240, 195, 109, 0.09);
+      border: 1px solid rgba(240, 195, 109, 0.38);
+      background: rgba(240, 195, 109, 0.1);
       font-size: 12px;
       line-height: 1.45;
       color: #fef3c7;
@@ -922,8 +996,8 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M12 21V3M12 15C7.5 14 5.5 11 5.5 7.5M12 12C16.5 11 18.5 8.5 18.5 5" stroke="#f0c36d" stroke-width="2.1" stroke-linecap="round"/>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <path d="M12 21V3M12 15C7.5 14 5.5 11 5.5 7.5M12 12C16.5 11 18.5 8.5 18.5 5" stroke="#f0c36d" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="12" cy="3" r="2.2" fill="#a78bfa"/>
           <circle cx="5.5" cy="7.5" r="1.9" fill="#38bdf8"/>
           <circle cx="18.5" cy="5" r="1.9" fill="#f0c36d"/>
@@ -938,26 +1012,39 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-search-toggle" class="chip-btn" title="Buscar / Filtrar">🔍</button>
+      <button id="btn-move-mode" class="chip-btn" style="display:none;" title="Activar botones para mover eventos">↕ Mover</button>
+      <button id="btn-toggle-hidden" class="chip-btn" title="Mostrar u ocultar eventos secretos">👁️</button>
       <button id="btn-lock" class="chip-btn readonly">🔒 Lectura</button>
     </div>
   </header>
 
-  <!-- ERA JUMP BAR -->
-  <nav id="era-bar" class="era-bar" aria-label="Eras de Zykora"></nav>
+  <!-- ERA & ARCS BAR -->
+  <nav id="era-bar" class="era-bar" aria-label="Eras y Arcos de Zykora"></nav>
 
-  <!-- ACTIVE FILTER BANNER -->
-  <div id="filter-banner" class="filter-banner">
-    <span id="filter-banner-text">Filtro activo</span>
-    <button id="btn-clear-filter">Limpiar</button>
+  <!-- ACTIVE STATUS BANNERS -->
+  <div class="top-banner-stack">
+    <div id="move-banner" class="status-banner move-b">
+      <span>↕ Modo Mover activo · Usá las flechas de cada tarjeta</span>
+      <button id="btn-exit-move">Listo</button>
+    </div>
+    <div id="prophecy-banner" class="status-banner prophecy-b">
+      <span id="prophecy-banner-text">🔮 Ecos y Profecías visibles</span>
+      <button id="btn-exit-prophecy">Ocultar</button>
+    </div>
+    <div id="filter-banner" class="status-banner">
+      <span id="filter-banner-text">Filtro activo</span>
+      <button id="btn-clear-filter">Limpiar</button>
+    </div>
   </div>
 
-  <!-- TREE VIEWPORT -->
+  <!-- MAIN TREE VIEWPORT -->
   <main id="viewport">
     <div id="canvas-sizer">
       <div id="tree-stage">
         <div id="era-bands-layer"></div>
         <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="arcs-layer"></div>
+        <div id="line-inserts-layer"></div>
         <div id="nodes-layer"></div>
       </div>
     </div>
@@ -965,11 +1052,12 @@
 
   <!-- FLOATING VIEW CONTROLS -->
   <div class="floating-controls">
+    <button id="btn-prophecy-all" class="fab-mini" title="Mostrar u ocultar todos los hilos de Eco/Profecía">🔮</button>
     <button id="btn-zoom-in" class="fab-mini" title="Acercar">+</button>
-    <button id="btn-zoom-fit" class="fab-mini label-sm" title="Vista general / 100%">Fit</button>
+    <button id="btn-zoom-fit" class="fab-mini label-sm" title="Ver árbol completo / 100%">Fit</button>
     <button id="btn-zoom-out" class="fab-mini" title="Alejar">−</button>
-    <button id="btn-center" class="fab-mini" title="Centrar en tronco principal">⌖</button>
-    <button id="btn-jump-bottom" class="fab-mini" title="Ir al inicio (raíces)">↓</button>
+    <button id="btn-center" class="fab-mini" title="Centrar en línea principal">⌖</button>
+    <button id="btn-jump-bottom" class="fab-mini" title="Ir a las raíces (inicio)">↓</button>
   </div>
 
   <!-- BOTTOM NAV BAR -->
@@ -1018,7 +1106,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, doc, collection, getDoc, getDocs,
-      setDoc, deleteDoc, onSnapshot, writeBatch
+      setDoc, onSnapshot, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =====================================================
@@ -1034,65 +1122,91 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    // Rutas exactas que coinciden con tu regla: match /zykora/{document=**}
+    const APP_VERSION = "2.0";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
 
-    // Hash SHA-256 del PIN inicial por defecto ("2026")
     const DEFAULT_PIN_PLAIN = "2026";
-    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v1";
+    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v2";
     const LOCAL_UNLOCK_KEY = "zykora_unlocked_v1";
     const LOCAL_AI_KEY = "zykora_gemini_api_key_v1";
     const LOCAL_AI_MODEL = "zykora_gemini_model_v1";
 
     // =====================================================
-    // PALETA, TIPOS E ÍCONOS
+    // PALETA, TIPOS DEFINITIVOS E ÍCONOS
     // =====================================================
     const COLOR_SWATCHES = [
       { color: "#f0c36d", name: "Bakora / Tronco (Dorado)" },
       { color: "#38bdf8", name: "Hakora (Cian)" },
       { color: "#a78bfa", name: "Ánima (Violeta)" },
-      { color: "#fb7185", name: "Convergencia / Crisis (Carmesí)" },
+      { color: "#fb7185", name: "Convergencia / Quiebre (Carmesí)" },
       { color: "#34d399", name: "Esmeralda / Vida" },
       { color: "#f59e0b", name: "Ámbar / Forja" },
-      { color: "#e879f9", name: "Nebulosa / Enigma" },
+      { color: "#e879f9", name: "Eco / Profecía (Magenta)" },
       { color: "#94a3b8", name: "Plata / Crónica" }
     ];
 
-    const ICON_CHOICES = ["✦","◈","⚡","🔥","🌊","☾","☀","⚔","👑","🌀","👁","📜","🪐","🩸","🌿","🏛","💀","⭐"];
+    const ICON_CHOICES = ["✦","◈","⚡","🔥","🌊","☾","☀","⚔","👑","🌀","👁","🔮","📜","🪐","🩸","🌿","🏛","💀"];
 
     const TYPE_META = {
-      trunk:    { label: "Tronco principal", short: "TRONCO",    desc: "Eje inamovible en el centro" },
-      branch:   { label: "Ramificación",     short: "RAMA",      desc: "Sale del tronco o de otro evento y puede volver a unirse" },
-      parallel: { label: "Línea paralela",   short: "PARALELA",  desc: "Trama continua que corre en paralelo al tronco" },
-      allied:   { label: "Evento aliado",    short: "ALIADO",    desc: "Ocurre en simultáneo e influye en otro evento" },
-      separate: { label: "Evento separado",  short: "SEPARADO",  desc: "Acontecimiento aislado sin flecha al tronco" }
+      trunk:       { label: "Hito principal",         short: "PRINCIPAL",    center: true,  desc: "Evento central sobre la línea principal recta" },
+      convergence: { label: "Evento convergente",     short: "CONVERGENCIA", center: true,  desc: "Punto clave en la línea principal donde chocan varias historias" },
+      era_break:   { label: "Quiebre de Era",         short: "QUIEBRE DE ERA", center: true, desc: "Transición obligatoria entre una Era y la siguiente" },
+      branch:      { label: "Ramificación",           short: "RAMIFICACIÓN", center: false, desc: "Nace de la línea principal o de otra rama, encadenada con líneas" },
+      parallel:    { label: "Simultáneo / Paralela",  short: "PARALELA",     center: false, desc: "Corre en paralelo sin atarse al tronco, con eventos previos y posteriores" },
+      isolated:    { label: "Evento aislado",         short: "AISLADO",      center: false, desc: "Suceso suelto o desprendido sin obligación de conexión" }
     };
 
+    // Normaliza eventos creados en v1.0 ("separate" -> "isolated", "allied" -> "parallel")
+    function normalizeEvent(raw) {
+      const ev = { ...raw };
+      if (ev.type === "separate") ev.type = "isolated";
+      if (ev.type === "allied") {
+        ev.type = "parallel";
+        if (ev.linkedTo && !ev.simultaneousWith) ev.simultaneousWith = ev.linkedTo;
+      }
+      if (!TYPE_META[ev.type]) ev.type = "branch";
+      if (typeof ev.lane !== "number") {
+        if (TYPE_META[ev.type].center) ev.lane = 0;
+        else {
+          const s = ev.side === "right" ? 1 : -1;
+          ev.lane = ev.type === "isolated" ? s * 2 : s;
+        }
+      }
+      if (TYPE_META[ev.type].center) ev.lane = 0;
+      else if (ev.lane === 0) ev.lane = ev.side === "right" ? 1 : -1;
+      ev.side = ev.lane >= 0 ? "right" : "left";
+      if (!Array.isArray(ev.characters)) ev.characters = [];
+      if (!Array.isArray(ev.prophecyLinks)) ev.prophecyLinks = [];
+      ev.isHidden = !!ev.isHidden;
+      return ev;
+    }
+
     // Layout Constants (virtual px)
-    const CANVAS_W = 1120;
+    const CANVAS_W = 1220;
+    const AXIS_X = 610;
     const LANE_X = {
-      "-2": 115,
-      "-1": 320,
-      "0":  560,
-      "1":  800,
-      "2":  1005
+      "-2": 185,
+      "-1": 388,
+      "0":  610,
+      "1":  832,
+      "2":  1035
     };
     const CARD_W = {
-      trunk:    212,
-      branch:   184,
-      parallel: 184,
-      allied:   178,
-      separate: 168
+      trunk:       208,
+      convergence: 224,
+      era_break:   262,
+      branch:      182,
+      parallel:    182,
+      isolated:    170
     };
-    const CARD_MIN_H = 98;
-    const CARD_IMG_EXTRA = 56;
-    const ROW_GAP = 42;
-    const ERA_PAD_TOP = 64;
-    const ERA_PAD_BOTTOM = 44;
-    const ERA_GAP = 72;
-    const GLOBAL_TOP_PAD = 88;
-    const GLOBAL_BOTTOM_PAD = 110;
+    const CARD_MIN_H = 92;
+    const CARD_IMG_EXTRA = 54;
+    const ROW_GAP = 54; // espacio cómodo para botones '+' en la línea recta
+    const ERA_PAD_TOP = 66;
+    const ERA_PAD_BOTTOM = 46;
+    const GLOBAL_TOP_PAD = 86;
+    const GLOBAL_BOTTOM_PAD = 112;
 
     // =====================================================
     // ESTADO GLOBAL
@@ -1100,21 +1214,22 @@
     let db = null;
     let firebaseReady = false;
     let initialLoadDone = false;
+    let ensuredEraBreaksOnce = false;
     let eras = [];
+    let arcs = [];
     let events = [];
     let pinHash = "";
     let isUnlocked = false;
+    let moveMode = false;
+    let showHidden = true;
+    let showAllProphecies = false;
+    let focusProphecyId = "";
     let zoom = 1;
     let fitMode = false;
     let nodePositions = new Map();
     let totalStageH = 900;
     let eraTopMap = new Map();
-    let filters = {
-      search: "",
-      eraId: "",
-      character: "",
-      type: ""
-    };
+    let filters = { search: "", eraId: "", character: "", type: "", onlyProphecy: false, onlyHidden: false };
 
     // =====================================================
     // UTILIDADES
@@ -1140,6 +1255,15 @@
         .replace(/'/g, "&#39;");
     }
 
+    function hexToRgba(hex = "#f0c36d", alpha = 0.14) {
+      const clean = String(hex).replace("#", "");
+      if (clean.length !== 6) return `rgba(240,195,109,${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
     let toastTimer = null;
     function toast(msg, ms = 2600) {
       const el = $("toast");
@@ -1150,25 +1274,25 @@
     }
 
     function setStatus(mode, text) {
-      const dot = $("status-dot");
-      dot.className = `status-dot ${mode}`;
+      $("status-dot").className = `status-dot ${mode}`;
       $("status-text").textContent = text;
     }
 
     function saveLocalMirror() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, events, pinHash, savedAt: Date.now() }));
-      } catch (e) { /* storage full */ }
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, pinHash, savedAt: Date.now() }));
+      } catch (e) {}
     }
 
     function loadLocalMirror() {
       try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v1");
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
           eras = parsed.eras;
-          events = parsed.events;
+          arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
+          events = parsed.events.map(normalizeEvent);
           pinHash = parsed.pinHash || "";
           return true;
         }
@@ -1183,7 +1307,12 @@
     function sortedEventsInEra(eraId) {
       return events
         .filter(e => e.eraId === eraId)
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        .sort((a, b) => {
+          // Quiebre de Era siempre anclado en la base de su Era
+          if (a.type === "era_break" && b.type !== "era_break") return -1;
+          if (b.type === "era_break" && a.type !== "era_break") return 1;
+          return (a.order ?? 0) - (b.order ?? 0);
+        });
     }
 
     function getAllCharacters() {
@@ -1195,6 +1324,34 @@
       return [...set].sort((a, b) => a.localeCompare(b));
     }
 
+    function getProphecyPartners(evId) {
+      const out = [];
+      const seen = new Set();
+      const ev = events.find(x => x.id === evId);
+      if (ev) {
+        (ev.prophecyLinks || []).forEach(link => {
+          const tid = typeof link === "string" ? link : link.targetId;
+          const lbl = typeof link === "string" ? "" : (link.label || "");
+          if (tid && tid !== evId && !seen.has(tid)) {
+            const target = events.find(x => x.id === tid);
+            if (target) { seen.add(tid); out.push({ target, label: lbl, direction: "out" }); }
+          }
+        });
+      }
+      events.forEach(other => {
+        if (other.id === evId) return;
+        (other.prophecyLinks || []).forEach(link => {
+          const tid = typeof link === "string" ? link : link.targetId;
+          const lbl = typeof link === "string" ? "" : (link.label || "");
+          if (tid === evId && !seen.has(other.id)) {
+            seen.add(other.id);
+            out.push({ target: other, label: lbl, direction: "in" });
+          }
+        });
+      });
+      return out;
+    }
+
     function ensureUnlocked() {
       if (isUnlocked) return true;
       toast("🔒 Desbloqueá con tu PIN para editar");
@@ -1202,91 +1359,157 @@
       return false;
     }
 
-    function updateLockUI() {
-      const btn = $("btn-lock");
+    function updateHeaderUI() {
+      const lockBtn = $("btn-lock");
       if (isUnlocked) {
-        btn.className = "chip-btn unlocked";
-        btn.textContent = "🔓 Edición";
+        lockBtn.className = "chip-btn unlocked";
+        lockBtn.textContent = "🔓 Editar";
       } else {
-        btn.className = "chip-btn readonly";
-        btn.textContent = "🔒 Lectura";
+        lockBtn.className = "chip-btn readonly";
+        lockBtn.textContent = "🔒 Lectura";
+        moveMode = false;
       }
+
+      const moveBtn = $("btn-move-mode");
+      moveBtn.style.display = isUnlocked ? "inline-flex" : "none";
+      moveBtn.className = `chip-btn ${moveMode ? "active-mode" : ""}`;
+      $("move-banner").classList.toggle("show", isUnlocked && moveMode);
+
+      const hidBtn = $("btn-toggle-hidden");
+      hidBtn.className = `chip-btn ${showHidden ? "" : "hidden-off"}`;
+      hidBtn.textContent = showHidden ? "👁️" : "👁️‍🗨️";
+      hidBtn.title = showHidden ? "Mostrando historia completa (tocá para ocultar secretos)" : "Solo historia pública (eventos ocultos escondidos)";
+
+      $("btn-prophecy-all").classList.toggle("active-proph", showAllProphecies || !!focusProphecyId);
+      const pb = $("prophecy-banner");
+      if (focusProphecyId) {
+        const fe = events.find(e => e.id === focusProphecyId);
+        $("prophecy-banner-text").textContent = `🔮 Ecos de "${fe?.title || "evento"}"`;
+        pb.classList.add("show");
+      } else if (showAllProphecies) {
+        $("prophecy-banner-text").textContent = "🔮 Mostrando todos los Ecos y Profecías";
+        pb.classList.add("show");
+      } else {
+        pb.classList.remove("show");
+      }
+
       ["nav-add", "nav-oracle", "nav-import"].forEach(id => {
         $(id).classList.toggle("disabled-lock", !isUnlocked);
       });
     }
 
-    // Datos iniciales solo si la base de Firestore está completamente vacía
+    // Datos semilla solo si la base de Firestore está completamente vacía
     function buildStarterData() {
-      const e1 = { id: "era_kenora", name: "Era Kenora", subtitle: "Raíces · Ejemplo editable", color: "#f0c36d", order: 0 };
-      const e2 = { id: "era_nulzar", name: "Era Nul-Zar", subtitle: "Expansión · Ejemplo editable", color: "#a78bfa", order: 1 };
+      const e1 = { id: "era_kenora", name: "Era Kenora", subtitle: "Del Brote Ciego", color: "#f0c36d", order: 0 };
+      const e2 = { id: "era_nulzar", name: "Era Nul-Zar", subtitle: "La Hegemonía", color: "#a78bfa", order: 1 };
       const sampleEvents = [
-        {
+        normalizeEvent({
           id: "ev_seed_1", eraId: "era_kenora", order: 0,
-          type: "trunk", side: "left",
+          type: "trunk", lane: 0,
           title: "Despertar en Zykora",
-          summary: "Nodo inicial del tronco principal (tocá para editar o borrar).",
-          lore: "Este es un ejemplo inicial para mostrarte cómo crece el árbol desde abajo hacia arriba.\n\nPodés desbloquear con el PIN 2026 (y cambiarlo en Ajustes), tocar cualquier tarjeta para editarla, insertar eventos antes/después o borrar estos ejemplos.",
-          characters: ["Ejemplo"], color: "#f0c36d", icon: "✦", image: "",
-          parentId: "", convergesTo: "", linkedTo: ""
-        },
-        {
+          summary: "Raíz de la línea principal (tocá el + sobre la línea recta para insertar eventos).",
+          lore: "Este es un nodo inicial de ejemplo. Al desbloquear con tu PIN (2026), aparecen botones + directamente sobre la línea central recta para agregar eventos justo donde quieras.",
+          characters: ["El Ánima"], color: "#f0c36d", icon: "✦", image: "",
+          parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false,
+          prophecyLinks: [{ targetId: "ev_seed_5", label: "Eco del origen" }]
+        }),
+        normalizeEvent({
           id: "ev_seed_2", eraId: "era_kenora", order: 1,
-          type: "branch", side: "left",
+          type: "branch", lane: -1,
           title: "Sendero del Bakora",
-          summary: "Ejemplo de ramificación que sale del tronco y luego converge.",
-          lore: "Las ramificaciones salen hacia la izquierda o la derecha del tronco principal y pueden volver a unirse en un evento clave usando el campo 'Converge en'.",
-          characters: ["Ejemplo", "Bakora"], color: "#f59e0b", icon: "🔥", image: "",
-          parentId: "ev_seed_1", convergesTo: "ev_seed_5", linkedTo: ""
-        },
-        {
+          summary: "Ramificación encadenada que luego converge en Era Nul-Zar.",
+          lore: "Desde cualquier ramificación podés crear eventos previos o posteriores que quedan unidos por una línea continua.",
+          characters: ["Bakora"], color: "#f59e0b", icon: "🔥", image: "",
+          parentId: "ev_seed_1", convergesTo: "ev_seed_5", simultaneousWith: "", isHidden: false, prophecyLinks: []
+        }),
+        normalizeEvent({
           id: "ev_seed_3", eraId: "era_kenora", order: 2,
-          type: "allied", side: "right",
-          title: "Ecos del Hakora",
-          summary: "Evento aliado simultáneo conectado con el tronco.",
-          lore: "Los eventos aliados se ubican junto a su evento relacionado y se unen mediante una línea punteada que marca influencia mutua.",
-          characters: ["Hakora"], color: "#38bdf8", icon: "🌊", image: "",
-          parentId: "", convergesTo: "", linkedTo: "ev_seed_1"
-        },
-        {
-          id: "ev_seed_4", eraId: "era_kenora", order: 3,
-          type: "separate", side: "right",
-          title: "Anomalía aislada",
-          summary: "Evento separado sin conexión directa al tronco.",
-          lore: "Los eventos separados flotan en los extremos exteriores para registrar hechos sueltos, misterios o leyendas que todavía no sabés dónde conectar.",
-          characters: ["Misterio"], color: "#e879f9", icon: "👁", image: "",
-          parentId: "", convergesTo: "", linkedTo: ""
-        },
-        {
-          id: "ev_seed_5", eraId: "era_nulzar", order: 0,
-          type: "trunk", side: "left",
-          title: "Convergencia del Ánima",
-          summary: "Ejemplo de unión donde chocan el tronco y una rama.",
-          lore: "Acá converge la rama 'Sendero del Bakora' con la línea principal. Con el botón '+ Insertar antes' podés meter un evento intermedio y todo lo de arriba se corre automáticamente.",
-          characters: ["Ánima", "Bakora"], color: "#fb7185", icon: "◈", image: "",
-          parentId: "ev_seed_1", convergesTo: "", linkedTo: ""
-        },
-        {
-          id: "ev_seed_6", eraId: "era_nulzar", order: 1,
-          type: "parallel", side: "left",
+          type: "parallel", lane: 1,
           title: "Crónica en paralelo",
-          summary: "Ejemplo de línea paralela corriendo junto al tronco.",
-          lore: "Las líneas paralelas permiten sostener arcos largos independientes que avanzan al mismo ritmo que el eje principal.",
-          characters: ["Ejemplo"], color: "#a78bfa", icon: "🌀", image: "",
-          parentId: "ev_seed_5", convergesTo: "", linkedTo: ""
-        }
+          summary: "Línea simultánea independiente del tronco principal.",
+          lore: "Corre en paralelo sin atarse al tronco, y podés sacar eventos previos o posteriores unidos en esta misma línea.",
+          characters: ["Hakora"], color: "#38bdf8", icon: "🌊", image: "",
+          parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false, prophecyLinks: []
+        }),
+        normalizeEvent({
+          id: "ev_seed_4", eraId: "era_kenora", order: 3,
+          type: "isolated", lane: 2,
+          title: "Susurro en las sombras",
+          summary: "Evento aislado y marcado como Oculto (ejemplo).",
+          lore: "Tocá el ícono del ojo arriba a la derecha para alternar entre historia pública y la verdad completa con eventos ocultos.",
+          characters: ["Misterio"], color: "#a78bfa", icon: "👁", image: "",
+          parentId: "", convergesTo: "", simultaneousWith: "", isHidden: true, prophecyLinks: []
+        }),
+        normalizeEvent({
+          id: "ev_break_nulzar", eraId: "era_nulzar", order: 0,
+          type: "era_break", lane: 0,
+          title: "Quiebre hacia Era Nul-Zar",
+          summary: "Transición obligatoria entre Eras · El fondo cambia de color aquí.",
+          lore: "Cada vez que creás una nueva Era se genera automáticamente su Quiebre de Era en la línea principal.",
+          characters: [], color: "#a78bfa", icon: "⚡", image: "",
+          parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false, prophecyLinks: []
+        }),
+        normalizeEvent({
+          id: "ev_seed_5", eraId: "era_nulzar", order: 1,
+          type: "convergence", lane: 0,
+          title: "Convergencia del Ánima",
+          summary: "Evento convergente donde chocan el tronco y la rama del Bakora.",
+          lore: "Los Eventos Convergentes destacan puntos decisivos de la línea principal donde confluyen múltiples ramas o historias paralelas.",
+          characters: ["Ánima", "Bakora"], color: "#fb7185", icon: "◈", image: "",
+          parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false, prophecyLinks: []
+        })
       ];
-      return { eras: [e1, e2], events: sampleEvents };
+      return { eras: [e1, e2], arcs: [], events: sampleEvents };
+    }
+
+    // Garantiza que toda Era posterior a la primera tenga su Quiebre de Era obligatorio
+    async function ensureMandatoryEraBreaks() {
+      if (!isUnlocked || eras.length <= 1) return;
+      const ordered = sortedEras();
+      const toUpsert = [];
+      for (let i = 1; i < ordered.length; i++) {
+        const era = ordered[i];
+        const eraEvs = sortedEventsInEra(era.id);
+        const hasBreak = eraEvs.some(e => e.type === "era_break");
+        if (!hasBreak) {
+          // Correr los eventos existentes +1 para dejar order 0 al Quiebre de Era
+          eraEvs.forEach(ev => {
+            toUpsert.push({ ...ev, order: (ev.order ?? 0) + 1 });
+          });
+          const brk = normalizeEvent({
+            id: uid("break"),
+            eraId: era.id,
+            order: 0,
+            type: "era_break",
+            lane: 0,
+            title: `Quiebre hacia ${era.name}`,
+            summary: `Inicio de ${era.name}${era.subtitle ? " · " + era.subtitle : ""}`,
+            lore: "",
+            characters: [],
+            color: era.color || "#a78bfa",
+            icon: "⚡",
+            image: "",
+            parentId: "",
+            convergesTo: "",
+            simultaneousWith: "",
+            isHidden: false,
+            prophecyLinks: [],
+            updatedAt: Date.now()
+          });
+          toUpsert.push(brk);
+        }
+      }
+      if (toUpsert.length > 0) {
+        await persistBatch(toUpsert, [], false);
+        toast("⚡ Quiebre de Era creado automáticamente en tus transiciones");
+      }
     }
 
     // =====================================================
     // FIREBASE FIRESTORE (TIEMPO REAL)
     // =====================================================
     async function initFirebase() {
-      // Pintar copia local inmediata mientras conecta
-      if (loadLocalMirror()) {
-        renderAll();
-      }
+      if (loadLocalMirror()) renderAll();
       try {
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
@@ -1296,7 +1519,6 @@
         const cfgRef = doc(db, ...CONFIG_PATH);
         const evCol = collection(db, ...EVENTS_COL_PATH);
 
-        // Verificar si es la primera vez (DB vacía)
         const cfgSnap = await getDoc(cfgRef);
         const evSnap = await getDocs(evCol);
 
@@ -1306,13 +1528,12 @@
           const batch = writeBatch(db);
           batch.set(cfgRef, {
             eras: seed.eras,
+            arcs: seed.arcs,
             pinHash: defaultHash,
             initialized: true,
             updatedAt: Date.now()
           });
-          seed.events.forEach(ev => {
-            batch.set(doc(db, ...EVENTS_COL_PATH, ev.id), ev);
-          });
+          seed.events.forEach(ev => batch.set(doc(db, ...EVENTS_COL_PATH, ev.id), ev));
           await batch.commit();
           toast("✨ Árbol inicial creado en tu nube");
         } else if (cfgSnap.exists() && !cfgSnap.data().pinHash) {
@@ -1320,11 +1541,11 @@
           await setDoc(cfgRef, { pinHash: defaultHash }, { merge: true });
         }
 
-        // Listener tiempo real: Config & Eras
         onSnapshot(cfgRef, (snap) => {
           if (snap.exists()) {
             const data = snap.data();
             eras = Array.isArray(data.eras) ? data.eras : [];
+            arcs = Array.isArray(data.arcs) ? data.arcs : [];
             if (data.pinHash) pinHash = data.pinHash;
             saveLocalMirror();
             renderAll();
@@ -1332,39 +1553,39 @@
           setStatus("live", "En vivo · Nube");
           if (!initialLoadDone) {
             initialLoadDone = true;
-            setTimeout(() => jumpToBottom(true), 80);
+            setTimeout(() => jumpToBottom(true), 90);
           }
         }, (err) => {
           console.error("Error snapshot config:", err);
           setStatus("local", "Solo local");
-          toast("No se pudo conectar a Firestore (revisá conexión o reglas)");
         });
 
-        // Listener tiempo real: Eventos
         onSnapshot(evCol, (snap) => {
           const list = [];
-          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => list.push(normalizeEvent({ id: d.id, ...d.data() })));
           events = list;
           saveLocalMirror();
           renderAll();
+          if (!ensuredEraBreaksOnce && eras.length > 1 && isUnlocked) {
+            ensuredEraBreaksOnce = true;
+            ensureMandatoryEraBreaks();
+          }
         }, (err) => {
           console.error("Error snapshot events:", err);
           setStatus("local", "Solo local");
         });
-
       } catch (err) {
         console.error("Firebase init failed:", err);
         firebaseReady = false;
         setStatus("local", "Modo local");
         if (eras.length === 0) {
           const seed = buildStarterData();
-          eras = seed.eras;
-          events = seed.events;
+          eras = seed.eras; arcs = seed.arcs; events = seed.events;
           pinHash = await sha256(DEFAULT_PIN_PLAIN);
           saveLocalMirror();
         }
         renderAll();
-        setTimeout(() => jumpToBottom(true), 80);
+        setTimeout(() => jumpToBottom(true), 90);
       }
     }
 
@@ -1375,6 +1596,7 @@
       try {
         await setDoc(doc(db, ...CONFIG_PATH), {
           eras,
+          arcs,
           pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
           initialized: true,
           updatedAt: Date.now()
@@ -1388,14 +1610,15 @@
     }
 
     async function persistEvent(ev) {
-      const idx = events.findIndex(x => x.id === ev.id);
-      if (idx >= 0) events[idx] = ev; else events.push(ev);
+      const clean = normalizeEvent(ev);
+      const idx = events.findIndex(x => x.id === clean.id);
+      if (idx >= 0) events[idx] = clean; else events.push(clean);
       saveLocalMirror();
       renderAll();
       if (!firebaseReady) return;
       setStatus("syncing", "Guardando...");
       try {
-        await setDoc(doc(db, ...EVENTS_COL_PATH, ev.id), ev);
+        await setDoc(doc(db, ...EVENTS_COL_PATH, clean.id), clean);
         setStatus("live", "En vivo · Nube");
       } catch (err) {
         console.error(err);
@@ -1405,54 +1628,63 @@
     }
 
     async function persistBatch(upsertEvents = [], deleteIds = [], updateConfig = false) {
-      upsertEvents.forEach(ev => {
+      const normalizedUpserts = upsertEvents.map(normalizeEvent);
+      normalizedUpserts.forEach(ev => {
         const i = events.findIndex(x => x.id === ev.id);
         if (i >= 0) events[i] = ev; else events.push(ev);
       });
       if (deleteIds.length) {
-        events = events.filter(x => !deleteIds.includes(x.id));
-        // Limpiar referencias colgantes
         const delSet = new Set(deleteIds);
+        events = events.filter(x => !delSet.has(x.id));
         events.forEach(ev => {
-          if (delSet.has(ev.parentId)) { ev.parentId = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
-          if (delSet.has(ev.convergesTo)) { ev.convergesTo = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
-          if (delSet.has(ev.linkedTo)) { ev.linkedTo = ""; if (!upsertEvents.includes(ev)) upsertEvents.push(ev); }
+          let dirty = false;
+          if (delSet.has(ev.parentId)) { ev.parentId = ""; dirty = true; }
+          if (delSet.has(ev.convergesTo)) { ev.convergesTo = ""; dirty = true; }
+          if (delSet.has(ev.simultaneousWith)) { ev.simultaneousWith = ""; dirty = true; }
+          if ((ev.prophecyLinks || []).some(l => delSet.has(typeof l === "string" ? l : l.targetId))) {
+            ev.prophecyLinks = ev.prophecyLinks.filter(l => !delSet.has(typeof l === "string" ? l : l.targetId));
+            dirty = true;
+          }
+          if (dirty && !normalizedUpserts.some(u => u.id === ev.id)) normalizedUpserts.push(ev);
         });
+        // Limpiar arcos que apunten a eventos borrados
+        const prevArcLen = arcs.length;
+        arcs = arcs.filter(a => !delSet.has(a.startEventId) && !delSet.has(a.endEventId));
+        if (arcs.length !== prevArcLen) updateConfig = true;
       }
       saveLocalMirror();
       renderAll();
       if (!firebaseReady) return;
       setStatus("syncing", "Guardando...");
       try {
-        const batch = writeBatch(db);
+        const ops = [];
+        normalizedUpserts.forEach(ev => ops.push({ t: "set", ev }));
+        deleteIds.forEach(id => ops.push({ t: "del", id }));
+
+        const firstBatch = writeBatch(db);
         if (updateConfig) {
-          batch.set(doc(db, ...CONFIG_PATH), {
+          firstBatch.set(doc(db, ...CONFIG_PATH), {
             eras,
+            arcs,
             pinHash: pinHash || await sha256(DEFAULT_PIN_PLAIN),
             initialized: true,
             updatedAt: Date.now()
           }, { merge: true });
         }
-        // Firestore permite max 500 operaciones por batch; fragmentamos si hace falta
-        const ops = [];
-        upsertEvents.forEach(ev => ops.push({ t: "set", ev }));
-        deleteIds.forEach(id => ops.push({ t: "del", id }));
-        if (ops.length <= 400) {
-          ops.forEach(op => {
-            if (op.t === "set") batch.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
-            else batch.delete(doc(db, ...EVENTS_COL_PATH, op.id));
+        const chunk1 = ops.slice(0, 380);
+        chunk1.forEach(op => {
+          if (op.t === "set") firstBatch.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
+          else firstBatch.delete(doc(db, ...EVENTS_COL_PATH, op.id));
+        });
+        await firstBatch.commit();
+
+        for (let i = 380; i < ops.length; i += 380) {
+          const b2 = writeBatch(db);
+          ops.slice(i, i + 380).forEach(op => {
+            if (op.t === "set") b2.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
+            else b2.delete(doc(db, ...EVENTS_COL_PATH, op.id));
           });
-          await batch.commit();
-        } else {
-          await batch.commit();
-          for (let i = 0; i < ops.length; i += 400) {
-            const b2 = writeBatch(db);
-            ops.slice(i, i + 400).forEach(op => {
-              if (op.t === "set") b2.set(doc(db, ...EVENTS_COL_PATH, op.ev.id), op.ev);
-              else b2.delete(doc(db, ...EVENTS_COL_PATH, op.id));
-            });
-            await b2.commit();
-          }
+          await b2.commit();
         }
         setStatus("live", "En vivo · Nube");
       } catch (err) {
@@ -1463,57 +1695,109 @@
     }
 
     // Inserción inteligente: corre automáticamente los eventos posteriores hacia arriba
-    async function insertEventWithShift(newEv, referenceOrder = null, mode = "append") {
+    // y mantiene intacta la cadena cuando se inserta previo en una rama o línea paralela
+    async function insertEventWithShift(newEvRaw, referenceOrder = null, mode = "append", chainPredecessorOfId = null) {
+      const newEv = normalizeEvent(newEvRaw);
       const siblings = sortedEventsInEra(newEv.eraId);
       const changed = [];
       let targetOrder = 0;
 
+      const hasBreakAtZero = siblings.some(e => e.type === "era_break");
+      const minAllowedOrder = (hasBreakAtZero && newEv.type !== "era_break") ? 1 : 0;
+
       if (mode === "before" && referenceOrder !== null) {
-        targetOrder = referenceOrder;
+        targetOrder = Math.max(minAllowedOrder, referenceOrder);
         siblings.forEach(ev => {
+          if (ev.type === "era_break") return;
           if ((ev.order ?? 0) >= targetOrder) {
-            const updated = { ...ev, order: (ev.order ?? 0) + 1 };
-            changed.push(updated);
+            changed.push({ ...ev, order: (ev.order ?? 0) + 1 });
           }
         });
       } else if (mode === "after" && referenceOrder !== null) {
-        targetOrder = referenceOrder + 1;
+        targetOrder = Math.max(minAllowedOrder, referenceOrder + 1);
         siblings.forEach(ev => {
+          if (ev.type === "era_break") return;
           if ((ev.order ?? 0) >= targetOrder) {
-            const updated = { ...ev, order: (ev.order ?? 0) + 1 };
-            changed.push(updated);
+            changed.push({ ...ev, order: (ev.order ?? 0) + 1 });
           }
         });
       } else {
-        targetOrder = siblings.length ? Math.max(...siblings.map(e => e.order ?? 0)) + 1 : 0;
+        targetOrder = siblings.length ? Math.max(...siblings.map(e => e.order ?? 0)) + 1 : minAllowedOrder;
       }
 
       newEv.order = targetOrder;
+
+      // Si se insertó como "Previo en esta línea" de otro evento, re-encadenar para que la línea pase por el nuevo
+      if (chainPredecessorOfId) {
+        const host = changed.find(x => x.id === chainPredecessorOfId) || events.find(x => x.id === chainPredecessorOfId);
+        if (host) {
+          const updatedHost = { ...host, parentId: newEv.id };
+          const idx = changed.findIndex(x => x.id === host.id);
+          if (idx >= 0) changed[idx] = updatedHost; else changed.push(updatedHost);
+        }
+      }
+
       changed.push(newEv);
       await persistBatch(changed, [], false);
       return newEv;
     }
 
+    // Mover un evento en orden vertical (Modo Mover)
+    async function moveEventVertical(evId, dir) {
+      // dir: +1 = subir al futuro (mayor order), -1 = bajar al pasado (menor order)
+      const ev = events.find(x => x.id === evId);
+      if (!ev) return;
+      if (ev.type === "era_break") {
+        toast("El Quiebre de Era queda fijo en el límite de la Era");
+        return;
+      }
+      const sibs = sortedEventsInEra(ev.eraId).filter(e => e.type !== "era_break");
+      const idx = sibs.findIndex(e => e.id === evId);
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= sibs.length) {
+        toast(dir > 0 ? "Ya está al final de esta Era (podés cambiarlo de Era en Editar)" : "Ya está al inicio de esta Era");
+        return;
+      }
+      const other = sibs[targetIdx];
+      // Normalizar órdenes limpios para evitar empates
+      const hasBreak = sortedEventsInEra(ev.eraId).some(e => e.type === "era_break");
+      const base = hasBreak ? 1 : 0;
+      const reordered = [...sibs];
+      reordered[idx] = other;
+      reordered[targetIdx] = ev;
+      const changed = reordered.map((item, i) => ({ ...item, order: base + i }));
+      await persistBatch(changed, [], false);
+    }
+
+    // Mover un evento lateralmente entre carriles (-2, -1, +1, +2) saltando la línea principal (0)
+    async function moveEventHorizontal(evId, dir) {
+      const ev = events.find(x => x.id === evId);
+      if (!ev || TYPE_META[ev.type]?.center) return;
+      const lanes = [-2, -1, 1, 2];
+      const curIdx = lanes.indexOf(ev.lane);
+      const nextIdx = Math.max(0, Math.min(lanes.length - 1, (curIdx === -1 ? 1 : curIdx) + dir));
+      const newLane = lanes[nextIdx];
+      if (newLane === ev.lane) return;
+      await persistEvent({ ...ev, lane: newLane, side: newLane > 0 ? "right" : "left", updatedAt: Date.now() });
+    }
+
     // =====================================================
-    // MOTOR DE RENDER DEL ÁRBOL (DE ABAJO HACIA ARRIBA)
+    // MOTOR DE RENDER DEL ÁRBOL 2.0 (DE ABAJO HACIA ARRIBA)
     // =====================================================
     function estimateCardHeight(ev) {
+      if (ev.type === "era_break") return 72;
       let h = CARD_MIN_H;
       if (ev.image) h += CARD_IMG_EXTRA;
       if ((ev.characters || []).length > 0) h += 16;
+      if (moveMode && isUnlocked) h += 30;
       return h;
-    }
-
-    function getLaneForEvent(ev) {
-      if (ev.type === "trunk") return 0;
-      const sideSign = ev.side === "right" ? 1 : -1;
-      if (ev.type === "separate") return sideSign * 2;
-      return sideSign;
     }
 
     function matchesFilter(ev) {
       if (filters.eraId && ev.eraId !== filters.eraId) return false;
       if (filters.type && ev.type !== filters.type) return false;
+      if (filters.onlyHidden && !ev.isHidden) return false;
+      if (filters.onlyProphecy && getProphecyPartners(ev.id).length === 0) return false;
       if (filters.character && !(ev.characters || []).some(c => c.toLowerCase() === filters.character.toLowerCase())) return false;
       if (filters.search) {
         const q = filters.search.toLowerCase();
@@ -1524,10 +1808,11 @@
     }
 
     function hasActiveFilter() {
-      return !!(filters.eraId || filters.type || filters.character || filters.search);
+      return !!(filters.eraId || filters.type || filters.character || filters.search || filters.onlyHidden || filters.onlyProphecy);
     }
 
     function renderAll() {
+      updateHeaderUI();
       renderEraBar();
       renderFilterBanner();
       renderTree();
@@ -1543,12 +1828,14 @@
         </button>
       `).join("");
       html += `<button class="era-pill add-era" id="btn-manage-eras">＋ Eras</button>`;
+      html += `<button class="era-pill arc-pill" id="btn-manage-arcs">⏳ Arcos (${arcs.length})</button>`;
       bar.innerHTML = html;
 
       bar.querySelectorAll("[data-jump-era]").forEach(btn => {
         btn.addEventListener("click", () => jumpToEra(btn.dataset.jumpEra));
       });
       $("btn-manage-eras").addEventListener("click", () => openErasManager());
+      $("btn-manage-arcs").addEventListener("click", () => openArcsManager());
     }
 
     function renderFilterBanner() {
@@ -1558,6 +1845,8 @@
       if (filters.search) parts.push(`"${filters.search}"`);
       if (filters.character) parts.push(`👤 ${filters.character}`);
       if (filters.type) parts.push(TYPE_META[filters.type]?.label || filters.type);
+      if (filters.onlyHidden) parts.push("👁️ Ocultos");
+      if (filters.onlyProphecy) parts.push("🔮 Profecías");
       if (filters.eraId) {
         const era = eras.find(e => e.id === filters.eraId);
         if (era) parts.push(era.name);
@@ -1570,254 +1859,408 @@
       const stage = $("tree-stage");
       const bandsLayer = $("era-bands-layer");
       const svg = $("tree-svg");
+      const arcsLayer = $("arcs-layer");
+      const insertsLayer = $("line-inserts-layer");
       const nodesLayer = $("nodes-layer");
 
       nodePositions.clear();
       eraTopMap.clear();
 
       const orderedEras = sortedEras();
-      // Construir bloques de abajo hacia arriba: ordenamos eras de futuro (arriba) a pasado (abajo) para asignar Y
+      // De futuro (arriba) a pasado (abajo) para asignar Y
       const erasTopDown = [...orderedEras].reverse();
 
       let curY = GLOBAL_TOP_PAD;
       const bandSpecs = [];
+      const lineInsertPoints = []; // { y, eraId, insertMode, refOrder, label }
 
-      erasTopDown.forEach(era => {
-        const evs = sortedEventsInEra(era.id);
-        // Agrupar aliados en la fila de su target si ese lane está libre
-        const evById = new Map(evs.map(e => [e.id, e]));
-        const placedAllied = new Set();
-        const rows = []; // cada row es array de eventos en la misma banda Y
+      erasTopDown.forEach((era) => {
+        const eraIndex = orderedEras.findIndex(e => e.id === era.id);
+        const rawEvs = sortedEventsInEra(era.id);
+        const visibleEvs = showHidden ? rawEvs : rawEvs.filter(e => !e.isHidden || e.type === "era_break");
 
-        // Los eventos de la era se apilan de arriba (mayor order) hacia abajo (menor order)
-        const evsTopDown = [...evs].reverse();
+        const evById = new Map(visibleEvs.map(e => [e.id, e]));
+        const placedSync = new Set();
         const rowMapByHost = new Map();
 
+        // Eventos simultáneos explícitamente anclados a un evento de la misma Era comparten fila
+        const evsTopDown = [...visibleEvs].reverse();
         evsTopDown.forEach(ev => {
-          if (ev.type === "allied" && ev.linkedTo && evById.has(ev.linkedTo)) {
-            const host = evById.get(ev.linkedTo);
-            const hostLane = getLaneForEvent(host);
-            let myLane = getLaneForEvent(ev);
-            if (myLane === hostLane) myLane = hostLane === 0 ? 1 : (hostLane > 0 ? 2 : -2);
-            // Verificar si el host ya tiene algo en ese lane
+          if (ev.simultaneousWith && evById.has(ev.simultaneousWith) && !TYPE_META[ev.type].center) {
+            const host = evById.get(ev.simultaneousWith);
+            const hostLane = host.lane ?? 0;
+            let myLane = ev.lane ?? 1;
+            if (myLane === hostLane) myLane = hostLane >= 0 ? (hostLane === 2 ? -1 : hostLane + 1) : -2;
             const existing = rowMapByHost.get(host.id);
             if (!existing || !existing.some(x => x.lane === myLane)) {
-              const pair = existing || [];
-              pair.push({ ev, lane: myLane });
-              rowMapByHost.set(host.id, pair);
-              placedAllied.add(ev.id);
+              const arr = existing || [];
+              arr.push({ ev, lane: myLane });
+              rowMapByHost.set(host.id, arr);
+              placedSync.add(ev.id);
             }
           }
         });
 
+        // Separar filas normales vs era_break (que va siempre en el horizonte inferior de la Era)
+        const breakEv = visibleEvs.find(e => e.type === "era_break");
+        const rows = [];
         evsTopDown.forEach(ev => {
-          if (placedAllied.has(ev.id)) return;
-          const row = [{ ev, lane: getLaneForEvent(ev) }];
+          if (ev.type === "era_break") return;
+          if (placedSync.has(ev.id)) return;
+          const row = [{ ev, lane: ev.lane ?? 0 }];
           if (rowMapByHost.has(ev.id)) {
             rowMapByHost.get(ev.id).forEach(item => row.push(item));
           }
-          rows.push(row);
+          rows.push({ items: row, baseOrder: ev.order ?? 0 });
         });
 
         const bandTop = curY;
         eraTopMap.set(era.id, bandTop);
         curY += ERA_PAD_TOP;
 
+        // Botón '+' al tope superior (futuro) de la Era sobre la línea principal
+        const maxOrder = rawEvs.length ? Math.max(...rawEvs.map(e => e.order ?? 0)) : 0;
+        lineInsertPoints.push({
+          y: curY - 24,
+          eraId: era.id,
+          insertMode: "append",
+          refOrder: maxOrder,
+          title: `Agregar evento al final de ${era.name}`
+        });
+
         if (rows.length === 0) {
-          curY += 68;
+          curY += 56;
         } else {
-          rows.forEach((row, rIdx) => {
-            const rowH = Math.max(...row.map(item => estimateCardHeight(item.ev)));
-            row.forEach(({ ev, lane }) => {
-              const w = CARD_W[ev.type] || 184;
+          rows.forEach((rowObj, rIdx) => {
+            const rowH = Math.max(...rowObj.items.map(item => estimateCardHeight(item.ev)));
+            rowObj.items.forEach(({ ev, lane }) => {
+              const w = CARD_W[ev.type] || 182;
               const h = estimateCardHeight(ev);
-              const cx = LANE_X[String(lane)] ?? 560;
+              const cx = LANE_X[String(lane)] ?? AXIS_X;
               const x = cx - w / 2;
               const y = curY + (rowH - h) / 2;
               nodePositions.set(ev.id, { ev, x, y, w, h, cx, cy: y + h / 2, lane });
             });
-            curY += rowH + (rIdx < rows.length - 1 ? ROW_GAP : 0);
+            curY += rowH;
+            if (rIdx < rows.length - 1) {
+              // Botón '+' justo sobre la línea recta entre este evento (arriba) y el anterior (abajo)
+              lineInsertPoints.push({
+                y: curY + ROW_GAP / 2,
+                eraId: era.id,
+                insertMode: "before",
+                refOrder: rowObj.baseOrder,
+                title: "Insertar evento en este punto de la línea"
+              });
+              curY += ROW_GAP;
+            }
           });
         }
 
+        // Botón '+' al inicio (base) de la Era, justo encima del Quiebre de Era
+        const minNormalOrder = rows.length ? rows[rows.length - 1].baseOrder : (breakEv ? 1 : 0);
         curY += ERA_PAD_BOTTOM;
-        const bandHeight = curY - bandTop;
-        bandSpecs.push({ era, top: bandTop, height: bandHeight, empty: rows.length === 0 });
-        curY += ERA_GAP;
+        lineInsertPoints.push({
+          y: curY - 22,
+          eraId: era.id,
+          insertMode: "before",
+          refOrder: minNormalOrder,
+          title: `Insertar al comienzo de ${era.name}`
+        });
+
+        // Quiebre de Era anclado EXACTAMENTE en el límite inferior donde cambia el color de fondo
+        let horizonY = curY;
+        if (breakEv) {
+          const w = CARD_W.era_break;
+          const h = estimateCardHeight(breakEv);
+          const x = AXIS_X - w / 2;
+          const y = horizonY - h / 2;
+          nodePositions.set(breakEv.id, { ev: breakEv, x, y, w, h, cx: AXIS_X, cy: horizonY, lane: 0 });
+          curY += h / 2 + 28;
+        } else if (eraIndex > 0) {
+          // Horizonte visual si está en modo lectura y aún no se materializó el Quiebre
+          curY += 26;
+        }
+
+        const bandHeight = horizonY - bandTop;
+        bandSpecs.push({
+          era,
+          eraIndex,
+          top: bandTop,
+          height: bandHeight,
+          horizonY,
+          hasBreakNode: !!breakEv,
+          empty: rows.length === 0
+        });
       });
 
-      totalStageH = Math.max(curY + GLOBAL_BOTTOM_PAD - ERA_GAP, 560);
-
+      totalStageH = Math.max(curY + GLOBAL_BOTTOM_PAD, 580);
       stage.style.width = `${CANVAS_W}px`;
       stage.style.height = `${totalStageH}px`;
       svg.setAttribute("width", CANVAS_W);
       svg.setAttribute("height", totalStageH);
       svg.setAttribute("viewBox", `0 0 ${CANVAS_W} ${totalStageH}`);
 
-      // Aplicar zoom actual
       applyZoomTransform();
 
-      // Render Era Bands + Marcadores de tiempo (Futuro arriba / Raíces abajo)
+      // 1) RENDER FONDOS AMBIENTALES POR ERA + HORIZONTES DE QUIEBRE
       let bandsHtml = `
-        <div class="time-marker" style="top:30px;">▲ Futuro · Ápice de Zykora ▲</div>
+        <div class="time-marker" style="top:28px;">▲ Futuro · Ápice de Zykora ▲</div>
         <div class="time-marker" style="top:${totalStageH - 46}px;">◆ Raíces · Origen de la línea temporal ◆</div>
       `;
-      bandSpecs.forEach(b => {
+      bandSpecs.forEach((b, idx) => {
         const c = b.era.color || "#f0c36d";
+        const isLast = idx === bandSpecs.length - 1;
+        const drawHeight = isLast ? (totalStageH - b.top) : (bandSpecs[idx + 1].top - b.top);
         bandsHtml += `
-          <div class="era-band" style="top:${b.top}px; height:${b.height}px; border-color:${esc(c)}33; background:linear-gradient(180deg, ${esc(c)}0c 0%, ${esc(c)}03 100%);">
-            <div class="era-label-bar" data-era-click="${esc(b.era.id)}" style="--era-color:${esc(c)};">
+          <div class="era-bg-section" style="
+            top:${b.top}px;
+            height:${drawHeight}px;
+            background:
+              radial-gradient(ellipse 72% 85% at 50% 50%, ${hexToRgba(c, 0.16)} 0%, ${hexToRgba(c, 0.06)} 62%, ${hexToRgba(c, 0.02)} 100%),
+              linear-gradient(180deg, ${hexToRgba(c, 0.08)} 0%, ${hexToRgba(c, 0.13)} 50%, ${hexToRgba(c, 0.08)} 100%);
+          ">
+            <div class="era-corner-tag" data-era-click="${esc(b.era.id)}" style="--era-color:${esc(c)};">
               <span class="era-name">${esc(b.era.name)}</span>
               ${b.era.subtitle ? `<span class="era-sub">· ${esc(b.era.subtitle)}</span>` : ""}
             </div>
-            ${b.empty ? `<div style="position:absolute; left:50%; top:56%; transform:translate(-50%,-50%); font-size:12px; color:rgba(199,210,254,0.45); white-space:nowrap;">Era vacía · Tocá ＋ Evento para añadir</div>` : ""}
+            ${b.empty ? `<div style="position:absolute; left:${AXIS_X}px; top:${ERA_PAD_TOP + 24}px; transform:translateX(-50%); font-size:11.5px; color:rgba(224,231,255,0.45); white-space:nowrap;">Era sin eventos · Tocá ＋ sobre la línea</div>` : ""}
           </div>
         `;
+        // Línea horizontal luminosa de cambio de Era justo en horizonY
+        if (b.eraIndex > 0) {
+          bandsHtml += `
+            <div class="era-horizon-line" style="
+              top:${b.horizonY}px;
+              background: linear-gradient(90deg, transparent 0%, ${hexToRgba(c, 0.55)} 20%, ${esc(c)} 50%, ${hexToRgba(c, 0.55)} 80%, transparent 100%);
+              box-shadow: 0 0 18px ${hexToRgba(c, 0.65)};
+            "></div>
+          `;
+        }
       });
       bandsLayer.innerHTML = bandsHtml;
       bandsLayer.querySelectorAll("[data-era-click]").forEach(el => {
         el.addEventListener("click", () => openErasManager(el.dataset.eraClick));
       });
 
-      // Render SVG Connections
+      // 2) RENDER BOTONES '+' DIRECTOS SOBRE LA LÍNEA PRINCIPAL RECTA
+      let insertsHtml = "";
+      lineInsertPoints.forEach((pt, idx) => {
+        // Evitar encimar un botón '+' justo encima de una tarjeta del tronco
+        let overlapsCenter = false;
+        nodePositions.forEach(n => {
+          if (n.lane === 0 && pt.y >= n.y - 12 && pt.y <= n.y + n.h + 12) overlapsCenter = true;
+        });
+        if (overlapsCenter) return;
+        insertsHtml += `
+          <button class="line-plus-btn ${isUnlocked ? "" : "subtle-readonly"}"
+                  style="left:${AXIS_X}px; top:${pt.y}px;"
+                  data-ins-idx="${idx}"
+                  title="${esc(pt.title)}">＋</button>
+        `;
+      });
+      insertsLayer.innerHTML = insertsHtml;
+      insertsLayer.querySelectorAll("[data-ins-idx]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const pt = lineInsertPoints[Number(btn.dataset.insIdx)];
+          if (!pt) return;
+          openLineQuickInsert(pt);
+        });
+      });
+
+      // 3) RENDER CONEXIONES SVG (LÍNEA RECTA CENTRAL + CADENAS + CONVERGENCIAS + PROFECÍAS)
       let svgParts = [`
         <defs>
           <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
             <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
-          <linearGradient id="trunkGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.85"/>
+          <linearGradient id="mainAxisGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.95"/>
             <stop offset="50%" stop-color="#f0c36d" stop-opacity="1"/>
-            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.95"/>
           </linearGradient>
         </defs>
       `];
 
-      // Eje central inamovible del tronco (guía luminosa de raíces a ápice)
-      const axisX = LANE_X["0"];
+      // Eje principal recto inamovible de principio a fin (siempre sólido y brillante)
       svgParts.push(`
-        <line x1="${axisX}" y1="${totalStageH - 68}" x2="${axisX}" y2="62"
-          stroke="url(#trunkGrad)" stroke-width="5" stroke-linecap="round" opacity="0.28" filter="url(#glow)" />
-        <line x1="${axisX}" y1="${totalStageH - 68}" x2="${axisX}" y2="62"
-          stroke="url(#trunkGrad)" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.55" />
+        <line x1="${AXIS_X}" y1="${totalStageH - 64}" x2="${AXIS_X}" y2="56"
+          stroke="url(#mainAxisGrad)" stroke-width="6" stroke-linecap="round" opacity="0.28" filter="url(#glow)" />
+        <line x1="${AXIS_X}" y1="${totalStageH - 64}" x2="${AXIS_X}" y2="56"
+          stroke="url(#mainAxisGrad)" stroke-width="3" stroke-linecap="round" opacity="0.95" />
       `);
 
-      // Conectar eventos del Tronco secuencialmente de abajo hacia arriba
-      const trunkNodes = [...nodePositions.values()]
-        .filter(n => n.ev.type === "trunk")
-        .sort((a, b) => b.cy - a.cy); // de abajo (mayor y) hacia arriba (menor y)
-      for (let i = 0; i < trunkNodes.length - 1; i++) {
-        const a = trunkNodes[i];
-        const b = trunkNodes[i + 1];
-        svgParts.push(`
-          <line x1="${a.cx}" y1="${a.y}" x2="${b.cx}" y2="${b.y + b.h}"
-            stroke="url(#trunkGrad)" stroke-width="4.2" stroke-linecap="round" filter="url(#glow)" opacity="0.92" />
-        `);
+      function smoothCurve(x1, y1, x2, y2) {
+        if (Math.abs(x1 - x2) < 4) return `M ${x1} ${y1} L ${x2} ${y2}`;
+        if (Math.abs(y1 - y2) < 30) {
+          const mx = (x1 + x2) / 2;
+          return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        }
+        const my = (y1 + y2) / 2;
+        return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
       }
 
-      // Conectar Líneas Paralelas consecutivas del mismo lado (izquierda o derecha)
-      ["left", "right"].forEach(side => {
-        const parNodes = [...nodePositions.values()]
-          .filter(n => n.ev.type === "parallel" && (n.ev.side || "left") === side)
-          .sort((a, b) => b.cy - a.cy);
-        for (let i = 0; i < parNodes.length - 1; i++) {
-          const a = parNodes[i];
-          const b = parNodes[i + 1];
-          const col = b.ev.color || "#a78bfa";
-          svgParts.push(`
-            <path d="M ${a.cx} ${a.y} C ${a.cx} ${(a.y + b.y + b.h)/2}, ${b.cx} ${(a.y + b.y + b.h)/2}, ${b.cx} ${b.y + b.h}"
-              stroke="${esc(col)}" stroke-width="2.5" stroke-dasharray="7 5" fill="none" opacity="0.82" filter="url(#glow)" />
-          `);
-        }
-      });
-
-      // Helper para curva Bezier suave
-      function bezierPath(x1, y1, x2, y2) {
-        const midY = (y1 + y2) / 2;
-        if (Math.abs(y1 - y2) < 28) {
-          const midX = (x1 + x2) / 2;
-          return `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
-        }
-        return `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-      }
-
-      // Conexiones explícitas (parentId, convergesTo, linkedTo)
+      // Conexiones de Ramificaciones, Líneas Paralelas, Convergencias y Sincronización
       nodePositions.forEach(n => {
         const ev = n.ev;
         const col = ev.color || "#38bdf8";
 
-        // 1) Sale de parentId (Ramificación / Paralela)
-        if (ev.parentId && nodePositions.has(ev.parentId) && ev.type !== "trunk") {
+        // A) Cadena parentId -> ev (une ramas y eventos previos/posteriores de líneas paralelas)
+        if (ev.parentId && nodePositions.has(ev.parentId) && !TYPE_META[ev.type].center) {
           const p = nodePositions.get(ev.parentId);
-          // Evitar línea duplicada si dos paralelas consecutivas ya se enlazaron
           let sx = p.cx, sy = p.y;
           let ex = n.cx, ey = n.y + n.h;
-          if (Math.abs(p.cy - n.cy) < 40) {
+          if (Math.abs(p.cy - n.cy) < 34) {
             sx = n.cx > p.cx ? p.x + p.w : p.x; sy = p.cy;
             ex = n.cx > p.cx ? n.x : n.x + n.w; ey = n.cy;
           } else if (n.y > p.y) {
             sy = p.y + p.h; ey = n.y;
           }
-          const d = bezierPath(sx, sy, ex, ey);
-          const dash = ev.type === "parallel" ? 'stroke-dasharray="6 4"' : '';
+          const d = smoothCurve(sx, sy, ex, ey);
+          const dash = ev.type === "parallel" ? 'stroke-dasharray="7 4"' : (ev.type === "isolated" ? 'stroke-dasharray="3 5"' : '');
           svgParts.push(`
-            <path d="${d}" stroke="${esc(col)}" stroke-width="2.6" ${dash} fill="none" opacity="0.88" filter="url(#glow)" />
+            <path d="${d}" stroke="${esc(col)}" stroke-width="2.7" ${dash} fill="none" opacity="0.9" filter="url(#glow)" />
             <circle cx="${sx}" cy="${sy}" r="3.6" fill="${esc(col)}" />
             <circle cx="${ex}" cy="${ey}" r="3.6" fill="${esc(col)}" />
           `);
         }
 
-        // 2) Converge en convergesTo (Unión de ramas!)
+        // B) Convergencia (ramificación o línea paralela que se une a un evento convergente o del tronco)
         if (ev.convergesTo && nodePositions.has(ev.convergesTo)) {
           const t = nodePositions.get(ev.convergesTo);
           let sx = n.cx, sy = n.y;
           let ex = t.cx, ey = t.y + t.h;
-          if (Math.abs(t.cy - n.cy) < 40) {
+          if (Math.abs(t.cy - n.cy) < 36) {
             sx = t.cx > n.cx ? n.x + n.w : n.x; sy = n.cy;
             ex = t.cx > n.cx ? t.x : t.x + t.w; ey = t.cy;
           } else if (t.y > n.y) {
             sy = n.y + n.h; ey = t.y;
-          } else {
-            ex = t.cx > n.cx ? t.x : (t.cx < n.cx ? t.x + t.w : t.cx);
-            ey = t.cx !== n.cx ? t.cy : t.y + t.h;
+          } else if (t.cx !== n.cx) {
+            ex = t.cx > n.cx ? t.x : t.x + t.w;
+            ey = t.cy;
           }
-          const d = bezierPath(sx, sy, ex, ey);
           svgParts.push(`
-            <path d="${d}" stroke="${esc(col)}" stroke-width="2.8" fill="none" opacity="0.92" filter="url(#glow)" />
-            <circle cx="${ex}" cy="${ey}" r="5.2" fill="#fb7185" stroke="#fff" stroke-width="1.4" />
+            <path d="${smoothCurve(sx, sy, ex, ey)}" stroke="${esc(col)}" stroke-width="3" fill="none" opacity="0.94" filter="url(#glow)" />
+            <circle cx="${ex}" cy="${ey}" r="5.5" fill="#fb7185" stroke="#fff" stroke-width="1.5" />
           `);
         }
 
-        // 3) Evento aliado linkedTo (línea punteada luminosa)
-        if (ev.linkedTo && nodePositions.has(ev.linkedTo)) {
-          const l = nodePositions.get(ev.linkedTo);
-          const sameRow = Math.abs(l.cy - n.cy) < 55;
-          const sx = sameRow ? (l.cx > n.cx ? n.x + n.w : n.x) : n.cx;
-          const sy = sameRow ? n.cy : (n.cy > l.cy ? n.y : n.y + n.h);
-          const ex = sameRow ? (l.cx > n.cx ? l.x : l.x + l.w) : l.cx;
-          const ey = sameRow ? l.cy : (n.cy > l.cy ? l.y + l.h : l.y);
+        // C) Sincronización horizontal sutil (si un evento paralelo está marcado como simultáneo con otro)
+        if (ev.simultaneousWith && nodePositions.has(ev.simultaneousWith)) {
+          const s = nodePositions.get(ev.simultaneousWith);
+          const sameRow = Math.abs(s.cy - n.cy) < 48;
+          const sx = sameRow ? (s.cx > n.cx ? n.x + n.w : n.x) : n.cx;
+          const sy = sameRow ? n.cy : (n.cy > s.cy ? n.y : n.y + n.h);
+          const ex = sameRow ? (s.cx > n.cx ? s.x : s.x + s.w) : s.cx;
+          const ey = sameRow ? s.cy : (n.cy > s.cy ? s.y + s.h : s.y);
           svgParts.push(`
-            <path d="${bezierPath(sx, sy, ex, ey)}" stroke="${esc(col)}" stroke-width="2" stroke-dasharray="3 5" fill="none" opacity="0.88" />
-            <circle cx="${sx}" cy="${sy}" r="3" fill="${esc(col)}" />
-            <circle cx="${ex}" cy="${ey}" r="3" fill="${esc(col)}" />
+            <path d="${smoothCurve(sx, sy, ex, ey)}" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 5" fill="none" opacity="0.65" />
           `);
         }
       });
 
+      // D) HILOS DE ECO / PROFECÍA (se iluminan al activar 🔮 o al enfocar un evento)
+      const drawnProphecies = new Set();
+      const focusedSet = new Set();
+      if (focusProphecyId) focusedSet.add(focusProphecyId);
+      if (showAllProphecies || focusProphecyId) {
+        events.forEach(ev => {
+          (ev.prophecyLinks || []).forEach(link => {
+            const tid = typeof link === "string" ? link : link.targetId;
+            if (!tid || !nodePositions.has(ev.id) || !nodePositions.has(tid)) return;
+            if (focusProphecyId && ev.id !== focusProphecyId && tid !== focusProphecyId) return;
+            const pairKey = [ev.id, tid].sort().join("__");
+            if (drawnProphecies.has(pairKey)) return;
+            drawnProphecies.add(pairKey);
+            focusedSet.add(ev.id);
+            focusedSet.add(tid);
+
+            const a = nodePositions.get(ev.id);
+            const b = nodePositions.get(tid);
+            const bowX = ((a.cx + b.cx) / 2 >= AXIS_X)
+              ? Math.max(a.cx, b.cx) + 170
+              : Math.min(a.cx, b.cx) - 170;
+            const clampedBow = Math.max(48, Math.min(CANVAS_W - 48, bowX));
+            const d = `M ${a.cx} ${a.cy} Q ${clampedBow} ${(a.cy + b.cy) / 2}, ${b.cx} ${b.cy}`;
+            svgParts.push(`
+              <path d="${d}" stroke="#e879f9" stroke-width="2.6" stroke-dasharray="5 6" fill="none" opacity="0.9" filter="url(#glow)" />
+              <circle cx="${a.cx}" cy="${a.cy}" r="5" fill="#e879f9" stroke="#fff" stroke-width="1.3" />
+              <circle cx="${b.cx}" cy="${b.cy}" r="5" fill="#f0c36d" stroke="#fff" stroke-width="1.3" />
+            `);
+          });
+        });
+      }
+
       svg.innerHTML = svgParts.join("");
 
-      // Render Event Cards
+      // 4) RENDER ARCOS / PERÍODOS EN LOS MÁRGENES
+      let arcsHtml = "";
+      const sideOffsets = { left: 0, right: 0 };
+      arcs.forEach(arc => {
+        const sNode = nodePositions.get(arc.startEventId);
+        const eNode = nodePositions.get(arc.endEventId);
+        if (!sNode || !eNode) return;
+        const topY = Math.min(sNode.y, eNode.y);
+        const botY = Math.max(sNode.y + sNode.h, eNode.y + eNode.h);
+        const h = Math.max(46, botY - topY);
+        const side = arc.side === "right" ? "right" : "left";
+        const offset = sideOffsets[side] * 24;
+        sideOffsets[side]++;
+        const xPos = side === "left" ? (18 + offset) : (CANVAS_W - 28 - offset);
+        const col = arc.color || "#38bdf8";
+        arcsHtml += `
+          <div class="arc-bracket side-${side}" data-arc-id="${esc(arc.id)}"
+               style="left:${xPos}px; top:${topY}px; height:${h}px; background:linear-gradient(180deg, ${esc(col)}, ${hexToRgba(col, 0.35)}, ${esc(col)}); box-shadow:0 0 14px ${hexToRgba(col, 0.55)}; --arc-color:${esc(col)};">
+            <div class="arc-label-pill">⏳ ${esc(arc.name)}</div>
+          </div>
+        `;
+      });
+      arcsLayer.innerHTML = arcsHtml;
+      arcsLayer.querySelectorAll("[data-arc-id]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openArcsManager(el.dataset.arcId);
+        });
+      });
+
+      // 5) RENDER TARJETAS DE EVENTOS
       const filtering = hasActiveFilter();
       let cardsHtml = "";
       nodePositions.forEach(({ ev, x, y, w, h }) => {
         const match = !filtering || matchesFilter(ev);
-        const typeCls = `type-${ev.type || "branch"}`;
+        const typeCls = `type-${ev.type}`;
+        const hiddenCls = ev.isHidden ? "is-hidden-ev" : "";
+        const prophCls = (focusProphecyId && focusedSet.has(ev.id)) ? "prophecy-focus" : "";
         const col = ev.color || "#f0c36d";
         const tags = (ev.characters || []).slice(0, 3);
         const hasLore = !!(ev.lore && ev.lore.trim());
+        const prophCount = getProphecyPartners(ev.id).length;
+
+        const moveControlsHtml = (moveMode && isUnlocked && ev.type !== "era_break") ? `
+          <div class="move-controls" data-no-detail="1">
+            ${!TYPE_META[ev.type].center ? `<button class="mv-btn" data-mv-dir="left" data-mv-id="${esc(ev.id)}" title="Mover izquierda">◀</button>` : ""}
+            <button class="mv-btn" data-mv-dir="up" data-mv-id="${esc(ev.id)}" title="Subir (más futuro)">▲</button>
+            <button class="mv-btn" data-mv-dir="down" data-mv-id="${esc(ev.id)}" title="Bajar (más pasado)">▼</button>
+            ${!TYPE_META[ev.type].center ? `<button class="mv-btn" data-mv-dir="right" data-mv-id="${esc(ev.id)}" title="Mover derecha">▶</button>` : ""}
+          </div>
+        ` : "";
+
+        if (ev.type === "era_break") {
+          cardsHtml += `
+            <div class="event-card ${typeCls} ${hiddenCls} ${prophCls} ${match ? (filtering ? "highlighted" : "") : "dimmed"}"
+                 data-ev-id="${esc(ev.id)}"
+                 style="left:${x}px; top:${y}px; width:${w}px; height:${h}px; --node-color:${esc(col)};">
+              <div class="event-badge">⚡ QUIEBRE DE ERA ${prophCount ? `· 🔮 ${prophCount}` : ""}</div>
+              <div class="event-title" style="margin-top:2px;">${esc(ev.icon || "⚡")} ${esc(ev.title)}</div>
+              ${ev.summary ? `<div class="event-summary" style="margin-top:2px;-webkit-line-clamp:1;">${esc(ev.summary)}</div>` : ""}
+            </div>
+          `;
+          return;
+        }
+
         cardsHtml += `
-          <div class="event-card ${typeCls} ${match ? (filtering ? "highlighted" : "") : "dimmed"}"
+          <div class="event-card ${typeCls} ${hiddenCls} ${prophCls} ${match ? (filtering ? "highlighted" : "") : "dimmed"}"
                data-ev-id="${esc(ev.id)}"
                style="left:${x}px; top:${y}px; width:${w}px; height:${h}px; --node-color:${esc(col)};">
             ${hasLore ? `<span class="has-lore-dot" title="Tiene escena desplegable">📜</span>` : ""}
@@ -1825,18 +2268,39 @@
               <div class="event-icon">${esc(ev.icon || "✦")}</div>
               <div style="min-width:0; flex:1;">
                 <div class="event-title">${esc(ev.title)}</div>
-                <span class="event-badge">${esc(TYPE_META[ev.type]?.short || "EVENTO")}${ev.convergesTo ? " ⇢ UNIÓN" : ""}</span>
+                <div class="event-badges-row">
+                  <span class="event-badge">${esc(TYPE_META[ev.type]?.short || "EVENTO")}${ev.convergesTo ? " ⇢ UNIÓN" : ""}</span>
+                  ${ev.isHidden ? `<span class="mini-flag hidden-flag">👁️ OCULTO</span>` : ""}
+                  ${prophCount ? `<span class="mini-flag">🔮 ${prophCount}</span>` : ""}
+                </div>
               </div>
             </div>
             ${ev.summary ? `<div class="event-summary">${esc(ev.summary)}</div>` : ""}
             ${ev.image ? `<img class="event-thumb" src="${esc(ev.image)}" alt="" loading="lazy" />` : ""}
             ${tags.length ? `<div class="event-tags">${tags.map(t => `<span class="event-tag">${esc(t)}</span>`).join("")}</div>` : ""}
+            ${moveControlsHtml}
           </div>
         `;
       });
       nodesLayer.innerHTML = cardsHtml;
+
       nodesLayer.querySelectorAll("[data-ev-id]").forEach(el => {
-        el.addEventListener("click", () => openEventDetail(el.dataset.evId));
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("[data-no-detail]")) return;
+          openEventDetail(el.dataset.evId);
+        });
+      });
+
+      nodesLayer.querySelectorAll("[data-mv-id]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.mvId;
+          const d = btn.dataset.mvDir;
+          if (d === "up") moveEventVertical(id, 1);
+          else if (d === "down") moveEventVertical(id, -1);
+          else if (d === "left") moveEventHorizontal(id, -1);
+          else if (d === "right") moveEventHorizontal(id, 1);
+        });
       });
     }
 
@@ -1856,23 +2320,32 @@
 
     function centerOnTrunk(smooth = true) {
       const vp = $("viewport");
-      const targetX = (LANE_X["0"] * zoom) - vp.clientWidth / 2;
+      const targetX = (AXIS_X * zoom) - vp.clientWidth / 2;
       vp.scrollTo({ left: Math.max(0, targetX), behavior: smooth ? "smooth" : "auto" });
     }
 
     function jumpToBottom(instant = false) {
       const vp = $("viewport");
       const targetY = Math.max(0, (totalStageH * zoom) - vp.clientHeight);
-      const targetX = Math.max(0, (LANE_X["0"] * zoom) - vp.clientWidth / 2);
+      const targetX = Math.max(0, (AXIS_X * zoom) - vp.clientWidth / 2);
       vp.scrollTo({ left: targetX, top: targetY, behavior: instant ? "auto" : "smooth" });
     }
 
     function jumpToEra(eraId) {
       if (!eraTopMap.has(eraId)) return;
       const vp = $("viewport");
-      const y = eraTopMap.get(eraId) * zoom - 16;
-      const x = Math.max(0, (LANE_X["0"] * zoom) - vp.clientWidth / 2);
+      const y = eraTopMap.get(eraId) * zoom - 12;
+      const x = Math.max(0, (AXIS_X * zoom) - vp.clientWidth / 2);
       vp.scrollTo({ left: x, top: Math.max(0, y), behavior: "smooth" });
+    }
+
+    function scrollToEvent(evId) {
+      const pos = nodePositions.get(evId);
+      if (!pos) return;
+      const vp = $("viewport");
+      const x = Math.max(0, pos.cx * zoom - vp.clientWidth / 2);
+      const y = Math.max(0, pos.cy * zoom - vp.clientHeight / 2);
+      vp.scrollTo({ left: x, top: y, behavior: "smooth" });
     }
 
     // =====================================================
@@ -1884,31 +2357,53 @@
       $("overlay").classList.add("open");
       if (typeof onMount === "function") onMount($("sheet-body"));
     }
-
-    function closeSheet() {
-      $("overlay").classList.remove("open");
-    }
-
+    function closeSheet() { $("overlay").classList.remove("open"); }
     $("sheet-close").addEventListener("click", closeSheet);
-    $("overlay").addEventListener("click", (e) => {
-      if (e.target === $("overlay")) closeSheet();
-    });
+    $("overlay").addEventListener("click", (e) => { if (e.target === $("overlay")) closeSheet(); });
 
     // =====================================================
-    // MODAL: PIN DE CREADOR (MODO LECTURA / EDICIÓN)
+    // TOQUE DIRECTO SOBRE LA LÍNEA PRINCIPAL RECTA ('+')
+    // =====================================================
+    function openLineQuickInsert(pt) {
+      if (!ensureUnlocked()) return;
+      const era = eras.find(e => e.id === pt.eraId);
+      openSheet("Insertar en la Línea Principal", `
+        <div class="info-callout">Vas a insertar un evento justo en este punto de <strong>${esc(era?.name || "esta Era")}</strong>. Todo lo posterior se correrá hacia arriba automáticamente.</div>
+        <div class="quick-action-grid" style="margin-top:4px;">
+          <button class="btn btn-primary" id="qi-trunk">✦ Hito Principal</button>
+          <button class="btn" style="border-color:var(--crimson);color:#fecdd3;" id="qi-conv">◈ Evento Convergente</button>
+          <button class="btn" id="qi-branch">🌿 Ramificación</button>
+          <button class="btn" id="qi-parallel">⇄ Línea Paralela</button>
+          <button class="btn btn-full" style="grid-column:1 / -1;" id="qi-isolated">👁 Evento Aislado en esta altura</button>
+        </div>
+      `, (body) => {
+        const go = (type, extra = {}) => openEventForm({
+          insertMode: pt.insertMode,
+          refOrder: pt.refOrder,
+          preset: { eraId: pt.eraId, type, ...extra }
+        });
+        body.querySelector("#qi-trunk").addEventListener("click", () => go("trunk", { color: era?.color || "#f0c36d", icon: "✦" }));
+        body.querySelector("#qi-conv").addEventListener("click", () => go("convergence", { color: "#fb7185", icon: "◈" }));
+        body.querySelector("#qi-branch").addEventListener("click", () => go("branch", { color: "#38bdf8", lane: -1, icon: "🌿" }));
+        body.querySelector("#qi-parallel").addEventListener("click", () => go("parallel", { color: "#a78bfa", lane: 1, icon: "🌀" }));
+        body.querySelector("#qi-isolated").addEventListener("click", () => go("isolated", { color: "#e879f9", lane: 2, icon: "👁" }));
+      });
+    }
+
+    // =====================================================
+    // MODAL: PIN DE CREADOR
     // =====================================================
     function openPinModal() {
       if (isUnlocked) {
         openSheet("Modo Edición Activo", `
-          <div class="info-callout">Tu dispositivo está desbloqueado para editar en tiempo real. Cuando quieras volver a modo lectura (por ejemplo antes de prestar el celu), bloquealo abajo.</div>
-          <div class="btn-row">
-            <button id="btn-do-lock" class="btn btn-primary btn-full">🔒 Bloquear a Solo Lectura</button>
-          </div>
+          <div class="info-callout">Tu dispositivo está desbloqueado para editar en tiempo real. Cuando quieras volver a Solo Lectura, bloquealo acá.</div>
+          <button id="btn-do-lock" class="btn btn-primary btn-full">🔒 Bloquear a Solo Lectura</button>
         `, (body) => {
           body.querySelector("#btn-do-lock").addEventListener("click", () => {
             isUnlocked = false;
+            moveMode = false;
             localStorage.removeItem(LOCAL_UNLOCK_KEY);
-            updateLockUI();
+            renderAll();
             closeSheet();
             toast("🔒 Modo lectura activado");
           });
@@ -1917,7 +2412,7 @@
       }
 
       openSheet("Desbloquear Edición", `
-        <div class="info-callout">Ingresá tu PIN de creador para editar eras, eventos, ramas e IA en tiempo real.<br><span style="opacity:.8">PIN inicial por defecto: <code class="inline">2026</code> (cambialo cuando quieras en Ajustes).</span></div>
+        <div class="info-callout">Ingresá tu PIN de creador para editar eras, eventos, ramas, arcos e IA en tiempo real.<br><span style="opacity:.8">PIN inicial por defecto: <code class="inline">2026</code>.</span></div>
         <div class="field">
           <label for="pin-input">PIN</label>
           <input id="pin-input" type="password" inputmode="numeric" placeholder="Escribí tu PIN..." autocomplete="off" />
@@ -1934,9 +2429,10 @@
           if (hashed === (pinHash || fallbackHash)) {
             isUnlocked = true;
             localStorage.setItem(LOCAL_UNLOCK_KEY, hashed);
-            updateLockUI();
+            renderAll();
             closeSheet();
             toast("🔓 Edición desbloqueada");
+            ensureMandatoryEraBreaks();
           } else {
             toast("❌ PIN incorrecto");
             input.value = "";
@@ -1949,7 +2445,7 @@
     }
 
     // =====================================================
-    // MODAL: DETALLE DE EVENTO
+    // MODAL: DETALLE DE EVENTO (+ OCULTO / PROFECÍA EN 1 TOQUE)
     // =====================================================
     function openEventDetail(evId) {
       const ev = events.find(x => x.id === evId);
@@ -1957,14 +2453,17 @@
       const era = eras.find(e => e.id === ev.eraId);
       const parent = events.find(x => x.id === ev.parentId);
       const conv = events.find(x => x.id === ev.convergesTo);
-      const linked = events.find(x => x.id === ev.linkedTo);
+      const sim = events.find(x => x.id === ev.simultaneousWith);
+      const prophecies = getProphecyPartners(ev.id);
+      const isChainType = ev.type === "branch" || ev.type === "parallel";
 
       openSheet(`${ev.icon || "✦"} ${ev.title}`, `
         ${ev.image ? `<img src="${esc(ev.image)}" class="detail-hero-img" id="detail-img-zoom" alt="Imagen del evento" />` : ""}
         <div class="detail-meta">
           <span class="meta-pill" style="border-color:${esc(ev.color || '#f0c36d')}; color:${esc(ev.color || '#f0c36d')}">${esc(TYPE_META[ev.type]?.label || "Evento")}</span>
           ${era ? `<span class="meta-pill">${esc(era.name)}</span>` : ""}
-          <span class="meta-pill">Posición #${(ev.order ?? 0) + 1}</span>
+          ${ev.isHidden ? `<span class="meta-pill" style="border-color:var(--violet);color:#ddd6fe;">👁️ Oculto</span>` : ""}
+          ${prophecies.length ? `<span class="meta-pill" style="border-color:#e879f9;color:#f5d0fe;">🔮 ${prophecies.length} Eco/Profecía</span>` : ""}
         </div>
         ${ev.summary ? `<p style="font-size:13.8px; line-height:1.5; color:#eef2ff; margin:6px 0 10px;">${esc(ev.summary)}</p>` : ""}
 
@@ -1974,13 +2473,20 @@
           </div>
         ` : ""}
 
-        ${(parent || conv || linked) ? `
-          <div style="display:flex; flex-direction:column; gap:5px; margin:8px 0 10px; font-size:12px; color:#c7d2fe;">
-            ${parent ? `<div>↳ Nace de: <a href="#" data-jump-ev="${esc(parent.id)}" style="color:var(--gold); text-decoration:none; font-weight:600;">${esc(parent.title)}</a></div>` : ""}
+        ${(parent || conv || sim || prophecies.length) ? `
+          <div style="display:flex; flex-direction:column; gap:6px; margin:8px 0 10px; font-size:12px; color:#c7d2fe;">
+            ${parent ? `<div>↳ Continúa / nace de: <a href="#" data-jump-ev="${esc(parent.id)}" style="color:var(--gold); text-decoration:none; font-weight:600;">${esc(parent.title)}</a></div>` : ""}
             ${conv ? `<div>⇢ Converge en: <a href="#" data-jump-ev="${esc(conv.id)}" style="color:#fb7185; text-decoration:none; font-weight:600;">${esc(conv.title)}</a></div>` : ""}
-            ${linked ? `<div>⇄ Aliado con: <a href="#" data-jump-ev="${esc(linked.id)}" style="color:#38bdf8; text-decoration:none; font-weight:600;">${esc(linked.title)}</a></div>` : ""}
+            ${sim ? `<div>⇄ Simultáneo con: <a href="#" data-jump-ev="${esc(sim.id)}" style="color:#38bdf8; text-decoration:none; font-weight:600;">${esc(sim.title)}</a></div>` : ""}
+            ${prophecies.map(p => `
+              <div>🔮 ${p.label ? `<em>${esc(p.label)}</em> · ` : "Eco / Profecía con: "}
+                <a href="#" data-jump-ev="${esc(p.target.id)}" style="color:#f0abfc; text-decoration:none; font-weight:600;">${esc(p.target.title)}</a>
+              </div>
+            `).join("")}
           </div>
         ` : ""}
+
+        ${prophecies.length ? `<button class="btn btn-proph btn-full" style="margin-bottom:10px;" id="act-focus-proph">✨ Iluminar hilos de Profecía en el mapa</button>` : ""}
 
         ${ev.lore ? `
           <div class="lore-box">
@@ -1995,30 +2501,35 @@
         ${isUnlocked ? `
           <div class="quick-action-grid">
             <button class="btn btn-primary" id="act-edit">✏️ Editar evento</button>
-            <button class="btn" id="act-branch">🌿 Ramificar desde acá</button>
-            <button class="btn" id="act-before">⬇️ Insertar antes</button>
-            <button class="btn" id="act-after">⬆️ Insertar después</button>
-            <button class="btn" id="act-allied">⇄ Evento aliado</button>
-            <button class="btn btn-danger" id="act-del">🗑 Eliminar</button>
+            <button class="btn" id="act-toggle-hidden">${ev.isHidden ? "👁️ Hacer Público" : "👁️‍🗨️ Hacer Oculto"}</button>
+            <button class="btn btn-proph" id="act-prophecy">🔮 Eco / Profecía</button>
+            <button class="btn" id="act-arc">⏳ Iniciar Arco acá</button>
+
+            ${isChainType ? `
+              <button class="btn" id="act-chain-next">⬆️ Siguiente en línea</button>
+              <button class="btn" id="act-chain-prev">⬇️ Previo en línea</button>
+            ` : `
+              <button class="btn" id="act-after">⬆️ Insertar después</button>
+              <button class="btn" id="act-before">⬇️ Insertar antes</button>
+            `}
+
+            <button class="btn" id="act-branch">🌿 Sacar Ramificación</button>
+            ${ev.type !== "era_break" ? `<button class="btn btn-danger" id="act-del">🗑 Eliminar</button>` : `<button class="btn" id="act-era-mgr">🗂 Ver Era</button>`}
           </div>
         ` : `
           <div class="section-divider"></div>
-          <button class="btn btn-full" id="act-unlock-from-detail">🔒 Desbloquear para editar o insertar eventos</button>
+          <button class="btn btn-full" id="act-unlock-from-detail">🔒 Desbloquear para editar o modificar este evento</button>
         `}
       `, (body) => {
-        const img = body.querySelector("#detail-img-zoom");
-        if (img) img.addEventListener("click", () => {
+        body.querySelector("#detail-img-zoom")?.addEventListener("click", () => {
           $("lightbox-img").src = ev.image;
           $("lightbox").classList.add("open");
         });
-        const lToggle = body.querySelector("#btn-lore-toggle");
-        if (lToggle) {
-          lToggle.addEventListener("click", () => {
-            const c = body.querySelector("#lore-content");
-            const open = c.classList.toggle("open");
-            body.querySelector("#lore-arrow").textContent = open ? "▼" : "▶";
-          });
-        }
+        body.querySelector("#btn-lore-toggle")?.addEventListener("click", () => {
+          const c = body.querySelector("#lore-content");
+          const open = c.classList.toggle("open");
+          body.querySelector("#lore-arrow").textContent = open ? "▼" : "▶";
+        });
         body.querySelectorAll("[data-filter-char]").forEach(btn => {
           btn.addEventListener("click", () => {
             filters.character = btn.dataset.filterChar;
@@ -2029,35 +2540,276 @@
         body.querySelectorAll("[data-jump-ev]").forEach(a => {
           a.addEventListener("click", (e) => {
             e.preventDefault();
+            scrollToEvent(a.dataset.jumpEv);
             openEventDetail(a.dataset.jumpEv);
           });
         });
+        body.querySelector("#act-focus-proph")?.addEventListener("click", () => {
+          focusProphecyId = ev.id;
+          closeSheet();
+          renderAll();
+          scrollToEvent(ev.id);
+        });
 
-        const editBtn = body.querySelector("#act-edit");
-        if (editBtn) {
-          editBtn.addEventListener("click", () => openEventForm({ editing: ev }));
-          body.querySelector("#act-before").addEventListener("click", () => openEventForm({
-            insertMode: "before", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: ev.type, side: ev.side || "left" }
-          }));
-          body.querySelector("#act-after").addEventListener("click", () => openEventForm({
-            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: ev.type, side: ev.side || "left", parentId: ev.type === "trunk" ? "" : ev.id }
-          }));
-          body.querySelector("#act-branch").addEventListener("click", () => openEventForm({
-            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: "branch", side: ev.side === "left" ? "right" : "left", parentId: ev.id, color: "#38bdf8" }
-          }));
-          body.querySelector("#act-allied").addEventListener("click", () => openEventForm({
-            insertMode: "after", refOrder: ev.order ?? 0, preset: { eraId: ev.eraId, type: "allied", side: ev.side === "right" ? "left" : "right", linkedTo: ev.id, color: "#a78bfa" }
-          }));
-          body.querySelector("#act-del").addEventListener("click", async () => {
-            if (confirm(`¿Eliminar "${ev.title}" de la línea de tiempo?`)) {
-              await persistBatch([], [ev.id], false);
-              closeSheet();
-              toast("🗑 Evento eliminado");
-            }
-          });
-        } else {
+        if (!isUnlocked) {
           body.querySelector("#act-unlock-from-detail").addEventListener("click", openPinModal);
+          return;
         }
+
+        body.querySelector("#act-edit").addEventListener("click", () => openEventForm({ editing: ev }));
+        body.querySelector("#act-toggle-hidden").addEventListener("click", async () => {
+          const next = !ev.isHidden;
+          await persistEvent({ ...ev, isHidden: next, updatedAt: Date.now() });
+          toast(next ? "👁️‍🗨️ Marcado como Evento Oculto" : "👁️ Ahora es un Evento Público");
+          openEventDetail(ev.id);
+        });
+        body.querySelector("#act-prophecy").addEventListener("click", () => openProphecyLinker(ev.id));
+        body.querySelector("#act-arc").addEventListener("click", () => openArcsManager(null, ev.id));
+
+        if (isChainType) {
+          body.querySelector("#act-chain-next").addEventListener("click", () => openEventForm({
+            insertMode: "after",
+            refOrder: ev.order ?? 0,
+            preset: { eraId: ev.eraId, type: ev.type, lane: ev.lane, parentId: ev.id, color: ev.color, icon: ev.icon }
+          }));
+          body.querySelector("#act-chain-prev").addEventListener("click", () => openEventForm({
+            insertMode: "before",
+            refOrder: ev.order ?? 0,
+            chainPredecessorOfId: ev.id,
+            preset: { eraId: ev.eraId, type: ev.type, lane: ev.lane, parentId: ev.parentId || "", color: ev.color, icon: ev.icon }
+          }));
+        } else {
+          body.querySelector("#act-before").addEventListener("click", () => {
+            if (ev.type === "era_break") {
+              toast("Para agregar antes del Quiebre de Era, agregalo al final de la Era anterior");
+              return;
+            }
+            openEventForm({
+              insertMode: "before", refOrder: ev.order ?? 0,
+              preset: { eraId: ev.eraId, type: ev.type === "convergence" ? "trunk" : ev.type, lane: ev.lane }
+            });
+          });
+          body.querySelector("#act-after").addEventListener("click", () => openEventForm({
+            insertMode: "after", refOrder: ev.order ?? 0,
+            preset: { eraId: ev.eraId, type: ev.type === "era_break" || ev.type === "convergence" ? "trunk" : ev.type, lane: ev.lane }
+          }));
+        }
+
+        body.querySelector("#act-branch").addEventListener("click", () => openEventForm({
+          insertMode: "after", refOrder: ev.order ?? 0,
+          preset: { eraId: ev.eraId, type: "branch", lane: ev.lane <= 0 ? 1 : -1, parentId: ev.id, color: "#38bdf8", icon: "🌿" }
+        }));
+
+        body.querySelector("#act-era-mgr")?.addEventListener("click", () => openErasManager(ev.eraId));
+        body.querySelector("#act-del")?.addEventListener("click", async () => {
+          if (confirm(`¿Eliminar "${ev.title}" de la línea de tiempo?`)) {
+            await persistBatch([], [ev.id], false);
+            closeSheet();
+            toast("🗑 Evento eliminado");
+          }
+        });
+      });
+    }
+
+    // =====================================================
+    // MODAL RÁPIDO: VINCULAR ECO / PROFECÍA A EVENTO EXISTENTE
+    // =====================================================
+    function openProphecyLinker(evId) {
+      if (!ensureUnlocked()) return;
+      const ev = events.find(x => x.id === evId);
+      if (!ev) return;
+
+      const currentLinks = Array.isArray(ev.prophecyLinks) ? ev.prophecyLinks : [];
+      const others = events
+        .filter(x => x.id !== ev.id)
+        .sort((a, b) => {
+          const ea = eras.find(e => e.id === a.eraId)?.order ?? 0;
+          const eb = eras.find(e => e.id === b.eraId)?.order ?? 0;
+          return ea !== eb ? ea - eb : (a.order ?? 0) - (b.order ?? 0);
+        });
+
+      openSheet(`🔮 Ecos / Profecías`, `
+        <div class="info-callout">Conectá <strong>${esc(ev.title)}</strong> con cualquier evento lejano de otra Era o rama. El hilo luminoso se ilumina al inspeccionarlo o al tocar el botón <strong>🔮</strong>.</div>
+
+        ${currentLinks.length ? `
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:11.5px;font-weight:600;color:#c7d2fe;margin-bottom:6px;">Vínculos salientes actuales</label>
+            ${currentLinks.map((lnk, idx) => {
+              const tid = typeof lnk === "string" ? lnk : lnk.targetId;
+              const lbl = typeof lnk === "string" ? "" : (lnk.label || "");
+              const t = events.find(x => x.id === tid);
+              return `
+                <div class="list-item" style="border-left:3px solid #e879f9;">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:12.5px;font-weight:700;">${esc(t?.title || "Evento eliminado")}</div>
+                    ${lbl ? `<div style="font-size:11px;color:#f0abfc;">${esc(lbl)}</div>` : ""}
+                  </div>
+                  <button class="close-btn" style="width:28px;height:28px;font-size:12px;color:#fecdd3;" data-rm-pl="${idx}">🗑</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : ""}
+
+        <div class="field">
+          <label for="pl-target">Conectar con evento</label>
+          <select id="pl-target">
+            <option value="">— Elegir evento —</option>
+            ${others.map(x => {
+              const erName = eras.find(e => e.id === x.eraId)?.name || "";
+              return `<option value="${esc(x.id)}">${esc(x.title)} (${esc(erName)})</option>`;
+            }).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="pl-label">Etiqueta del eco / profecía (opcional)</label>
+          <input id="pl-label" type="text" placeholder="Ej.: Profecía cumplida, Detonante oculto, Eco de Varkam..." />
+        </div>
+        <div class="btn-row">
+          <button id="pl-add" class="btn btn-primary" style="flex:1;">🔮 Guardar vínculo</button>
+          <button id="pl-back" class="btn">Volver</button>
+        </div>
+      `, (body) => {
+        body.querySelector("#pl-back").addEventListener("click", () => openEventDetail(ev.id));
+        body.querySelectorAll("[data-rm-pl]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const nextLinks = currentLinks.filter((_, i) => i !== Number(btn.dataset.rmPl));
+            await persistEvent({ ...ev, prophecyLinks: nextLinks, updatedAt: Date.now() });
+            toast("Vínculo eliminado");
+            openProphecyLinker(ev.id);
+          });
+        });
+        body.querySelector("#pl-add").addEventListener("click", async () => {
+          const targetId = body.querySelector("#pl-target").value;
+          if (!targetId) { toast("Elegí un evento destino"); return; }
+          const label = body.querySelector("#pl-label").value.trim();
+          const exists = currentLinks.some(l => (typeof l === "string" ? l : l.targetId) === targetId);
+          if (exists) { toast("Ese vínculo ya existe"); return; }
+          const nextLinks = [...currentLinks, { targetId, label }];
+          await persistEvent({ ...ev, prophecyLinks: nextLinks, updatedAt: Date.now() });
+          toast("🔮 Eco / Profecía vinculado");
+          openProphecyLinker(ev.id);
+        });
+      });
+    }
+
+    // =====================================================
+    // MODAL: GESTOR DE ARCOS / PERÍODOS (CON DURACIÓN)
+    // =====================================================
+    function openArcsManager(editArcId = null, presetStartId = "") {
+      const targetEdit = editArcId ? arcs.find(a => a.id === editArcId) : null;
+      const orderedEvents = [...events].sort((a, b) => {
+        const ea = eras.find(e => e.id === a.eraId)?.order ?? 0;
+        const eb = eras.find(e => e.id === b.eraId)?.order ?? 0;
+        return ea !== eb ? ea - eb : (a.order ?? 0) - (b.order ?? 0);
+      });
+      const evOpts = (sel) => `<option value="">— Elegir evento —</option>` + orderedEvents.map(x => {
+        const erName = eras.find(e => e.id === x.eraId)?.name || "";
+        return `<option value="${esc(x.id)}" ${sel === x.id ? "selected" : ""}>${esc(x.title)} (${esc(erName)})</option>`;
+      }).join("");
+
+      openSheet("⏳ Arcos y Períodos", `
+        <div class="info-callout">Los Arcos dibujan una barra vertical con etiqueta al costado de la línea temporal para marcar guerras, reinados o procesos largos desde un evento inicial hasta uno final.</div>
+        ${arcs.length ? arcs.map(a => {
+          const s = events.find(e => e.id === a.startEventId);
+          const e = events.find(x => x.id === a.endEventId);
+          return `
+            <div class="list-item" style="border-left:4px solid ${esc(a.color || '#38bdf8')}">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; font-size:13px;">⏳ ${esc(a.name)}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${esc(s?.title || "?")} → ${esc(e?.title || "?")}</div>
+                ${a.description ? `<div style="font-size:11px; color:#c7d2fe; margin-top:2px;">${esc(a.description)}</div>` : ""}
+              </div>
+              ${isUnlocked ? `
+                <div style="display:flex; gap:4px;">
+                  <button class="close-btn" style="width:28px;height:28px;font-size:12px;" data-arc-edit="${esc(a.id)}">✎</button>
+                  <button class="close-btn" style="width:28px;height:28px;font-size:12px;color:#fecdd3;" data-arc-del="${esc(a.id)}">🗑</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("") : `<p style="font-size:12px; color:var(--text-muted); text-align:center;">Todavía no creaste ningún Arco o Período.</p>`}
+
+        ${isUnlocked ? `
+          <div class="section-divider"></div>
+          <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:0 0 10px;">
+            ${targetEdit ? `Editar "${esc(targetEdit.name)}"` : "Crear nuevo Arco / Período"}
+          </h3>
+          <div class="field">
+            <label for="arc-name">Nombre del Arco *</label>
+            <input id="arc-name" type="text" placeholder="Ej.: Guerra de las Cenizas, Hegemonía del Consejo..." value="${esc(targetEdit?.name || "")}" />
+          </div>
+          <div class="field">
+            <label for="arc-start">Evento donde inicia (abajo)</label>
+            <select id="arc-start">${evOpts(targetEdit?.startEventId || presetStartId)}</select>
+          </div>
+          <div class="field">
+            <label for="arc-end">Evento donde termina (arriba)</label>
+            <select id="arc-end">${evOpts(targetEdit?.endEventId || "")}</select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="arc-side">Margen del árbol</label>
+              <select id="arc-side">
+                <option value="left" ${targetEdit?.side !== "right" ? "selected" : ""}>⬅ Margen izquierdo</option>
+                <option value="right" ${targetEdit?.side === "right" ? "selected" : ""}>➡ Margen derecho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="arc-color">Color</label>
+              <input id="arc-color" type="color" value="${esc(targetEdit?.color || "#38bdf8")}" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:#07091b; padding:3px;" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="arc-desc">Notas del período (opcional)</label>
+            <textarea id="arc-desc" style="min-height:56px;" placeholder="Qué caracteriza a esta etapa...">${esc(targetEdit?.description || "")}</textarea>
+          </div>
+          <div class="btn-row">
+            <button id="arc-save" class="btn btn-primary" style="flex:1;">${targetEdit ? "💾 Guardar Arco" : "＋ Crear Arco"}</button>
+            ${targetEdit ? `<button id="arc-cancel" class="btn">Cancelar</button>` : ""}
+          </div>
+        ` : `<button id="arc-unlock" class="btn btn-full" style="margin-top:8px;">🔒 Desbloquear para crear o editar Arcos</button>`}
+      `, (body) => {
+        if (!isUnlocked) {
+          body.querySelector("#arc-unlock")?.addEventListener("click", openPinModal);
+          return;
+        }
+        body.querySelectorAll("[data-arc-edit]").forEach(btn => {
+          btn.addEventListener("click", () => openArcsManager(btn.dataset.arcEdit));
+        });
+        body.querySelectorAll("[data-arc-del]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("¿Eliminar este Arco?")) return;
+            arcs = arcs.filter(a => a.id !== btn.dataset.arcDel);
+            await persistConfig();
+            toast("Arco eliminado");
+            openArcsManager();
+          });
+        });
+        body.querySelector("#arc-cancel")?.addEventListener("click", () => openArcsManager(null));
+        body.querySelector("#arc-save").addEventListener("click", async () => {
+          const name = body.querySelector("#arc-name").value.trim();
+          const startEventId = body.querySelector("#arc-start").value;
+          const endEventId = body.querySelector("#arc-end").value;
+          if (!name || !startEventId || !endEventId) {
+            toast("Completá nombre, evento de inicio y evento final");
+            return;
+          }
+          const payload = {
+            id: targetEdit?.id || uid("arc"),
+            name,
+            startEventId,
+            endEventId,
+            side: body.querySelector("#arc-side").value,
+            color: body.querySelector("#arc-color").value,
+            description: body.querySelector("#arc-desc").value.trim()
+          };
+          if (targetEdit) arcs = arcs.map(a => a.id === targetEdit.id ? payload : a);
+          else arcs.push(payload);
+          await persistConfig();
+          toast(targetEdit ? "⏳ Arco actualizado" : "⏳ Arco creado en la nube");
+          openArcsManager(null);
+        });
       });
     }
 
@@ -2088,7 +2840,7 @@
       });
     }
 
-    function openEventForm({ editing = null, preset = {}, insertMode = "append", refOrder = null } = {}) {
+    function openEventForm({ editing = null, preset = {}, insertMode = "append", refOrder = null, chainPredecessorOfId = null } = {}) {
       if (!ensureUnlocked()) return;
       if (eras.length === 0) {
         toast("Primero creá al menos una Era");
@@ -2096,23 +2848,25 @@
         return;
       }
 
-      const ev = editing ? { ...editing } : {
+      const ev = editing ? normalizeEvent(editing) : normalizeEvent({
         id: uid("ev"),
         eraId: preset.eraId || sortedEras()[sortedEras().length - 1]?.id || eras[0].id,
         order: 0,
         type: preset.type || "trunk",
-        side: preset.side || "left",
+        lane: preset.lane ?? (TYPE_META[preset.type || "trunk"]?.center ? 0 : -1),
         title: "",
         summary: "",
         lore: "",
         characters: [],
-        color: preset.color || (preset.type === "trunk" ? "#f0c36d" : "#38bdf8"),
+        color: preset.color || (preset.type === "convergence" ? "#fb7185" : (preset.type === "trunk" ? "#f0c36d" : "#38bdf8")),
         icon: preset.icon || "✦",
         image: "",
         parentId: preset.parentId || "",
         convergesTo: preset.convergesTo || "",
-        linkedTo: preset.linkedTo || ""
-      };
+        simultaneousWith: preset.simultaneousWith || "",
+        isHidden: !!preset.isHidden,
+        prophecyLinks: []
+      });
 
       let selectedColor = ev.color || "#f0c36d";
       let selectedIcon = ev.icon || "✦";
@@ -2135,12 +2889,17 @@
       }).join("");
 
       const knownChars = getAllCharacters();
+      const isEditingBreak = editing && ev.type === "era_break";
+      const selectableTypes = isEditingBreak
+        ? [["era_break", TYPE_META.era_break]]
+        : Object.entries(TYPE_META).filter(([k]) => k !== "era_break");
+
       const modeTitle = editing
-        ? "Editar Evento"
-        : (insertMode === "before" ? "Insertar Evento Antes" : (insertMode === "after" ? "Insertar Evento Después" : "Nuevo Evento"));
+        ? (isEditingBreak ? "Editar Quiebre de Era" : "Editar Evento")
+        : (chainPredecessorOfId ? "Agregar Evento Previo en Línea" : (insertMode === "before" ? "Insertar Evento Antes" : (insertMode === "after" ? "Insertar Evento Después" : "Nuevo Evento")));
 
       openSheet(modeTitle, `
-        ${insertMode !== "append" && !editing ? `<div class="info-callout">Al guardar, los eventos posteriores de esta Era se correrán automáticamente hacia arriba sin romper conexiones.</div>` : ""}
+        ${insertMode !== "append" && !editing ? `<div class="info-callout">Los eventos posteriores de esta Era se correrán automáticamente hacia arriba sin romper conexiones.</div>` : ""}
         <div class="field">
           <label for="f-title">Título *</label>
           <input id="f-title" type="text" placeholder="Ej.: La fractura de Kenora" value="${esc(ev.title)}" />
@@ -2148,48 +2907,59 @@
         <div class="grid-2">
           <div class="field">
             <label for="f-era">Era</label>
-            <select id="f-era">${eraOpts}</select>
+            <select id="f-era" ${isEditingBreak ? "disabled" : ""}>${eraOpts}</select>
           </div>
           <div class="field">
-            <label for="f-type">Tipo en el árbol</label>
-            <select id="f-type">
-              ${Object.entries(TYPE_META).map(([k, v]) => `<option value="${k}" ${ev.type === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+            <label for="f-type">Tipo cronológico</label>
+            <select id="f-type" ${isEditingBreak ? "disabled" : ""}>
+              ${selectableTypes.map(([k, v]) => `<option value="${k}" ${ev.type === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
             </select>
           </div>
         </div>
-        <div class="field" id="side-wrap">
-          <label for="f-side">Lado respecto al tronco principal</label>
-          <select id="f-side">
-            <option value="left" ${ev.side !== "right" ? "selected" : ""}>⬅ Izquierda del tronco</option>
-            <option value="right" ${ev.side === "right" ? "selected" : ""}>➡ Derecha del tronco</option>
+        <div class="field" id="lane-wrap">
+          <label for="f-lane">Carril respecto a la línea principal</label>
+          <select id="f-lane">
+            <option value="-2" ${ev.lane === -2 ? "selected" : ""}>⇇ Izquierda exterior</option>
+            <option value="-1" ${ev.lane === -1 ? "selected" : ""}>⬅ Izquierda interior (junto al tronco)</option>
+            <option value="1" ${ev.lane === 1 ? "selected" : ""}>➡ Derecha interior (junto al tronco)</option>
+            <option value="2" ${ev.lane === 2 ? "selected" : ""}>⇉ Derecha exterior</option>
           </select>
         </div>
         <div class="field">
           <label for="f-summary">Resumen corto (visible en el árbol)</label>
-          <textarea id="f-summary" style="min-height:58px;" placeholder="1 o 2 líneas sobre qué sucede...">${esc(ev.summary)}</textarea>
+          <textarea id="f-summary" style="min-height:56px;" placeholder="1 o 2 líneas sobre qué sucede...">${esc(ev.summary)}</textarea>
         </div>
         <div class="field">
           <label for="f-lore">Texto largo / Escena desplegable</label>
-          <textarea id="f-lore" style="min-height:92px;" placeholder="Desarrollá diálogos, notas, detalles de energías o contexto completo...">${esc(ev.lore)}</textarea>
+          <textarea id="f-lore" style="min-height:88px;" placeholder="Desarrollá diálogos, notas, detalles de energías o contexto completo...">${esc(ev.lore)}</textarea>
         </div>
         <div class="field">
           <label for="f-chars">Personajes / Etiquetas (separados por coma)</label>
-          <input id="f-chars" type="text" placeholder="Ej.: Bakora, Protagonista, Facción Norte" value="${esc((ev.characters || []).join(", "))}" />
+          <input id="f-chars" type="text" placeholder="Ej.: Kaelia, Shun, Bakora" value="${esc((ev.characters || []).join(", "))}" />
           ${knownChars.length ? `<div class="hint">Existentes: ${knownChars.slice(0, 12).map(c => `<a href="#" data-add-char="${esc(c)}" style="color:var(--cyan); margin-right:6px;">+${esc(c)}</a>`).join("")}</div>` : ""}
         </div>
 
+        <label class="toggle-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:700; color:#e9d5ff;">👁️‍🗨️ Evento Oculto (En las sombras)</div>
+            <div style="font-size:11px; color:var(--text-muted);">Diferencia secretos tras bambalinas de la historia pública.</div>
+          </div>
+          <input id="f-hidden" type="checkbox" ${ev.isHidden ? "checked" : ""} />
+        </label>
+
         <div class="field" id="conn-parent-wrap">
-          <label for="f-parent">Sale / se ramifica desde (opcional)</label>
+          <label for="f-parent">Viene de / encadenado con (línea conectora)</label>
           <select id="f-parent">${evOptions(ev.parentId)}</select>
+          <div class="hint">Para ramificaciones o líneas paralelas encadenadas. Dejalo vacío si inicia una línea paralela independiente.</div>
         </div>
         <div class="field" id="conn-conv-wrap">
           <label for="f-conv">Converge / se vuelve a unir en (opcional)</label>
           <select id="f-conv">${evOptions(ev.convergesTo)}</select>
-          <div class="hint">Ideal para cerrar una ramificación haciéndola chocar con un evento del tronco u otra rama.</div>
         </div>
-        <div class="field" id="conn-linked-wrap">
-          <label for="f-linked">Evento aliado / simultáneo (opcional)</label>
-          <select id="f-linked">${evOptions(ev.linkedTo)}</select>
+        <div class="field" id="conn-sim-wrap">
+          <label for="f-sim">Ocurre en simultáneo exacto con (opcional)</label>
+          <select id="f-sim">${evOptions(ev.simultaneousWith)}</select>
+          <div class="hint">Si elegís un evento de la misma Era, se alinean a la misma altura con una línea horizontal sutil.</div>
         </div>
 
         <div class="field">
@@ -2217,22 +2987,25 @@
             <button type="button" class="btn btn-danger" id="f-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
           </div>
           <input id="f-img-url" type="url" placeholder="...o pegá una URL de imagen https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
-          <div class="hint">Las imágenes subidas se comprimen automáticamente para sincronizarse rápido en Firebase.</div>
           <div id="f-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
         </div>
 
         <button id="f-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar en la nube</button>
       `, (body) => {
         const typeSel = body.querySelector("#f-type");
-        const syncTypeVisibility = () => {
+        const syncVis = () => {
           const t = typeSel.value;
-          body.querySelector("#side-wrap").style.display = t === "trunk" ? "none" : "block";
-          body.querySelector("#conn-parent-wrap").style.display = (t === "trunk" || t === "separate") ? "none" : "block";
-          body.querySelector("#conn-conv-wrap").style.display = (t === "trunk" || t === "separate") ? "none" : "block";
-          body.querySelector("#conn-linked-wrap").style.display = t === "allied" ? "block" : "none";
+          const isCenter = !!TYPE_META[t]?.center;
+          body.querySelector("#lane-wrap").style.display = isCenter ? "none" : "block";
+          body.querySelector("#conn-parent-wrap").style.display = isCenter ? "none" : "block";
+          body.querySelector("#conn-conv-wrap").style.display = isCenter ? "none" : "block";
+          body.querySelector("#conn-sim-wrap").style.display = (t === "parallel" || t === "branch" || t === "isolated") ? "block" : "none";
+          if (!editing && t === "isolated" && Number(body.querySelector("#f-lane").value) === -1) {
+            body.querySelector("#f-lane").value = "-2";
+          }
         };
-        typeSel.addEventListener("change", syncTypeVisibility);
-        syncTypeVisibility();
+        typeSel.addEventListener("change", syncVis);
+        syncVis();
 
         body.querySelectorAll("[data-add-char]").forEach(a => {
           a.addEventListener("click", (e) => {
@@ -2256,7 +3029,6 @@
           selectedColor = e.target.value;
           body.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
         });
-
         body.querySelectorAll(".icon-opt").forEach(btn => {
           btn.addEventListener("click", () => {
             selectedIcon = btn.dataset.ic;
@@ -2274,9 +3046,7 @@
             body.querySelector("#f-img-url").value = "";
             body.querySelector("#f-img-prev").innerHTML = `<img src="${currentImage}" alt="Vista previa" />`;
             body.querySelector("#f-img-clear").style.display = "inline-flex";
-          } catch (err) {
-            toast("No se pudo procesar la imagen");
-          }
+          } catch { toast("No se pudo procesar la imagen"); }
         });
         body.querySelector("#f-img-url").addEventListener("input", (e) => {
           const u = e.target.value.trim();
@@ -2295,33 +3065,37 @@
           const title = body.querySelector("#f-title").value.trim();
           if (!title) { toast("Escribí un título para el evento"); return; }
 
-          const chars = body.querySelector("#f-chars").value
-            .split(",").map(s => s.trim()).filter(Boolean);
+          const chosenType = isEditingBreak ? "era_break" : body.querySelector("#f-type").value;
+          const isCenter = !!TYPE_META[chosenType]?.center;
+          const chosenLane = isCenter ? 0 : Number(body.querySelector("#f-lane").value || -1);
 
-          const saved = {
+          const saved = normalizeEvent({
             id: ev.id,
-            eraId: body.querySelector("#f-era").value,
+            eraId: isEditingBreak ? ev.eraId : body.querySelector("#f-era").value,
             order: ev.order ?? 0,
-            type: body.querySelector("#f-type").value,
-            side: body.querySelector("#f-side").value,
+            type: chosenType,
+            lane: chosenLane,
+            side: chosenLane >= 0 ? "right" : "left",
             title,
             summary: body.querySelector("#f-summary").value.trim(),
             lore: body.querySelector("#f-lore").value.trim(),
-            characters: chars,
+            characters: body.querySelector("#f-chars").value.split(",").map(s => s.trim()).filter(Boolean),
             color: selectedColor,
             icon: selectedIcon,
             image: currentImage,
-            parentId: body.querySelector("#f-parent").value,
-            convergesTo: body.querySelector("#f-conv").value,
-            linkedTo: body.querySelector("#f-linked").value,
+            parentId: isCenter ? "" : body.querySelector("#f-parent").value,
+            convergesTo: isCenter ? "" : body.querySelector("#f-conv").value,
+            simultaneousWith: isCenter ? "" : body.querySelector("#f-sim").value,
+            isHidden: body.querySelector("#f-hidden").checked,
+            prophecyLinks: ev.prophecyLinks || [],
             updatedAt: Date.now()
-          };
+          });
 
           if (editing) {
             await persistEvent(saved);
             toast("✓ Evento actualizado");
           } else {
-            await insertEventWithShift(saved, refOrder, insertMode);
+            await insertEventWithShift(saved, refOrder, insertMode, chainPredecessorOfId);
             toast("✓ Evento agregado en tiempo real");
           }
           closeSheet();
@@ -2330,19 +3104,19 @@
     }
 
     // =====================================================
-    // MODAL: GESTOR DE ERAS
+    // MODAL: GESTOR DE ERAS (+ QUIEBRE DE ERA OBLIGATORIO)
     // =====================================================
     function openErasManager(editEraId = null) {
       const list = sortedEras();
       const targetEdit = editEraId ? list.find(e => e.id === editEraId) : null;
 
       openSheet("Eras de Zykora", `
-        <div class="info-callout">Las eras se ordenan de <strong>abajo hacia arriba</strong> (la primera es la más antigua en las raíces).</div>
+        <div class="info-callout">El color de cada Era tiñe sutilmente el fondo cósmico de su sección. Al crear una nueva Era, se genera automáticamente su <strong>Quiebre de Era</strong> obligatorio.</div>
         <div id="eras-list">
           ${list.map((era, idx) => {
             const count = events.filter(e => e.eraId === era.id).length;
             return `
-              <div class="era-list-item" style="border-left:4px solid ${esc(era.color || '#f0c36d')}">
+              <div class="list-item" style="border-left:4px solid ${esc(era.color || '#f0c36d')}">
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; font-size:13px;">${esc(era.name)}</div>
                   <div style="font-size:11px; color:var(--text-muted);">${esc(era.subtitle || "Sin subtítulo")} · ${count} evento(s)</div>
@@ -2375,12 +3149,18 @@
               <input id="era-sub" type="text" placeholder="Opcional..." value="${esc(targetEdit?.subtitle || "")}" />
             </div>
             <div class="field">
-              <label for="era-color">Color</label>
+              <label for="era-color">Color del fondo de la Era</label>
               <input id="era-color" type="color" value="${esc(targetEdit?.color || "#a78bfa")}" style="width:100%; height:40px; border-radius:10px; border:1px solid var(--border); background:#07091b; padding:3px;" />
             </div>
           </div>
+          ${!targetEdit && list.length >= 1 ? `
+            <div class="field">
+              <label for="era-break-title">Título del Quiebre de Era (obligatorio)</label>
+              <input id="era-break-title" type="text" placeholder="Ej.: La Caída de Kenora (o dejalo vacío para nombre automático)" />
+            </div>
+          ` : ""}
           <div class="btn-row">
-            <button id="era-save" class="btn btn-primary" style="flex:1;">${targetEdit ? "💾 Guardar Era" : "＋ Añadir Era"}</button>
+            <button id="era-save" class="btn btn-primary" style="flex:1;">${targetEdit ? "💾 Guardar Era" : "＋ Añadir Era y Quiebre"}</button>
             ${targetEdit ? `<button id="era-cancel-edit" class="btn">Cancelar</button>` : ""}
           </div>
         ` : `<button class="btn btn-full" style="margin-top:10px;" id="era-unlock">🔒 Desbloquear para crear o editar Eras</button>`}
@@ -2403,6 +3183,7 @@
               const tmp = ord[i]; ord[i] = ord[i + 1]; ord[i + 1] = tmp;
               eras = ord.map((e, k) => ({ ...e, order: k }));
               await persistConfig();
+              await ensureMandatoryEraBreaks();
               openErasManager();
             }
           });
@@ -2415,6 +3196,7 @@
               const tmp = ord[i]; ord[i] = ord[i - 1]; ord[i - 1] = tmp;
               eras = ord.map((e, k) => ({ ...e, order: k }));
               await persistConfig();
+              await ensureMandatoryEraBreaks();
               openErasManager();
             }
           });
@@ -2426,8 +3208,7 @@
             if (eras.length <= 1) { toast("Debe quedar al menos una Era"); return; }
             const evsInEra = events.filter(e => e.eraId === era.id);
             if (evsInEra.length > 0) {
-              const delAll = confirm(`"${era.name}" tiene ${evsInEra.length} evento(s).\n\nAceptar = Eliminar la Era Y sus eventos.\nCancelar = Cancelar.`);
-              if (!delAll) return;
+              if (!confirm(`"${era.name}" tiene ${evsInEra.length} evento(s). ¿Eliminar la Era Y todos sus eventos?`)) return;
               eras = eras.filter(e => e.id !== era.id).sort((a, b) => a.order - b.order).map((e, k) => ({ ...e, order: k }));
               await persistBatch([], evsInEra.map(e => e.id), true);
             } else {
@@ -2445,15 +3226,47 @@
           if (!name) { toast("Escribí el nombre de la Era"); return; }
           const subtitle = body.querySelector("#era-sub").value.trim();
           const color = body.querySelector("#era-color").value;
+
           if (targetEdit) {
             eras = eras.map(e => e.id === targetEdit.id ? { ...e, name, subtitle, color } : e);
+            // Sincronizar color del Quiebre de Era si existe
+            const brk = events.find(e => e.eraId === targetEdit.id && e.type === "era_break");
+            if (brk) await persistBatch([{ ...brk, color }], [], true);
+            else await persistConfig();
             toast("Era actualizada");
           } else {
             const maxOrd = eras.length ? Math.max(...eras.map(e => e.order ?? 0)) + 1 : 0;
-            eras.push({ id: uid("era"), name, subtitle, color, order: maxOrd });
-            toast("Nueva Era creada");
+            const newEra = { id: uid("era"), name, subtitle, color, order: maxOrd };
+            eras.push(newEra);
+            const customBreakTitle = body.querySelector("#era-break-title")?.value.trim();
+            if (eras.length > 1) {
+              const brkEv = normalizeEvent({
+                id: uid("break"),
+                eraId: newEra.id,
+                order: 0,
+                type: "era_break",
+                lane: 0,
+                title: customBreakTitle || `Quiebre hacia ${name}`,
+                summary: subtitle ? `Inicio de ${name} · ${subtitle}` : `Transición a ${name}`,
+                lore: "",
+                characters: [],
+                color,
+                icon: "⚡",
+                image: "",
+                parentId: "",
+                convergesTo: "",
+                simultaneousWith: "",
+                isHidden: false,
+                prophecyLinks: [],
+                updatedAt: Date.now()
+              });
+              await persistBatch([brkEv], [], true);
+              toast("⚡ Nueva Era + Quiebre de Era creados");
+            } else {
+              await persistConfig();
+              toast("Nueva Era creada");
+            }
           }
-          await persistConfig();
           openErasManager(null);
         });
       });
@@ -2477,10 +3290,17 @@
           </div>
         </div>
         <div class="field">
-          <label>Tipo de nodo</label>
+          <label>Tipo cronológico</label>
           <div class="filter-chips" id="flt-type">
             <button class="f-chip ${!filters.type ? "active" : ""}" data-val="">Todos</button>
             ${Object.entries(TYPE_META).map(([k, v]) => `<button class="f-chip ${filters.type === k ? "active" : ""}" data-val="${k}">${esc(v.label)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="field">
+          <label>Estilos especiales</label>
+          <div class="filter-chips">
+            <button class="f-chip ${filters.onlyHidden ? "active" : ""}" id="flt-only-hidden">👁️‍🗨️ Solo Ocultos</button>
+            <button class="f-chip ${filters.onlyProphecy ? "active" : ""}" id="flt-only-proph">🔮 Con Eco / Profecía</button>
           </div>
         </div>
         ${chars.length ? `
@@ -2500,12 +3320,12 @@
         <div class="section-divider"></div>
         <div style="font-size:11.5px; font-weight:700; color:var(--gold); margin-bottom:7px;">Leyenda visual</div>
         <div class="legend-grid">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--gold);height:4px;"></span> Tronco principal</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--cyan);"></span> Ramificación</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--gold);height:4px;"></span> Línea principal recta</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--crimson);border-radius:50%;width:9px;height:9px;"></span> Evento convergente</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--cyan);"></span> Ramificación encadenada</div>
           <div class="legend-item"><span class="legend-swatch" style="border-top:2.5px dashed var(--violet);height:0;"></span> Línea paralela</div>
-          <div class="legend-item"><span class="legend-swatch" style="border-top:2px dotted var(--cyan);height:0;"></span> Evento aliado</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--crimson);border-radius:50%;width:9px;height:9px;"></span> Punto de unión</div>
-          <div class="legend-item"><span class="legend-swatch" style="border:1.5px dashed #e879f9;height:10px;width:14px;background:none;"></span> Evento separado</div>
+          <div class="legend-item"><span class="legend-swatch" style="border:1.5px dashed #e879f9;height:10px;width:14px;background:none;"></span> Evento aislado</div>
+          <div class="legend-item"><span class="legend-swatch" style="border-top:2.5px dotted #e879f9;height:0;"></span> Eco / Profecía</div>
         </div>
       `, (body) => {
         let draft = { ...filters };
@@ -2522,14 +3342,20 @@
         bindChips("#flt-type", "type");
         bindChips("#flt-char", "character");
 
+        const oh = body.querySelector("#flt-only-hidden");
+        oh.addEventListener("click", () => { draft.onlyHidden = !draft.onlyHidden; oh.classList.toggle("active", draft.onlyHidden); });
+        const op = body.querySelector("#flt-only-proph");
+        op.addEventListener("click", () => { draft.onlyProphecy = !draft.onlyProphecy; op.classList.toggle("active", draft.onlyProphecy); });
+
         body.querySelector("#flt-apply").addEventListener("click", () => {
           draft.search = body.querySelector("#flt-search").value.trim();
           filters = draft;
+          if (filters.onlyHidden) showHidden = true;
           renderAll();
           closeSheet();
         });
         body.querySelector("#flt-reset").addEventListener("click", () => {
-          filters = { search: "", eraId: "", character: "", type: "" };
+          filters = { search: "", eraId: "", character: "", type: "", onlyHidden: false, onlyProphecy: false };
           renderAll();
           closeSheet();
         });
@@ -2541,13 +3367,14 @@
     // =====================================================
     function summarizeActions(actions) {
       return actions.map((a, i) => {
-        if (a.action === "create_era") return `<div class="preview-card"><strong>${i+1}. Crear Era:</strong> ${esc(a.era?.name || "Sin nombre")}</div>`;
-        if (a.action === "create_event") return `<div class="preview-card"><strong>${i+1}. Nuevo Evento (${esc(TYPE_META[a.event?.type]?.label || "evento")}):</strong> ${esc(a.event?.title || "")}</div>`;
+        if (a.action === "create_era") return `<div class="preview-card"><strong>${i+1}. Crear Era (+ Quiebre):</strong> ${esc(a.era?.name || "Sin nombre")}</div>`;
+        if (a.action === "create_arc") return `<div class="preview-card"><strong>${i+1}. Crear Arco:</strong> ⏳ ${esc(a.arc?.name || "")}</div>`;
+        if (a.action === "create_event") return `<div class="preview-card"><strong>${i+1}. Nuevo (${esc(TYPE_META[a.event?.type]?.label || "evento")}):</strong> ${esc(a.event?.title || "")}${a.event?.isHidden ? " · 👁️ Oculto" : ""}</div>`;
         if (a.action === "insert_before") return `<div class="preview-card"><strong>${i+1}. Insertar ANTES de</strong> ${esc(a.targetTitle || a.targetId)}: <em>${esc(a.event?.title || "")}</em></div>`;
         if (a.action === "insert_after") return `<div class="preview-card"><strong>${i+1}. Insertar DESPUÉS de</strong> ${esc(a.targetTitle || a.targetId)}: <em>${esc(a.event?.title || "")}</em></div>`;
         if (a.action === "update_event") return `<div class="preview-card"><strong>${i+1}. Editar:</strong> ${esc(a.targetTitle || a.targetId || a.event?.id || "")}</div>`;
         if (a.action === "delete_event") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Eliminar:</strong> ${esc(a.targetTitle || a.targetId || "")}</div>`;
-        return `<div class="preview-card"><strong>${i+1}. Acción desconocida:</strong> ${esc(a.action)}</div>`;
+        return `<div class="preview-card"><strong>${i+1}. Acción:</strong> ${esc(a.action)}</div>`;
       }).join("");
     }
 
@@ -2566,79 +3393,115 @@
              events.find(e => e.title.toLowerCase().includes(String(idOrTitle).toLowerCase()));
     }
 
+    function resolveProphecyLinksInput(rawLinks) {
+      if (!Array.isArray(rawLinks)) return [];
+      const out = [];
+      rawLinks.forEach(item => {
+        const ref = typeof item === "string" ? item : (item.targetId || item.targetTitle);
+        const target = resolveEvent(ref);
+        if (target) out.push({ targetId: target.id, label: typeof item === "string" ? "" : (item.label || "") });
+      });
+      return out;
+    }
+
     async function applyAiActions(actions) {
       let applied = 0;
       for (const a of actions) {
         if (a.action === "create_era" && a.era?.name) {
           const maxOrd = eras.length ? Math.max(...eras.map(e => e.order ?? 0)) + 1 : 0;
-          eras.push({
+          const newEra = {
             id: a.era.id || uid("era"),
             name: a.era.name,
             subtitle: a.era.subtitle || "",
             color: a.era.color || "#a78bfa",
             order: maxOrd
-          });
-          await persistConfig();
+          };
+          eras.push(newEra);
+          if (eras.length > 1) {
+            const brkEv = normalizeEvent({
+              id: uid("break"),
+              eraId: newEra.id,
+              order: 0,
+              type: "era_break",
+              lane: 0,
+              title: a.era.breakTitle || `Quiebre hacia ${newEra.name}`,
+              summary: a.era.subtitle || `Transición a ${newEra.name}`,
+              lore: "",
+              characters: [],
+              color: newEra.color,
+              icon: "⚡",
+              image: "",
+              isHidden: false,
+              prophecyLinks: [],
+              updatedAt: Date.now()
+            });
+            await persistBatch([brkEv], [], true);
+          } else {
+            await persistConfig();
+          }
           applied++;
-        } else if (a.action === "create_event" && a.event?.title) {
-          const eraId = resolveEraId(a.event.eraId || a.event.eraName);
-          const parentEv = resolveEvent(a.event.parentId || a.event.parentTitle);
-          const convEv = resolveEvent(a.event.convergesTo || a.event.convergesTitle);
-          const linkEv = resolveEvent(a.event.linkedTo || a.event.linkedTitle);
-          await insertEventWithShift({
-            id: a.event.id || uid("ev"),
-            eraId,
-            type: TYPE_META[a.event.type] ? a.event.type : "branch",
-            side: a.event.side === "right" ? "right" : "left",
-            title: a.event.title,
-            summary: a.event.summary || "",
-            lore: a.event.lore || "",
-            characters: Array.isArray(a.event.characters) ? a.event.characters : [],
-            color: a.event.color || "#38bdf8",
-            icon: a.event.icon || "✦",
-            image: "",
-            parentId: parentEv?.id || "",
-            convergesTo: convEv?.id || "",
-            linkedTo: linkEv?.id || "",
-            updatedAt: Date.now()
-          }, null, "append");
-          applied++;
-        } else if ((a.action === "insert_before" || a.action === "insert_after") && a.event?.title) {
-          const refEv = resolveEvent(a.targetId || a.targetTitle);
+        } else if (a.action === "create_arc" && a.arc?.name) {
+          const sEv = resolveEvent(a.arc.startEventId || a.arc.startTitle);
+          const eEv = resolveEvent(a.arc.endEventId || a.arc.endTitle);
+          if (sEv && eEv) {
+            arcs.push({
+              id: uid("arc"),
+              name: a.arc.name,
+              description: a.arc.description || "",
+              color: a.arc.color || "#38bdf8",
+              side: a.arc.side === "right" ? "right" : "left",
+              startEventId: sEv.id,
+              endEventId: eEv.id
+            });
+            await persistConfig();
+            applied++;
+          }
+        } else if ((a.action === "create_event" || a.action === "insert_before" || a.action === "insert_after") && a.event?.title) {
+          const refEv = (a.action !== "create_event") ? resolveEvent(a.targetId || a.targetTitle) : null;
           const eraId = refEv ? refEv.eraId : resolveEraId(a.event.eraId || a.event.eraName);
-          const mode = a.action === "insert_before" ? "before" : "after";
+          const mode = a.action === "insert_before" ? "before" : (a.action === "insert_after" ? "after" : "append");
+          const evType = TYPE_META[a.event.type] ? a.event.type : (refEv?.type || "branch");
           const parentEv = resolveEvent(a.event.parentId || a.event.parentTitle);
           const convEv = resolveEvent(a.event.convergesTo || a.event.convergesTitle);
-          const linkEv = resolveEvent(a.event.linkedTo || a.event.linkedTitle);
+          const simEv = resolveEvent(a.event.simultaneousWith || a.event.simultaneousTitle);
+          const sideSign = a.event.side === "right" ? 1 : -1;
+          const lane = TYPE_META[evType].center ? 0 : (typeof a.event.lane === "number" ? a.event.lane : (evType === "isolated" ? sideSign * 2 : sideSign));
+
           await insertEventWithShift({
             id: a.event.id || uid("ev"),
             eraId,
-            type: TYPE_META[a.event.type] ? a.event.type : (refEv?.type || "trunk"),
-            side: a.event.side || refEv?.side || "left",
+            type: evType,
+            lane,
             title: a.event.title,
             summary: a.event.summary || "",
             lore: a.event.lore || "",
             characters: Array.isArray(a.event.characters) ? a.event.characters : [],
-            color: a.event.color || refEv?.color || "#f0c36d",
+            color: a.event.color || (evType === "convergence" ? "#fb7185" : "#38bdf8"),
             icon: a.event.icon || "✦",
             image: "",
             parentId: parentEv?.id || "",
             convergesTo: convEv?.id || "",
-            linkedTo: linkEv?.id || "",
+            simultaneousWith: simEv?.id || "",
+            isHidden: !!a.event.isHidden,
+            prophecyLinks: resolveProphecyLinksInput(a.event.prophecyLinks),
             updatedAt: Date.now()
           }, refEv ? (refEv.order ?? 0) : null, refEv ? mode : "append");
           applied++;
         } else if (a.action === "update_event") {
           const target = resolveEvent(a.targetId || a.targetTitle || a.event?.id);
           if (target) {
-            const merged = { ...target, ...(a.event || {}), id: target.id, updatedAt: Date.now() };
-            if (a.event?.eraName) merged.eraId = resolveEraId(a.event.eraName);
+            const patch = { ...(a.event || {}) };
+            if (patch.eraName) patch.eraId = resolveEraId(patch.eraName);
+            if (patch.parentTitle) patch.parentId = resolveEvent(patch.parentTitle)?.id || target.parentId;
+            if (patch.convergesTitle) patch.convergesTo = resolveEvent(patch.convergesTitle)?.id || target.convergesTo;
+            if (patch.prophecyLinks) patch.prophecyLinks = [...(target.prophecyLinks || []), ...resolveProphecyLinksInput(patch.prophecyLinks)];
+            const merged = normalizeEvent({ ...target, ...patch, id: target.id, updatedAt: Date.now() });
             await persistEvent(merged);
             applied++;
           }
         } else if (a.action === "delete_event") {
           const target = resolveEvent(a.targetId || a.targetTitle);
-          if (target) {
+          if (target && target.type !== "era_break") {
             await persistBatch([], [target.id], false);
             applied++;
           }
@@ -2648,7 +3511,7 @@
     }
 
     // =====================================================
-    // MODO IA 1: ORÁCULO IA INTEGRADO (GOOGLE AI STUDIO)
+    // MODO IA 1: ORÁCULO IA INTEGRADO
     // =====================================================
     function openOracleModal() {
       if (!ensureUnlocked()) return;
@@ -2658,30 +3521,28 @@
       openSheet("✨ Oráculo IA de Zykora", `
         ${!savedKey ? `
           <div class="warn-callout">
-            Para usar el Oráculo directo dentro de tu app, pegá tu clave gratuita de <strong>Google AI Studio</strong> en <strong>Ajustes → Oráculo IA</strong>. La clave se guarda solo en este dispositivo (nunca se sube a GitHub ni a Firebase).
+            Para usar el Oráculo directo dentro de tu app, pegá tu clave gratuita de <strong>Google AI Studio</strong> en <strong>Ajustes → Oráculo IA</strong>. Solo se guarda en este dispositivo.
           </div>
           <button id="ora-go-settings" class="btn btn-primary btn-full">⚙️ Configurar mi API Key</button>
           <div class="section-divider"></div>
-        ` : `<div class="info-callout">Conectado al modelo <code class="inline">${esc(savedModel)}</code>. Describí lo que querés cambiar o dictalo con el micrófono; siempre vas a ver una vista previa antes de aplicar.</div>`}
+        ` : `<div class="info-callout">Conectado a <code class="inline">${esc(savedModel)}</code>. Pedile crear eventos, arcos, marcar un evento existente como Oculto o vincular una Profecía.</div>`}
 
         <div class="field">
-          <label for="ora-prompt">¿Qué querés agregar o modificar en la línea de tiempo?</label>
-          <textarea id="ora-prompt" style="min-height:92px;" placeholder="Ej.: Agregá un evento llamado 'El pacto silencioso' antes de 'Convergencia del Ánima' en Era Nul-Zar, de tipo ramificación derecha con energía Ánima."></textarea>
+          <label for="ora-prompt">¿Qué querés agregar o modificar?</label>
+          <textarea id="ora-prompt" style="min-height:92px;" placeholder="Ej.: Marcá 'Sendero del Bakora' como Oculto y conectalo por profecía con 'Convergencia del Ánima'."></textarea>
         </div>
         <div class="btn-row">
-          <button id="ora-mic" class="btn" title="Dictar por voz">🎤 Dictar</button>
+          <button id="ora-mic" class="btn">🎤 Dictar</button>
           <button id="ora-run" class="btn btn-cosmic" style="flex:1;" ${!savedKey ? "disabled" : ""}>✨ Generar cambios</button>
         </div>
         <div id="ora-output" style="margin-top:14px;"></div>
       `, (body) => {
         body.querySelector("#ora-go-settings")?.addEventListener("click", openSettingsModal);
 
-        // Dictado por voz (Web Speech API)
         const micBtn = body.querySelector("#ora-mic");
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          micBtn.style.display = "none";
-        } else {
+        if (!SpeechRec) micBtn.style.display = "none";
+        else {
           micBtn.addEventListener("click", () => {
             const rec = new SpeechRec();
             rec.lang = "es-AR";
@@ -2700,28 +3561,29 @@
 
         body.querySelector("#ora-run")?.addEventListener("click", async () => {
           const prompt = body.querySelector("#ora-prompt").value.trim();
-          if (!prompt) { toast("Contame qué evento querés crear o editar"); return; }
+          if (!prompt) { toast("Escribí qué querés crear o modificar"); return; }
           const out = body.querySelector("#ora-output");
           out.innerHTML = `<div class="info-callout">Consultando al Oráculo de Zykora...</div>`;
 
           const context = {
             eras: sortedEras().map(e => ({ id: e.id, name: e.name, order: e.order })),
-            events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, side: e.side, title: e.title, summary: e.summary, characters: e.characters }))
+            arcs: arcs.map(a => ({ name: a.name, startEventId: a.startEventId, endEventId: a.endEventId })),
+            events: events.map(e => ({ id: e.id, eraId: e.eraId, order: e.order, type: e.type, lane: e.lane, title: e.title, isHidden: e.isHidden, characters: e.characters }))
           };
 
-          const systemInstruction = `Sos el asistente cronológico del universo de ficción Zykora.
-Respondé ÚNICAMENTE con un objeto JSON válido con la estructura:
-{"message": "explicación breve en español", "actions": [ ... ]}
+          const systemInstruction = `Sos el asistente cronológico del universo Zykora.
+Respondé ÚNICAMENTE con JSON válido: {"message": "resumen breve en español", "actions": [...]}
 
 Tipos de action permitidos:
-- {"action": "create_era", "era": {"name": "...", "subtitle": "...", "color": "#hex"}}
-- {"action": "create_event", "event": {"eraName": "...", "type": "trunk|branch|parallel|allied|separate", "side": "left|right", "title": "...", "summary": "...", "lore": "...", "characters": ["..."], "color": "#hex", "icon": "✦", "parentTitle": "...", "convergesTitle": "...", "linkedTitle": "..."}}
-- {"action": "insert_before", "targetTitle": "título existente", "event": { ...igual que arriba... }}
-- {"action": "insert_after", "targetTitle": "título existente", "event": { ...igual que arriba... }}
-- {"action": "update_event", "targetTitle": "título existente", "event": { solo campos a cambiar }}
-- {"action": "delete_event", "targetTitle": "título existente"}
+- {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#hex","breakTitle":"..."}}
+- {"action":"create_arc","arc":{"name":"...","description":"...","color":"#hex","side":"left|right","startTitle":"...","endTitle":"..."}}
+- {"action":"create_event","event":{"eraName":"...","type":"trunk|convergence|branch|parallel|isolated","side":"left|right","title":"...","summary":"...","lore":"...","characters":["..."],"color":"#hex","icon":"✦","parentTitle":"...","convergesTitle":"...","simultaneousTitle":"...","isHidden":false,"prophecyLinks":[{"targetTitle":"...","label":"..."}]}}
+- {"action":"insert_before","targetTitle":"...","event":{...}}
+- {"action":"insert_after","targetTitle":"...","event":{...}}
+- {"action":"update_event","targetTitle":"...","event":{solo campos a cambiar, ej. isHidden:true o prophecyLinks:[...]}}
+- {"action":"delete_event","targetTitle":"..."}
 
-Estado actual del árbol (JSON):
+Estado actual del árbol:
 ${JSON.stringify(context)}`;
 
           try {
@@ -2743,7 +3605,7 @@ ${JSON.stringify(context)}`;
 
             out.innerHTML = `
               ${parsed.message ? `<p style="font-size:12.5px; color:#e0e7ff; margin:0 0 8px;">${esc(parsed.message)}</p>` : ""}
-              ${actions.length ? summarizeActions(actions) : `<div class="warn-callout">No se generaron acciones estructuradas. Probá detallar un poco más.</div>`}
+              ${actions.length ? summarizeActions(actions) : `<div class="warn-callout">No se generaron acciones. Probá detallar un poco más.</div>`}
               ${actions.length ? `
                 <div class="btn-row" style="margin-top:8px;">
                   <button id="ora-apply" class="btn btn-primary" style="flex:1;">✅ Aplicar en la nube</button>
@@ -2754,11 +3616,10 @@ ${JSON.stringify(context)}`;
             body.querySelector("#ora-apply")?.addEventListener("click", async () => {
               const count = await applyAiActions(actions);
               closeSheet();
-              toast(`✨ ${count} cambio(s) aplicado(s) en la nube`);
+              toast(`✨ ${count} cambio(s) aplicado(s)`);
             });
             body.querySelector("#ora-cancel")?.addEventListener("click", () => { out.innerHTML = ""; });
           } catch (err) {
-            console.error(err);
             out.innerHTML = `<div class="warn-callout">Error del Oráculo: ${esc(err.message)}</div>`;
           }
         });
@@ -2766,18 +3627,16 @@ ${JSON.stringify(context)}`;
     }
 
     // =====================================================
-    // MODO IA 2: IMPORTAR DESDE CHAT (GEMINI)
+    // MODO IA 2: IMPORTAR DESDE CHAT
     // =====================================================
     function openImportModal() {
       if (!ensureUnlocked()) return;
       openSheet("📥 Importar desde Chat", `
-        <div class="info-callout">
-          Podés hablar de Zykora en Gemini y pegarme acá el bloque JSON que te devuelva. Primero tocá <strong>Copiar plantilla para Gemini</strong> para darle tus eras y eventos actuales.
-        </div>
+        <div class="info-callout">Copiá la plantilla con tus eras y eventos actuales, pegala en Gemini para diseñar cambios, y traé acá el JSON que te devuelva.</div>
         <button id="imp-copy-prompt" class="btn btn-full" style="margin-bottom:12px;">📋 Copiar plantilla con contexto actual</button>
         <div class="field">
           <label for="imp-json">Pegá el JSON acá</label>
-          <textarea id="imp-json" style="min-height:130px; font-family:monospace; font-size:12px;" placeholder='{"actions": [{"action": "create_event", "event": {"eraName": "Era Kenora", "type": "branch", "title": "..."}}]}'></textarea>
+          <textarea id="imp-json" style="min-height:130px; font-family:monospace; font-size:12px;" placeholder='{"actions": [...]}'></textarea>
         </div>
         <button id="imp-preview-btn" class="btn btn-cosmic btn-full">👀 Previsualizar cambios</button>
         <div id="imp-preview" style="margin-top:12px;"></div>
@@ -2785,27 +3644,24 @@ ${JSON.stringify(context)}`;
         body.querySelector("#imp-copy-prompt").addEventListener("click", async () => {
           const snapshot = {
             eras: sortedEras().map(e => ({ name: e.name, id: e.id })),
-            eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title }))
+            eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden }))
           };
-          const guide = `Devolveme SOLO un bloque JSON válido para importar a mi app de línea de tiempo de Zykora con formato {"actions": [...]}.
-Acciones soportadas:
-- {"action": "create_era", "era": {"name": "...", "subtitle": "...", "color": "#a78bfa"}}
-- {"action": "create_event", "event": {"eraName": "...", "type": "trunk|branch|parallel|allied|separate", "side": "left|right", "title": "...", "summary": "...", "lore": "...", "characters": ["..."], "color": "#f0c36d", "icon": "✦", "parentTitle": "...", "convergesTitle": "...", "linkedTitle": "..."}}
-- {"action": "insert_before", "targetTitle": "...", "event": {...}}
-- {"action": "insert_after", "targetTitle": "...", "event": {...}}
-- {"action": "update_event", "targetTitle": "...", "event": {...}}
-- {"action": "delete_event", "targetTitle": "..."}
+          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v2.0 con formato {"actions": [...]}.
+Acciones:
+- {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#a78bfa","breakTitle":"..."}}
+- {"action":"create_arc","arc":{"name":"...","description":"...","color":"#38bdf8","side":"left|right","startTitle":"...","endTitle":"..."}}
+- {"action":"create_event","event":{"eraName":"...","type":"trunk|convergence|branch|parallel|isolated","side":"left|right","title":"...","summary":"...","lore":"...","characters":["..."],"color":"#f0c36d","icon":"✦","parentTitle":"...","convergesTitle":"...","simultaneousTitle":"...","isHidden":false,"prophecyLinks":[{"targetTitle":"...","label":"..."}]}}
+- {"action":"insert_before","targetTitle":"...","event":{...}}
+- {"action":"insert_after","targetTitle":"...","event":{...}}
+- {"action":"update_event","targetTitle":"...","event":{...}}
+- {"action":"delete_event","targetTitle":"..."}
 
 Contexto actual:
 ${JSON.stringify(snapshot, null, 2)}
 
 Quiero agregar lo siguiente: `;
-          try {
-            await navigator.clipboard.writeText(guide);
-            toast("📋 Plantilla copiada al portapapeles");
-          } catch {
-            toast("Copiá manualmente desde la caja si el navegador lo bloquea");
-          }
+          try { await navigator.clipboard.writeText(guide); toast("📋 Plantilla copiada"); }
+          catch { toast("No se pudo copiar automáticamente"); }
         });
 
         body.querySelector("#imp-preview-btn").addEventListener("click", () => {
@@ -2818,26 +3674,24 @@ Quiero agregar lo siguiente: `;
             else if (Array.isArray(parsed.actions)) actions = parsed.actions;
             else if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
               out.innerHTML = `
-                <div class="warn-callout">Detecté un <strong>respaldo completo</strong> (${parsed.eras.length} eras y ${parsed.events.length} eventos). Esto reemplazará el contenido actual.</div>
+                <div class="warn-callout">Respaldo completo detectado (${parsed.eras.length} eras y ${parsed.events.length} eventos). Reemplazará el árbol actual.</div>
                 <button id="imp-full-restore" class="btn btn-danger btn-full">⚠️ Restaurar respaldo completo</button>
               `;
               body.querySelector("#imp-full-restore").addEventListener("click", async () => {
                 if (!confirm("¿Reemplazar todo el árbol actual con este respaldo?")) return;
                 const oldIds = events.map(e => e.id);
                 eras = parsed.eras;
+                arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
                 await persistBatch(parsed.events, oldIds, true);
                 closeSheet();
-                toast("✓ Respaldo restaurado en la nube");
+                toast("✓ Respaldo restaurado");
               });
               return;
             }
-            if (!actions.length) {
-              out.innerHTML = `<div class="warn-callout">El JSON es válido pero no contiene ninguna acción.</div>`;
-              return;
-            }
+            if (!actions.length) { out.innerHTML = `<div class="warn-callout">JSON válido pero sin acciones.</div>`; return; }
             out.innerHTML = `
               ${summarizeActions(actions)}
-              <button id="imp-apply-btn" class="btn btn-primary btn-full" style="margin-top:8px;">✅ Aplicar ${actions.length} acción(es) en la nube</button>
+              <button id="imp-apply-btn" class="btn btn-primary btn-full" style="margin-top:8px;">✅ Aplicar ${actions.length} acción(es)</button>
             `;
             body.querySelector("#imp-apply-btn").addEventListener("click", async () => {
               const n = await applyAiActions(actions);
@@ -2852,24 +3706,24 @@ Quiero agregar lo siguiente: `;
     }
 
     // =====================================================
-    // MODAL: AJUSTES, API KEY, PIN Y RESPALDO JSON
+    // MODAL: AJUSTES, API KEY, PIN Y RESPALDOS
     // =====================================================
     function openSettingsModal() {
       const savedKey = localStorage.getItem(LOCAL_AI_KEY) || "";
       const savedModel = localStorage.getItem(LOCAL_AI_MODEL) || "gemini-2.5-flash";
 
-      openSheet("Ajustes y Respaldos", `
+      openSheet(`Ajustes · Zykora v${APP_VERSION}`, `
         <div class="info-callout">
           <strong>Proyecto Firebase:</strong> <code class="inline">${esc(firebaseConfig.projectId)}</code><br/>
-          <strong>Estado:</strong> ${firebaseReady ? "Conectado a Cloud Firestore en tiempo real" : "Modo local (sin conexión a Firebase)"}<br/>
-          <strong>Total:</strong> ${eras.length} Era(s) · ${events.length} Evento(s)
+          <strong>Estado:</strong> ${firebaseReady ? "En vivo con Cloud Firestore" : "Modo local"}<br/>
+          <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${arcs.length} Arco(s)
         </div>
 
         <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:10px 0 8px;">✨ Oráculo IA (solo este dispositivo)</h3>
         <div class="field">
           <label for="st-apikey">API Key de Google AI Studio</label>
           <input id="st-apikey" type="password" placeholder="AIza..." value="${esc(savedKey)}" autocomplete="off" />
-          <div class="hint">Se guarda únicamente en el navegador de este celular/PC (<code>localStorage</code>). Nunca se expone en el link público.</div>
+          <div class="hint">Se guarda solo en tu navegador (<code>localStorage</code>). Nunca se expone en GitHub ni Firebase.</div>
         </div>
         <div class="field">
           <label for="st-model">Modelo de Gemini</label>
@@ -2882,52 +3736,50 @@ Quiero agregar lo siguiente: `;
         ${isUnlocked ? `
           <div class="field">
             <label for="st-newpin">Cambiar PIN de edición</label>
-            <input id="st-newpin" type="password" inputmode="numeric" placeholder="Nuevo PIN (ej.: 4 a 8 dígitos)" />
+            <input id="st-newpin" type="password" inputmode="numeric" placeholder="Nuevo PIN (4 o más dígitos)" />
           </div>
           <div class="btn-row">
             <button id="st-save-pin" class="btn" style="flex:1;">Actualizar PIN</button>
             <button id="st-lock-now" class="btn">Bloquear ahora</button>
           </div>
-          <div class="hint" style="margin-top:6px;">Nota: el PIN evita ediciones accidentales al compartir el link en modo Lectura. Si más adelante querés seguridad bancaria, se puede migrar a Firebase Auth.</div>
-        ` : `<button id="st-unlock" class="btn btn-full">🔒 Desbloquear con PIN para cambiar ajustes</button>`}
+        ` : `<button id="st-unlock" class="btn btn-full">🔒 Desbloquear con PIN</button>`}
 
         <div class="section-divider"></div>
-        <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:0 0 8px;">💾 Copias de Seguridad</h3>
-        <div class="btn-row">
-          <button id="st-export" class="btn" style="flex:1;">⬇ Exportar respaldo .JSON</button>
-          <button id="st-open-imp" class="btn" style="flex:1;">⬆ Restaurar / Importar</button>
+        <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:0 0 8px;">💾 Respaldos y Gestión</h3>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button id="st-export" class="btn" style="flex:1;">⬇ Exportar .JSON</button>
+          <button id="st-open-imp" class="btn" style="flex:1;">⬆ Restaurar</button>
         </div>
-        <div class="section-divider"></div>
-        <button id="st-eras-btn" class="btn btn-full">🗂 Administrar Eras</button>
+        <div class="btn-row">
+          <button id="st-eras-btn" class="btn" style="flex:1;">🗂 Eras</button>
+          <button id="st-arcs-btn" class="btn" style="flex:1;">⏳ Arcos</button>
+        </div>
       `, (body) => {
         body.querySelector("#st-save-ai").addEventListener("click", () => {
           const k = body.querySelector("#st-apikey").value.trim();
           const m = body.querySelector("#st-model").value.trim() || "gemini-2.5-flash";
           if (k) localStorage.setItem(LOCAL_AI_KEY, k); else localStorage.removeItem(LOCAL_AI_KEY);
           localStorage.setItem(LOCAL_AI_MODEL, m);
-          toast("✓ Configuración de IA guardada en este dispositivo");
+          toast("✓ Config de IA guardada localmente");
         });
-
         body.querySelector("#st-unlock")?.addEventListener("click", openPinModal);
         body.querySelector("#st-lock-now")?.addEventListener("click", () => {
-          isUnlocked = false;
+          isUnlocked = false; moveMode = false;
           localStorage.removeItem(LOCAL_UNLOCK_KEY);
-          updateLockUI();
-          closeSheet();
+          renderAll(); closeSheet();
           toast("🔒 Modo lectura activado");
         });
         body.querySelector("#st-save-pin")?.addEventListener("click", async () => {
           const np = body.querySelector("#st-newpin").value.trim();
-          if (np.length < 4) { toast("Usá un PIN de al menos 4 caracteres"); return; }
+          if (np.length < 4) { toast("Usá al menos 4 caracteres"); return; }
           pinHash = await sha256(np);
           localStorage.setItem(LOCAL_UNLOCK_KEY, pinHash);
           await persistConfig();
           body.querySelector("#st-newpin").value = "";
           toast("🔒 PIN actualizado en la nube");
         });
-
         body.querySelector("#st-export").addEventListener("click", () => {
-          const payload = JSON.stringify({ app: "Zykora Arbol Temporal", exportedAt: new Date().toISOString(), eras, events }, null, 2);
+          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), eras, arcs, events }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
@@ -2937,11 +3789,12 @@ Quiero agregar lo siguiente: `;
         });
         body.querySelector("#st-open-imp").addEventListener("click", openImportModal);
         body.querySelector("#st-eras-btn").addEventListener("click", () => openErasManager());
+        body.querySelector("#st-arcs-btn").addEventListener("click", () => openArcsManager());
       });
     }
 
     // =====================================================
-    // FONDO DE ESTRELLAS CÓSMICO
+    // FONDO ESTELAR CÓSMICO
     // =====================================================
     function initStarfield() {
       const c = $("starfield");
@@ -2950,13 +3803,10 @@ Quiero agregar lo siguiente: `;
       const resize = () => {
         w = c.width = window.innerWidth;
         h = c.height = window.innerHeight;
-        stars = Array.from({ length: Math.min(130, Math.floor(w * h / 7000)) }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 1.45 + 0.3,
-          a: Math.random() * 0.7 + 0.2,
-          s: Math.random() * 0.012 + 0.004,
-          p: Math.random() * Math.PI * 2,
+        stars = Array.from({ length: Math.min(130, Math.floor(w * h / 7200)) }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.45 + 0.3, a: Math.random() * 0.7 + 0.2,
+          s: Math.random() * 0.012 + 0.004, p: Math.random() * Math.PI * 2,
           tint: Math.random() > 0.8 ? "#f0c36d" : (Math.random() > 0.5 ? "#c4b5fd" : "#e0f2fe")
         }));
       };
@@ -2965,8 +3815,7 @@ Quiero agregar lo siguiente: `;
       const draw = (t) => {
         ctx.clearRect(0, 0, w, h);
         for (const s of stars) {
-          const alpha = s.a * (0.65 + 0.35 * Math.sin(t * s.s * 0.06 + s.p));
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = s.a * (0.65 + 0.35 * Math.sin(t * s.s * 0.06 + s.p));
           ctx.fillStyle = s.tint;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
@@ -2981,9 +3830,30 @@ Quiero agregar lo siguiente: `;
     // EVENTOS DE INTERFAZ
     // =====================================================
     $("btn-lock").addEventListener("click", openPinModal);
-    $("btn-search-toggle").addEventListener("click", openFiltersModal);
+    $("btn-move-mode").addEventListener("click", () => {
+      if (!ensureUnlocked()) return;
+      moveMode = !moveMode;
+      renderAll();
+    });
+    $("btn-exit-move").addEventListener("click", () => { moveMode = false; renderAll(); });
+
+    $("btn-toggle-hidden").addEventListener("click", () => {
+      showHidden = !showHidden;
+      toast(showHidden ? "👁️ Mostrando eventos ocultos" : "👁️‍🗨️ Solo historia pública");
+      renderAll();
+    });
+
+    $("btn-prophecy-all").addEventListener("click", () => {
+      if (focusProphecyId) { focusProphecyId = ""; showAllProphecies = false; }
+      else showAllProphecies = !showAllProphecies;
+      renderAll();
+    });
+    $("btn-exit-prophecy").addEventListener("click", () => {
+      focusProphecyId = ""; showAllProphecies = false; renderAll();
+    });
+
     $("btn-clear-filter").addEventListener("click", () => {
-      filters = { search: "", eraId: "", character: "", type: "" };
+      filters = { search: "", eraId: "", character: "", type: "", onlyHidden: false, onlyProphecy: false };
       renderAll();
     });
 
@@ -2993,45 +3863,38 @@ Quiero agregar lo siguiente: `;
     $("nav-import").addEventListener("click", openImportModal);
     $("nav-settings").addEventListener("click", openSettingsModal);
 
-    $("btn-zoom-in").addEventListener("click", () => {
-      fitMode = false;
-      zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2));
-      applyZoomTransform();
-    });
-    $("btn-zoom-out").addEventListener("click", () => {
-      fitMode = false;
-      zoom = Math.max(0.32, +(zoom - 0.14).toFixed(2));
-      applyZoomTransform();
-    });
-    $("btn-zoom-fit").addEventListener("click", () => {
-      fitMode = !fitMode;
-      if (!fitMode) zoom = 1;
-      applyZoomTransform();
-      centerOnTrunk(true);
-    });
+    $("btn-zoom-in").addEventListener("click", () => { fitMode = false; zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2)); applyZoomTransform(); });
+    $("btn-zoom-out").addEventListener("click", () => { fitMode = false; zoom = Math.max(0.32, +(zoom - 0.14).toFixed(2)); applyZoomTransform(); });
+    $("btn-zoom-fit").addEventListener("click", () => { fitMode = !fitMode; if (!fitMode) zoom = 1; applyZoomTransform(); centerOnTrunk(true); });
     $("btn-center").addEventListener("click", () => centerOnTrunk(true));
     $("btn-jump-bottom").addEventListener("click", () => jumpToBottom(false));
-
     $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("open"));
 
-    // Restaurar sesión de edición local si coincide con el PIN hash
+    // Inicio
     (async () => {
       initStarfield();
       const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
-      // Validar apenas cargue Firebase (o contra hash local cacheado)
       loadLocalMirror();
       if (storedUnlock && ((pinHash && storedUnlock === pinHash) || storedUnlock === await sha256(DEFAULT_PIN_PLAIN))) {
         isUnlocked = true;
       }
-      updateLockUI();
+      updateHeaderUI();
       await initFirebase();
-      // Revalidar si el PIN remoto cambió
       if (isUnlocked && pinHash && localStorage.getItem(LOCAL_UNLOCK_KEY) !== pinHash) {
         isUnlocked = false;
         localStorage.removeItem(LOCAL_UNLOCK_KEY);
-        updateLockUI();
+        updateHeaderUI();
       }
     })();
+
+    // Registrar Service Worker para PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("No se pudo registrar sw.js:", err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
