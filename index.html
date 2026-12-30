@@ -4325,8 +4325,7 @@
         body.querySelector("#cx-save").addEventListener("click", async () => {
           const name = body.querySelector("#cx-name").value.trim();
           if (!name) { toast("Escribí un nombre"); return; }
-          const parseList = (el) => el ? el.value.split(/[,
-]/).map(s => s.trim()).filter(Boolean) : [];
+          const parseList = (el) => el ? el.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean) : [];
           const base = {
             id: entry.id,
             name,

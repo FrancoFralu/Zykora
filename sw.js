@@ -1,4 +1,4 @@
-const CACHE_NAME = "zykora-pwa-v4";
+const CACHE_NAME = "zykora-pwa-v4-1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -25,23 +25,22 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Estrategia Network-First: cuando hay internet siempre baja la versión más nueva;
+// solo usa caché si estás sin conexión.
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-
-  const url = new URL(req.url);
-  // No interceptar Firebase, Google AI Studio ni fuentes externas
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200 && res.type === "basic") {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+    fetch(event.request, { cache: "no-cache" })
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        return res;
+        return response;
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+      .catch(() => caches.match(event.request))
   );
 });
