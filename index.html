@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zykora" />
-  <title>Zykora — Árbol Temporal</title>
+  <title>Zykora — Universo y Árbol Temporal</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307091a'/%3E%3Cpath d='M32 54V12M32 38C20 36 16 28 16 20M32 30C44 28 48 22 48 14' stroke='%23d4af37' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='12' r='5' fill='%237c3aed'/%3E%3Ccircle cx='16' cy='20' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='48' cy='14' r='4' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='54' r='4' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060714'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23a78bfa' stroke-width='1.6' opacity='0.75'/%3E%3Cpath d='M29 30C29 36 27 42 18 49C24 47 28 44 30 40C30 45 31 49 32 53C33 49 34 45 34 40C36 44 40 47 46 49C37 42 35 36 35 30Z' fill='%23f0c36d'/%3E%3Cpath d='M32 31V12M31 30C25 25 19 22 14 21M33 30C39 25 45 22 50 21M31 28C26 22 22 17 18 14M33 28C38 22 42 17 46 14M32 22C28 19 26 16 25 13M32 22C36 19 38 16 39 13' stroke='%23f0c36d' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='11' r='3.2' fill='%23facc15' stroke='%23fff' stroke-width='0.8'/%3E%3Ccircle cx='14' cy='21' r='2.8' fill='%23ef4444' stroke='%23fff' stroke-width='0.7'/%3E%3Ccircle cx='50' cy='21' r='2.8' fill='%233b82f6' stroke='%23fff' stroke-width='0.7'/%3E%3Ccircle cx='18' cy='14' r='2' fill='%23f97316'/%3E%3Ccircle cx='46' cy='14' r='2' fill='%2322c55e'/%3E%3Ccircle cx='32' cy='53' r='2.4' fill='%23a855f7'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1666,6 +1666,209 @@
       margin-bottom: 12px;
     }
 
+
+    /* V4.0: CÓDICE (BESTIARIO, OBJETOS Y ARMAS, ZONAS Y LUGARES) */
+    .top-actions .chip-btn.ico-only {
+      padding: 0 7px;
+      min-width: 30px;
+      justify-content: center;
+    }
+
+    #codex-view {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--safe-top));
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom));
+      left: 0; right: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 15;
+      display: none;
+      padding: 12px 12px 34px;
+      background:
+        radial-gradient(circle at 82% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(240, 195, 109, 0.1) 0%, transparent 46%);
+    }
+    #codex-view.open { display: block; }
+    .codex-inner { max-width: 980px; margin: 0 auto; }
+
+    .codex-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(8, 10, 28, 0.88);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      backdrop-filter: blur(12px);
+    }
+    .codex-subtab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .codex-subtab .sub-ico { font-size: 16px; line-height: 1.1; }
+    .codex-subtab .sub-cnt {
+      font-size: 9.5px;
+      opacity: 0.78;
+      font-weight: 600;
+    }
+    .codex-subtab.active {
+      background: linear-gradient(135deg, rgba(240,195,109,0.2), rgba(139,92,246,0.28));
+      border-color: rgba(240, 195, 109, 0.55);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    }
+
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (min-width: 640px) {
+      .codex-grid { grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    }
+
+    .codex-card {
+      position: relative;
+      border-radius: 17px;
+      overflow: hidden;
+      background: linear-gradient(175deg, rgba(19, 23, 54, 0.94) 0%, rgba(9, 11, 28, 0.98) 100%);
+      border: 1.5px solid color-mix(in srgb, var(--entry-color, var(--gold)) 62%, rgba(255,255,255,0.12));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 16px color-mix(in srgb, var(--entry-color, var(--gold)) 16%, transparent);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+    .codex-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.62), 0 0 22px color-mix(in srgb, var(--entry-color, var(--gold)) 32%, transparent);
+    }
+    .codex-card:active { transform: scale(0.97); }
+    .codex-card.is-hidden-entry { border-style: dotted; opacity: 0.84; }
+
+    .codex-media {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      background:
+        radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--entry-color, var(--gold)) 30%, transparent) 0%, rgba(8, 10, 26, 0.95) 78%),
+        #07091a;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .codex-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .codex-emblem {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--entry-color, var(--gold)) 42%, #1e1b4b), rgba(10, 12, 32, 0.92));
+      border: 1.8px solid var(--entry-color, var(--gold));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--entry-color, var(--gold)) 36%, transparent);
+    }
+    .codex-top-badge {
+      position: absolute;
+      top: 7px; left: 7px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.2px;
+      font-weight: 700;
+      background: rgba(6, 8, 22, 0.86);
+      border: 1px solid var(--entry-color, var(--gold));
+      color: var(--entry-color, var(--gold));
+      max-width: calc(100% - 34px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .codex-bot-badge {
+      position: absolute;
+      bottom: 7px; right: 7px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(6, 8, 22, 0.88);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #eef2ff;
+    }
+
+    .codex-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 4px;
+    }
+    .codex-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.22;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .codex-sub {
+      font-size: 10.3px;
+      color: var(--entry-color, var(--gold));
+      opacity: 0.92;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .codex-sum {
+      font-size: 10.6px;
+      line-height: 1.32;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .codex-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .danger-pill { border-color: rgba(251, 113, 133, 0.55) !important; color: #fecdd3 !important; }
+    .rarity-pill { border-color: rgba(240, 195, 109, 0.6) !important; color: #fde68a !important; }
+    .zone-pill   { border-color: rgba(56, 189, 248, 0.55) !important; color: #bae6fd !important; }
+
   </style>
 </head>
 <body>
@@ -1675,11 +1878,17 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-          <path d="M12 21V3M12 15C7.5 14 5.5 11 5.5 7.5M12 12C16.5 11 18.5 8.5 18.5 5" stroke="#f0c36d" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="12" cy="3" r="2.2" fill="#a78bfa"/>
-          <circle cx="5.5" cy="7.5" r="1.9" fill="#38bdf8"/>
-          <circle cx="18.5" cy="5" r="1.9" fill="#f0c36d"/>
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="#a78bfa" stroke-width="1.8" opacity="0.65"/>
+          <path d="M29 31C29 37 26.5 43 18 49C24 47 28 44 30 40C30.2 45 31 49 32 53C33 49 33.8 45 34 40C36 44 40 47 46 49C37.5 43 35 37 35 31Z" fill="#f0c36d"/>
+          <path d="M32 32V11M31 30C25 25 19 22 13 21M33 30C39 25 45 22 51 21M31 28C26 22 22 17 18 14M33 28C38 22 42 17 46 14M32 22C28 18.5 26 15.5 25 12.5M32 22C36 18.5 38 15.5 39 12.5" stroke="#f0c36d" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M32 41V29" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+          <circle cx="32" cy="10.5" r="3.4" fill="#facc15" stroke="#ffffff" stroke-width="0.9"/>
+          <circle cx="13" cy="21" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="0.8"/>
+          <circle cx="51" cy="21" r="2.9" fill="#3b82f6" stroke="#ffffff" stroke-width="0.8"/>
+          <circle cx="18" cy="14" r="2.2" fill="#f97316"/>
+          <circle cx="46" cy="14" r="2.2" fill="#22c55e"/>
+          <circle cx="32" cy="53.5" r="2.6" fill="#a855f7"/>
         </svg>
       </div>
       <div class="brand-text">
@@ -1691,9 +1900,10 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-filters-top" class="chip-btn" title="Buscar y filtrar en el árbol">🔍</button>
-      <button id="btn-move-mode" class="chip-btn" style="display:none;" title="Activar botones para mover eventos">↕</button>
-      <button id="btn-toggle-hidden" class="chip-btn" title="Mostrar u ocultar elementos secretos">👁️</button>
+      <button id="btn-filters-top" class="chip-btn ico-only" title="Buscar y filtrar en el árbol">🔍</button>
+      <button id="btn-oracle-top" class="chip-btn ico-only" title="Oráculo IA e Importar JSON">✨</button>
+      <button id="btn-move-mode" class="chip-btn ico-only" style="display:none;" title="Activar botones para mover eventos">↕</button>
+      <button id="btn-toggle-hidden" class="chip-btn ico-only" title="Mostrar u ocultar elementos secretos">👁️</button>
       <button id="btn-lock" class="chip-btn readonly">🔒 Lectura</button>
     </div>
   </header>
@@ -1735,6 +1945,11 @@
     <div class="chars-inner" id="chars-inner"></div>
   </section>
 
+  <!-- CODEX VIEW (FASE 3: BESTIARIO, OBJETOS Y ARMAS, ZONAS Y LUGARES) -->
+  <section id="codex-view" aria-label="Códice de Zykora">
+    <div class="codex-inner" id="codex-inner"></div>
+  </section>
+
   <!-- FLOATING VIEW CONTROLS -->
   <div id="floating-controls" class="floating-controls">
     <button id="btn-prophecy-all" class="fab-mini" title="Mostrar u ocultar todos los hilos de Eco/Profecía">🔮</button>
@@ -1753,15 +1968,15 @@
     </button>
     <button id="nav-chars" class="nav-btn">
       <span class="ico">👥</span>
-      <span>Personajes</span>
+      <span>Elenco</span>
     </button>
     <button id="nav-add" class="nav-btn primary">
       <span class="ico">＋</span>
       <span id="nav-add-label">Evento</span>
     </button>
-    <button id="nav-oracle" class="nav-btn">
-      <span class="ico">✨</span>
-      <span>Oráculo IA</span>
+    <button id="nav-codex" class="nav-btn">
+      <span class="ico">📖</span>
+      <span>Códice</span>
     </button>
     <button id="nav-settings" class="nav-btn">
       <span class="ico">⚙️</span>
@@ -1807,13 +2022,16 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "3.1";
+    const APP_VERSION = "4.0";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
+    const BESTIARY_COL_PATH = ["zykora", "data", "bestiary"];
+    const ITEMS_COL_PATH = ["zykora", "data", "items"];
+    const PLACES_COL_PATH = ["zykora", "data", "places"];
 
     const DEFAULT_PIN_PLAIN = "2026";
-    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v3";
+    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v4";
     const LOCAL_UNLOCK_KEY = "zykora_unlocked_v1";
     const LOCAL_AI_KEY = "zykora_gemini_api_key_v1";
     const LOCAL_AI_MODEL = "zykora_gemini_model_v1";
@@ -1822,14 +2040,14 @@
     // PALETA, TIPOS DEFINITIVOS E ÍCONOS
     // =====================================================
     const COLOR_SWATCHES = [
-      { color: "#f0c36d", name: "Bakora / Tronco (Dorado)" },
-      { color: "#38bdf8", name: "Hakora (Cian)" },
-      { color: "#a78bfa", name: "Ánima (Violeta)" },
-      { color: "#fb7185", name: "Convergencia / Quiebre (Carmesí)" },
-      { color: "#34d399", name: "Esmeralda / Vida" },
-      { color: "#f59e0b", name: "Ámbar / Forja" },
-      { color: "#e879f9", name: "Eco / Profecía (Magenta)" },
-      { color: "#94a3b8", name: "Plata / Crónica" }
+      { color: "#facc15", name: "Ark · Luz (Amarillo)" },
+      { color: "#3b82f6", name: "Bak · Estática (Azul)" },
+      { color: "#ef4444", name: "Hak · Virus (Rojo)" },
+      { color: "#22c55e", name: "Energía Natural (Verde)" },
+      { color: "#a855f7", name: "Energía Maldita (Violeta)" },
+      { color: "#f97316", name: "Energía del Vacío (Naranja)" },
+      { color: "#f0c36d", name: "Gran Árbol / Tronco (Dorado)" },
+      { color: "#e879f9", name: "Eco / Profecía (Magenta)" }
     ];
 
     const ICON_CHOICES = ["✦","◈","⚡","🔥","🌊","☾","☀","⚔","👑","🌀","👁","🔮","📜","🪐","🩸","🌿","🏛","💀"];
@@ -1874,6 +2092,7 @@
     // =====================================================
     function defaultCharConfig() {
       return {
+        energyNamesV4: true,
         statMax: 100,
         attributes: [
           { id: "attr_fuerza",       name: "Fuerza" },
@@ -1885,9 +2104,9 @@
         ],
         energies: {
           primary: {
-            arkora: { name: "Arkora", color: "#facc15" },
-            bakora: { name: "Bakora", color: "#3b82f6" },
-            hakora: { name: "Hakora", color: "#ef4444" }
+            arkora: { name: "Ark", color: "#facc15" },
+            bakora: { name: "Bak", color: "#3b82f6" },
+            hakora: { name: "Hak", color: "#ef4444" }
           },
           secondary: {
             arkora_bakora: { name: "Energía Natural",   color: "#22c55e" },
@@ -1921,11 +2140,17 @@
         : def.attributes;
       const pRaw = raw.energies?.primary || {};
       const sRaw = raw.energies?.secondary || {};
+      // Migrar automáticamente los nombres viejos de v3.1 (Arkora/Bakora/Hakora -> Ark/Bak/Hak)
+      const isLegacyV3Names = !raw.energyNamesV4 &&
+        String(pRaw.arkora?.name || "").trim().toLowerCase() === "arkora" &&
+        String(pRaw.bakora?.name || "").trim().toLowerCase() === "bakora" &&
+        String(pRaw.hakora?.name || "").trim().toLowerCase() === "hakora";
+
       const energies = {
         primary: {
-          arkora: { name: String(pRaw.arkora?.name || def.energies.primary.arkora.name).trim(), color: pRaw.arkora?.color || def.energies.primary.arkora.color },
-          bakora: { name: String(pRaw.bakora?.name || def.energies.primary.bakora.name).trim(), color: pRaw.bakora?.color || def.energies.primary.bakora.color },
-          hakora: { name: String(pRaw.hakora?.name || def.energies.primary.hakora.name).trim(), color: pRaw.hakora?.color || def.energies.primary.hakora.color }
+          arkora: { name: isLegacyV3Names ? "Ark" : String(pRaw.arkora?.name || def.energies.primary.arkora.name).trim(), color: pRaw.arkora?.color || def.energies.primary.arkora.color },
+          bakora: { name: isLegacyV3Names ? "Bak" : String(pRaw.bakora?.name || def.energies.primary.bakora.name).trim(), color: pRaw.bakora?.color || def.energies.primary.bakora.color },
+          hakora: { name: isLegacyV3Names ? "Hak" : String(pRaw.hakora?.name || def.energies.primary.hakora.name).trim(), color: pRaw.hakora?.color || def.energies.primary.hakora.color }
         },
         secondary: {
           arkora_bakora: { name: String(sRaw.arkora_bakora?.name || def.energies.secondary.arkora_bakora.name).trim(), color: sRaw.arkora_bakora?.color || def.energies.secondary.arkora_bakora.color },
@@ -1936,7 +2161,7 @@
       const styles = (Array.isArray(raw.styles) && raw.styles.length > 0)
         ? [...new Set(raw.styles.map(s => String(s || "").trim()).filter(Boolean))]
         : def.styles;
-      return { statMax, attributes, energies, styles };
+      return { energyNamesV4: true, statMax, attributes, energies, styles };
     }
 
     const CHAR_STATUS_LIST = ["Vivo", "Fallecido", "Desconocido", "Trascendido", "Sellado"];
@@ -2022,9 +2247,9 @@
       if (t.includes("natural")) return { arkora: 50, bakora: 50, hakora: 0, potential: 55 };
       if (t.includes("maldit"))  return { arkora: 0, bakora: 50, hakora: 50, potential: 55 };
       if (t.includes("vacío") || t.includes("vacio")) return { arkora: 50, bakora: 0, hakora: 50, potential: 55 };
-      if (t.includes("arkora"))  return { arkora: 100, bakora: 0, hakora: 0, potential: 60 };
-      if (t.includes("bakora"))  return { arkora: 0, bakora: 100, hakora: 0, potential: 60 };
-      if (t.includes("hakora"))  return { arkora: 0, bakora: 0, hakora: 100, potential: 60 };
+      if (t.includes("ark"))     return { arkora: 100, bakora: 0, hakora: 0, potential: 60 };
+      if (t.includes("bak"))     return { arkora: 0, bakora: 100, hakora: 0, potential: 60 };
+      if (t.includes("hak"))     return { arkora: 0, bakora: 0, hakora: 100, potential: 60 };
       return { arkora: 34, bakora: 33, hakora: 33, potential: 50 };
     }
 
@@ -2119,7 +2344,7 @@
       const found = anchors.find(a => a.key.toLowerCase() === q || a.name.toLowerCase() === q);
       if (found) return { key: found.key, label: found.name, icon: found.primary ? "◈" : "✧", color: found.color };
       if (q === "equilibrio") return { key: "equilibrio", label: "Equilibrio", icon: "✦", color: "#f8fafc" };
-      return { key: q || "arkora", label: energyType || "Arkora", icon: "✧", color: cfg.energies.primary.arkora.color };
+      return { key: q || "arkora", label: energyType || "Ark", icon: "✧", color: cfg.energies.primary.arkora.color };
     }
 
     // -----------------------------------------------------
@@ -2142,6 +2367,7 @@
       v.role = String(v.role || fallbackChar.role || "").trim();
       v.summary = String(v.summary ?? fallbackChar.summary ?? "").trim();
       v.image = String(v.image ?? "").trim();
+      v.appearance = String(v.appearance || "").trim();
       v.notes = String(v.notes || "").trim();
 
       const stats = {};
@@ -2238,6 +2464,128 @@
       const any = (ch?.versions || []).find(v => v.image);
       return any ? any.image : "";
     }
+
+    // =====================================================
+    // FASE 3 (v4.0): MODELOS DE BESTIARIO, OBJETOS Y LUGARES
+    // =====================================================
+    const BESTIARY_CATEGORIES = [
+      "Bestia", "Raza / Pueblo", "Entidad Cósmica", "Creación Artificial", "Anomalía / Parásito", "Deidad / Caos"
+    ];
+    const DANGER_LEVELS = ["Inofensiva", "Baja", "Media", "Alta", "Catastrófica", "Cósmica"];
+
+    const ITEM_CATEGORIES = [
+      "Arma", "Artefacto", "Reliquia", "Tecnología / Maquinaria", "Armamento / Sustancia", "Vestimenta / Sello"
+    ];
+    const ITEM_RARITIES = ["Común", "Raro", "Épico", "Legendario", "Único / Prohibido"];
+    const ITEM_STATUSES = ["Activo", "Sellado", "En custodia", "Perdido", "Fragmentado", "Destruido"];
+
+    const PLACE_CATEGORIES = [
+      "Plano Cósmico", "Titán / Reino", "Colonia / Nave", "Dimensión de Bolsillo", "Ciudad / Fortaleza", "Ruinas / Santuario", "Ruta / Rama"
+    ];
+    const TREE_ZONES = [
+      "Tronco / Centro (Alta jerarquía)", "Ramas Medias", "Bordes / Periferia", "Raíces", "Espacio Abierto / Pliegues", "Fuera del Árbol / Dimensión Alterna"
+    ];
+    const PLACE_STATUSES = ["Activo", "Oculto", "En ruinas", "Sellado", "Abandonado", "Destruido"];
+
+    function slugifyFilename(str = "") {
+      return String(str || "archivo")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "archivo";
+    }
+
+    function getCodexEnergyChoices() {
+      return [
+        ...getEnergyFilterChoices(charConfig).map(e => ({ name: e.name, color: e.color })),
+        { name: "El Ánima", color: "#f0c36d" },
+        { name: "Sin energía", color: "#94a3b8" }
+      ];
+    }
+
+    function getCodexEnergyColor(name = "") {
+      const q = String(name || "").trim().toLowerCase();
+      const hit = getCodexEnergyChoices().find(e => e.name.toLowerCase() === q);
+      if (hit) return hit.color;
+      if (q.includes("ark")) return charConfig.energies.primary.arkora.color;
+      if (q.includes("bak")) return charConfig.energies.primary.bakora.color;
+      if (q.includes("hak")) return charConfig.energies.primary.hakora.color;
+      if (q.includes("natural")) return charConfig.energies.secondary.arkora_bakora.color;
+      if (q.includes("maldit")) return charConfig.energies.secondary.bakora_hakora.color;
+      if (q.includes("vacío") || q.includes("vacio")) return charConfig.energies.secondary.hakora_arkora.color;
+      return "#f0c36d";
+    }
+
+    function normalizeCreature(raw) {
+      const x = { ...(raw || {}) };
+      x.id = x.id || uid("bst");
+      x.name = String(x.name || "").trim();
+      x.alias = String(x.alias || "").trim();
+      x.category = String(x.category || "Bestia").trim();
+      x.dangerLevel = String(x.dangerLevel || "Media").trim();
+      x.energyAffinity = String(x.energyAffinity || "Energía Natural").trim();
+      x.habitat = String(x.habitat || "").trim();
+      x.eraIds = Array.isArray(x.eraIds) ? x.eraIds.filter(Boolean) : [];
+      x.abilities = Array.isArray(x.abilities) ? x.abilities.map(s => String(s).trim()).filter(Boolean) : [];
+      x.weaknesses = String(x.weaknesses || "").trim();
+      x.appearance = String(x.appearance || "").trim();
+      x.summary = String(x.summary || "").trim();
+      x.lore = String(x.lore || "").trim();
+      x.relatedChars = Array.isArray(x.relatedChars) ? x.relatedChars.map(s => String(s).trim()).filter(Boolean) : [];
+      x.image = String(x.image || "").trim();
+      x.icon = String(x.icon || "🐾").trim();
+      x.color = x.color || getCodexEnergyColor(x.energyAffinity);
+      x.isHidden = !!x.isHidden;
+      return x;
+    }
+
+    function normalizeItem(raw) {
+      const x = { ...(raw || {}) };
+      x.id = x.id || uid("itm");
+      x.name = String(x.name || "").trim();
+      x.subtitle = String(x.subtitle || "").trim();
+      x.category = String(x.category || "Artefacto").trim();
+      x.rarity = String(x.rarity || "Legendario").trim();
+      x.status = String(x.status || "Activo").trim();
+      x.creator = String(x.creator || "").trim();
+      x.owner = String(x.owner || "").trim();
+      x.energyAffinity = String(x.energyAffinity || "Ark").trim();
+      x.eraIds = Array.isArray(x.eraIds) ? x.eraIds.filter(Boolean) : [];
+      x.powers = Array.isArray(x.powers) ? x.powers.map(s => String(s).trim()).filter(Boolean) : [];
+      x.rules = String(x.rules || "").trim();
+      x.appearance = String(x.appearance || "").trim();
+      x.summary = String(x.summary || "").trim();
+      x.lore = String(x.lore || "").trim();
+      x.image = String(x.image || "").trim();
+      x.icon = String(x.icon || "⚔️").trim();
+      x.color = x.color || getCodexEnergyColor(x.energyAffinity);
+      x.isHidden = !!x.isHidden;
+      return x;
+    }
+
+    function normalizePlace(raw) {
+      const x = { ...(raw || {}) };
+      x.id = x.id || uid("plc");
+      x.name = String(x.name || "").trim();
+      x.subtitle = String(x.subtitle || "").trim();
+      x.category = String(x.category || "Titán / Reino").trim();
+      x.treeZone = String(x.treeZone || "Ramas Medias").trim();
+      x.status = String(x.status || "Activo").trim();
+      x.ruler = String(x.ruler || "").trim();
+      x.inhabitants = String(x.inhabitants || "").trim();
+      x.eraIds = Array.isArray(x.eraIds) ? x.eraIds.filter(Boolean) : [];
+      x.features = Array.isArray(x.features) ? x.features.map(s => String(s).trim()).filter(Boolean) : [];
+      x.appearance = String(x.appearance || "").trim();
+      x.summary = String(x.summary || "").trim();
+      x.lore = String(x.lore || "").trim();
+      x.relatedChars = Array.isArray(x.relatedChars) ? x.relatedChars.map(s => String(s).trim()).filter(Boolean) : [];
+      x.image = String(x.image || "").trim();
+      x.icon = String(x.icon || "🗺️").trim();
+      x.color = x.color || "#38bdf8";
+      x.isHidden = !!x.isHidden;
+      return x;
+    }
+
 
     // =====================================================
     // RENDERIZADORES SVG: RADAR CHART & RUEDA ENERGÉTICA
@@ -2430,13 +2778,18 @@
     let firebaseReady = false;
     let initialLoadDone = false;
     let ensuredEraBreaksOnce = false;
-    let activeTab = "tree"; // "tree" | "characters"
+    let activeTab = "tree"; // "tree" | "characters" | "codex"
+    let codexSubTab = "bestiary"; // "bestiary" | "items" | "places"
     let charConfig = defaultCharConfig();
     let eras = [];
     let arcs = [];
     let events = [];
     let characters = [];
+    let bestiary = [];
+    let items = [];
+    let places = [];
     let charFilters = { search: "", energy: "", style: "", eraId: "" };
+    let codexFilters = { search: "", category: "", eraId: "" };
     let pinHash = "";
     let isUnlocked = false;
     let moveMode = false;
@@ -2499,7 +2852,7 @@
 
     function saveLocalMirror() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, charConfig, pinHash, savedAt: Date.now() }));
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, bestiary, items, places, charConfig, pinHash, savedAt: Date.now() }));
       } catch (e) {}
     }
 
@@ -2514,6 +2867,9 @@
           arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
           events = parsed.events.map(normalizeEvent);
           characters = Array.isArray(parsed.characters) ? parsed.characters.map(normalizeCharacter) : [];
+          bestiary = Array.isArray(parsed.bestiary) ? parsed.bestiary.map(normalizeCreature) : [];
+          items = Array.isArray(parsed.items) ? parsed.items.map(normalizeItem) : [];
+          places = Array.isArray(parsed.places) ? parsed.places.map(normalizePlace) : [];
           pinHash = parsed.pinHash || "";
           return true;
         }
@@ -2619,26 +2975,35 @@
       return false;
     }
 
-    function switchTab(tab) {
-      activeTab = tab === "characters" ? "characters" : "tree";
+    function switchTab(tab, subTab = null) {
+      activeTab = (tab === "characters" || tab === "codex") ? tab : "tree";
+      if (subTab && (subTab === "bestiary" || subTab === "items" || subTab === "places")) {
+        codexSubTab = subTab;
+        codexFilters = { search: "", category: "", eraId: "" };
+      }
       if (activeTab !== "tree") moveMode = false;
       renderAll();
     }
 
     function updateHeaderUI() {
       const isTree = activeTab === "tree";
+      const isChars = activeTab === "characters";
+      const isCodex = activeTab === "codex";
 
       // Toggle vistas principales
       $("era-bar").style.display = isTree ? "flex" : "none";
       $("viewport").style.display = isTree ? "block" : "none";
       $("floating-controls").style.display = isTree ? "flex" : "none";
       $("top-banner-stack").style.display = isTree ? "flex" : "none";
-      $("characters-view").classList.toggle("open", !isTree);
+      $("characters-view").classList.toggle("open", isChars);
+      $("codex-view").classList.toggle("open", isCodex);
 
       // Tabs barra inferior
       $("nav-tree").classList.toggle("active", isTree);
-      $("nav-chars").classList.toggle("active", !isTree);
-      $("nav-add-label").textContent = isTree ? "Evento" : "Personaje";
+      $("nav-chars").classList.toggle("active", isChars);
+      $("nav-codex").classList.toggle("active", isCodex);
+      const codexAddLbl = codexSubTab === "bestiary" ? "Criatura" : (codexSubTab === "items" ? "Objeto" : "Lugar");
+      $("nav-add-label").textContent = isTree ? "Evento" : (isChars ? "Personaje" : codexAddLbl);
 
       // Botones barra superior
       $("btn-filters-top").style.display = isTree ? "inline-flex" : "none";
@@ -2677,9 +3042,10 @@
         pb.classList.remove("show");
       }
 
-      ["nav-add", "nav-oracle"].forEach(id => {
+      ["nav-add"].forEach(id => {
         $(id).classList.toggle("disabled-lock", !isUnlocked);
       });
+      $("btn-oracle-top").style.opacity = isUnlocked ? "1" : "0.5";
     }
 
     // Datos semilla solo si la base de Firestore está completamente vacía
@@ -2700,10 +3066,10 @@
         normalizeEvent({
           id: "ev_seed_2", eraId: "era_kenora", order: 1,
           type: "branch", lane: -1,
-          title: "Sendero del Bakora",
+          title: "Sendero de Bak",
           summary: "Ramificación encadenada que luego converge en Era Nul-Zar.",
           lore: "Desde cualquier ramificación podés crear eventos previos o posteriores que quedan unidos por una línea continua.",
-          characters: ["Bakora"], color: "#f59e0b", icon: "🔥", image: "",
+          characters: ["Bak"], color: "#f59e0b", icon: "🔥", image: "",
           parentId: "ev_seed_1", convergesTo: "ev_seed_5", simultaneousWith: "", isHidden: false, prophecyLinks: []
         }),
         normalizeEvent({
@@ -2712,7 +3078,7 @@
           title: "Crónica en paralelo",
           summary: "Línea simultánea independiente del tronco principal.",
           lore: "Corre en paralelo sin atarse al tronco, y podés sacar eventos previos o posteriores unidos en esta misma línea.",
-          characters: ["Hakora"], color: "#38bdf8", icon: "🌊", image: "",
+          characters: ["Hak"], color: "#38bdf8", icon: "🌊", image: "",
           parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false, prophecyLinks: []
         }),
         normalizeEvent({
@@ -2739,7 +3105,7 @@
           title: "Convergencia del Ánima",
           summary: "Evento convergente donde chocan el tronco y la rama del Bakora.",
           lore: "Los Eventos Convergentes destacan puntos decisivos de la línea principal donde confluyen múltiples ramas o historias paralelas.",
-          characters: ["Ánima", "Bakora"], color: "#fb7185", icon: "◈", image: "",
+          characters: ["El Ánima", "Bak"], color: "#fb7185", icon: "◈", image: "",
           parentId: "", convergesTo: "", simultaneousWith: "", isHidden: false, prophecyLinks: []
         })
       ];
@@ -2803,6 +3169,9 @@
         const cfgRef = doc(db, ...CONFIG_PATH);
         const evCol = collection(db, ...EVENTS_COL_PATH);
         const charCol = collection(db, ...CHARS_COL_PATH);
+        const bestiaryCol = collection(db, ...BESTIARY_COL_PATH);
+        const itemsCol = collection(db, ...ITEMS_COL_PATH);
+        const placesCol = collection(db, ...PLACES_COL_PATH);
 
         const cfgSnap = await getDoc(cfgRef);
         const evSnap = await getDocs(evCol);
@@ -2873,6 +3242,34 @@
         }, (err) => {
           console.error("Error snapshot characters:", err);
         });
+
+        // Listeners tiempo real: Códice (Fase 3: Bestiario, Objetos y Lugares)
+        onSnapshot(bestiaryCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(normalizeCreature({ id: d.id, ...d.data() })));
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          bestiary = list;
+          saveLocalMirror();
+          renderAll();
+        }, (err) => console.error("Error snapshot bestiary:", err));
+
+        onSnapshot(itemsCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(normalizeItem({ id: d.id, ...d.data() })));
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          items = list;
+          saveLocalMirror();
+          renderAll();
+        }, (err) => console.error("Error snapshot items:", err));
+
+        onSnapshot(placesCol, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(normalizePlace({ id: d.id, ...d.data() })));
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          places = list;
+          saveLocalMirror();
+          renderAll();
+        }, (err) => console.error("Error snapshot places:", err));
       } catch (err) {
         console.error("Firebase init failed:", err);
         firebaseReady = false;
@@ -2999,6 +3396,77 @@
         console.error("Error restaurando personajes:", err);
       }
     }
+
+    function getCodexStore(kind) {
+      if (kind === "bestiary") return { arr: bestiary, setArr: (a) => { bestiary = a; }, col: BESTIARY_COL_PATH, norm: normalizeCreature };
+      if (kind === "items")    return { arr: items,    setArr: (a) => { items = a; },    col: ITEMS_COL_PATH,    norm: normalizeItem };
+      return                          { arr: places,   setArr: (a) => { places = a; },   col: PLACES_COL_PATH,   norm: normalizePlace };
+    }
+
+    async function persistCodexEntry(kind, rawObj) {
+      const store = getCodexStore(kind);
+      const clean = store.norm(rawObj);
+      const list = [...store.arr];
+      const idx = list.findIndex(x => x.id === clean.id);
+      if (idx >= 0) list[idx] = clean; else list.push(clean);
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      store.setArr(list);
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Guardando...");
+      try {
+        await setDoc(doc(db, ...store.col, clean.id), clean);
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al guardar");
+        toast("Error al sincronizar en la nube");
+      }
+    }
+
+    async function deleteCodexEntry(kind, id) {
+      const store = getCodexStore(kind);
+      store.setArr(store.arr.filter(x => x.id !== id));
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Eliminando...");
+      try {
+        await deleteDoc(doc(db, ...store.col, id));
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al eliminar");
+        toast("Error al eliminar en la nube");
+      }
+    }
+
+    async function replaceAllCodexEntries(kind, newList = []) {
+      const store = getCodexStore(kind);
+      const oldIds = store.arr.map(x => x.id);
+      const cleanList = newList.map(store.norm).sort((a, b) => a.name.localeCompare(b.name));
+      store.setArr(cleanList);
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      try {
+        const ops = [];
+        oldIds.forEach(id => { if (!cleanList.some(x => x.id === id)) ops.push({ t: "del", id }); });
+        cleanList.forEach(x => ops.push({ t: "set", x }));
+        for (let i = 0; i < ops.length; i += 380) {
+          const b = writeBatch(db);
+          ops.slice(i, i + 380).forEach(op => {
+            if (op.t === "set") b.set(doc(db, ...store.col, op.x.id), op.x);
+            else b.delete(doc(db, ...store.col, op.id));
+          });
+          await b.commit();
+        }
+      } catch (err) {
+        console.error(`Error restaurando ${kind}:`, err);
+      }
+    }
+
 
 
     async function persistBatch(upsertEvents = [], deleteIds = [], updateConfig = false) {
@@ -3190,11 +3658,726 @@
       updateHeaderUI();
       if (activeTab === "characters") {
         renderCharactersView();
+      } else if (activeTab === "codex") {
+        renderCodexView();
       } else {
         renderEraBar();
         renderFilterBanner();
         renderTree();
       }
+    }
+
+    // =====================================================
+    // FASE 3 (v4.0): CÓDICE (BESTIARIO · OBJETOS · LUGARES)
+    // =====================================================
+    function renderCodexView() {
+      const wrap = $("codex-inner");
+      if (!wrap) return;
+
+      const isBst = codexSubTab === "bestiary";
+      const isItm = codexSubTab === "items";
+      const isPlc = codexSubTab === "places";
+
+      const rawPool = isBst ? bestiary : (isItm ? items : places);
+      const visiblePool = showHidden ? rawPool : rawPool.filter(x => !x.isHidden);
+      const q = (codexFilters.search || "").trim().toLowerCase();
+
+      const filtered = visiblePool.filter(x => {
+        if (codexFilters.category && x.category.toLowerCase() !== codexFilters.category.toLowerCase()) return false;
+        if (codexFilters.eraId && !(x.eraIds || []).includes(codexFilters.eraId)) return false;
+        if (q) {
+          const hay = [
+            x.name, x.alias, x.subtitle, x.category, x.dangerLevel, x.rarity, x.status,
+            x.energyAffinity, x.habitat, x.creator, x.owner, x.treeZone, x.ruler, x.inhabitants,
+            x.summary, x.lore, x.appearance, x.rules, x.weaknesses,
+            ...(x.abilities || []), ...(x.powers || []), ...(x.features || []), ...(x.relatedChars || [])
+          ].filter(Boolean).join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const cats = isBst ? BESTIARY_CATEGORIES : (isItm ? ITEM_CATEGORIES : PLACE_CATEGORIES);
+      const orderedEras = sortedEras();
+      const activeEl = document.activeElement;
+      const wasSearchFocused = activeEl && activeEl.id === "codex-search-box";
+      const selStart = wasSearchFocused ? activeEl.selectionStart : null;
+      const hasAnyFlt = !!(codexFilters.search || codexFilters.category || codexFilters.eraId);
+
+      const searchPlaceholder = isBst
+        ? "🔍 Buscar criatura, raza, hábitat o debilidad..."
+        : (isItm ? "🔍 Buscar arma, artefacto, dueño, creador o regla..." : "🔍 Buscar Titán, plano, colonia, ruina o gobernante...");
+
+      const emptyTitle = isBst
+        ? "Tu Bestiario está vacío"
+        : (isItm ? "Tu Biblia de Objetos y Armas está vacía" : "Tu Atlas de Zonas y Lugares está vacío");
+      const emptyDesc = isBst
+        ? "Registrá criaturas, razas y entidades de Zykora (Ballenas Abismales, Skarrak, Dracónidos, Zykoritos, El Caos...)."
+        : (isItm ? "Catalogá armas, artefactos y reliquias (Los 7 Huevos Prisión, La Brújula de Plata, El Crisol, Armas Vyrak, la Lanza de Kora...)."
+                 : "Mapeá planos, Titanes, Colonias Hak y dimensiones (Skarhold, Jardín Prístino, La Biblioteca, Titán Tártarus, El Vacío...).");
+      const addLabel = isBst ? "＋ Nueva criatura" : (isItm ? "＋ Nuevo objeto" : "＋ Nuevo lugar");
+
+      wrap.innerHTML = `
+        <div class="codex-subtabs" role="tablist">
+          <button class="codex-subtab ${isBst ? "active" : ""}" data-csub="bestiary">
+            <span class="sub-ico">🐾</span>
+            <span>Bestiario</span>
+            <span class="sub-cnt">${bestiary.length}</span>
+          </button>
+          <button class="codex-subtab ${isItm ? "active" : ""}" data-csub="items">
+            <span class="sub-ico">⚔️</span>
+            <span>Objetos</span>
+            <span class="sub-cnt">${items.length}</span>
+          </button>
+          <button class="codex-subtab ${isPlc ? "active" : ""}" data-csub="places">
+            <span class="sub-ico">🗺️</span>
+            <span>Lugares</span>
+            <span class="sub-cnt">${places.length}</span>
+          </button>
+        </div>
+
+        <div class="char-search-row">
+          <input id="codex-search-box" class="char-search-input" type="text" placeholder="${searchPlaceholder}" value="${esc(codexFilters.search)}" />
+          ${hasAnyFlt ? `<button id="codex-reset-flt" class="btn" style="padding:0 12px;">✕</button>` : ""}
+        </div>
+
+        <div class="char-filter-strip">
+          <button class="c-pill ${!codexFilters.category ? "active" : ""}" data-cx-cat="">✦ Todas</button>
+          ${cats.map(cat => `
+            <button class="c-pill ${codexFilters.category.toLowerCase() === cat.toLowerCase() ? "active" : ""}" data-cx-cat="${esc(cat)}">${esc(cat)}</button>
+          `).join("")}
+        </div>
+
+        <div class="char-filter-strip">
+          <button class="c-pill ${!codexFilters.eraId ? "active" : ""}" data-cx-era="">🌌 Todas las Eras</button>
+          ${orderedEras.map(er => `
+            <button class="c-pill ${codexFilters.eraId === er.id ? "active" : ""}" data-cx-era="${esc(er.id)}">
+              <span class="dot" style="background:${esc(er.color || '#f0c36d')}"></span>
+              <span>${esc(er.name)}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="char-meta-bar">
+          <span>Mostrando <strong>${filtered.length}</strong> de ${visiblePool.length} registro(s)</span>
+          ${isUnlocked ? `<button id="codex-quick-new" class="chip-btn unlocked" style="height:28px;font-size:11px;">${addLabel}</button>` : ""}
+        </div>
+
+        ${filtered.length ? `
+          <div class="codex-grid">
+            ${filtered.map(entry => {
+              const col = entry.color || "#f0c36d";
+              const botBadge = isBst ? `⚠ ${entry.dangerLevel}` : (isItm ? entry.rarity : entry.status);
+              const subLine = isBst
+                ? (entry.alias || entry.habitat || entry.energyAffinity)
+                : (isItm ? (entry.owner ? `Portador: ${entry.owner}` : (entry.subtitle || entry.creator || entry.energyAffinity))
+                         : (entry.subtitle || entry.treeZone));
+              const footLeft = isBst
+                ? (entry.energyAffinity || "")
+                : (isItm ? (entry.status || "") : (entry.treeZone.split(" (")[0] || ""));
+              const eraNames = (entry.eraIds || []).map(id => eras.find(e => e.id === id)?.name).filter(Boolean);
+              return `
+                <article class="codex-card ${entry.isHidden ? "is-hidden-entry" : ""}" data-codex-id="${esc(entry.id)}" style="--entry-color:${esc(col)};">
+                  <div class="codex-media">
+                    ${entry.image
+                      ? `<img src="${esc(entry.image)}" alt="${esc(entry.name)}" loading="lazy" />`
+                      : `<div class="codex-emblem">${esc(entry.icon || (isBst ? "🐾" : (isItm ? "⚔️" : "🗺️")))}</div>`}
+                    <span class="codex-top-badge">${esc(entry.category)}</span>
+                    ${entry.isHidden ? `<span class="char-hidden-badge" title="Oculto">👁️‍🗨️</span>` : ""}
+                    ${botBadge ? `<span class="codex-bot-badge">${esc(botBadge)}</span>` : ""}
+                  </div>
+                  <div class="codex-body">
+                    <div class="codex-name">${esc(entry.name)}</div>
+                    ${subLine ? `<div class="codex-sub">${esc(subLine)}</div>` : ""}
+                    ${entry.summary ? `<div class="codex-sum">${esc(entry.summary)}</div>` : ""}
+                    <div class="codex-footer">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(footLeft || (eraNames[0] || "Zykora"))}</span>
+                      <span style="flex-shrink:0;color:var(--gold);font-weight:700;">${eraNames.length ? esc(eraNames[0].replace(/^Era\s+/i, "")) : "✦"}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        ` : `
+          <div class="char-empty-state">
+            <div style="font-size:34px;margin-bottom:8px;">${isBst ? "🐾" : (isItm ? "⚔️" : "🗺️")}</div>
+            <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--gold);margin-bottom:6px;">
+              ${rawPool.length === 0 ? emptyTitle : "Sin resultados con estos filtros"}
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;line-height:1.45;">
+              ${rawPool.length === 0 ? emptyDesc : "Probá limpiar la búsqueda o elegir otra categoría o Era."}
+            </p>
+            ${rawPool.length === 0
+              ? `<button id="codex-empty-add" class="btn btn-primary">${addLabel}</button>`
+              : `<button id="codex-empty-reset" class="btn">Limpiar filtros</button>`}
+          </div>
+        `}
+      `;
+
+      const searchEl = wrap.querySelector("#codex-search-box");
+      if (wasSearchFocused && searchEl) {
+        searchEl.focus();
+        if (selStart !== null) searchEl.setSelectionRange(selStart, selStart);
+      }
+      searchEl?.addEventListener("input", (e) => {
+        codexFilters.search = e.target.value;
+        renderCodexView();
+      });
+
+      const resetFlt = () => { codexFilters = { search: "", category: "", eraId: "" }; renderCodexView(); };
+      wrap.querySelector("#codex-reset-flt")?.addEventListener("click", resetFlt);
+      wrap.querySelector("#codex-empty-reset")?.addEventListener("click", resetFlt);
+      wrap.querySelector("#codex-quick-new")?.addEventListener("click", () => openCodexForm(codexSubTab));
+      wrap.querySelector("#codex-empty-add")?.addEventListener("click", () => openCodexForm(codexSubTab));
+
+      wrap.querySelectorAll("[data-csub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          codexSubTab = btn.dataset.csub;
+          codexFilters = { search: "", category: "", eraId: "" };
+          updateHeaderUI();
+          renderCodexView();
+        });
+      });
+      wrap.querySelectorAll("[data-cx-cat]").forEach(btn => {
+        btn.addEventListener("click", () => { codexFilters.category = btn.dataset.cxCat; renderCodexView(); });
+      });
+      wrap.querySelectorAll("[data-cx-era]").forEach(btn => {
+        btn.addEventListener("click", () => { codexFilters.eraId = btn.dataset.cxEra; renderCodexView(); });
+      });
+      wrap.querySelectorAll("[data-codex-id]").forEach(card => {
+        card.addEventListener("click", () => openCodexDetail(codexSubTab, card.dataset.codexId));
+      });
+    }
+
+    function openCodexDetail(kind, entryId) {
+      const store = getCodexStore(kind);
+      const entry = store.arr.find(x => x.id === entryId);
+      if (!entry) return;
+      const isBst = kind === "bestiary";
+      const isItm = kind === "items";
+      const isPlc = kind === "places";
+      const col = entry.color || "#f0c36d";
+      const entryEras = (entry.eraIds || []).map(id => eras.find(e => e.id === id)).filter(Boolean);
+
+      // Personajes vinculados
+      const charRefs = isItm
+        ? [entry.owner, entry.creator].filter(Boolean)
+        : (isPlc ? [entry.ruler, ...(entry.relatedChars || [])].filter(Boolean) : (entry.relatedChars || []));
+      const uniqueCharRefs = [...new Set(charRefs)];
+
+      // Eventos del árbol que mencionan este nombre
+      const lowName = entry.name.toLowerCase();
+      const mentionedEvents = events.filter(ev => {
+        if (!showHidden && ev.isHidden && ev.type !== "era_break") return false;
+        const hay = `${ev.title} ${ev.summary} ${ev.lore}`.toLowerCase();
+        return lowName.length >= 3 && hay.includes(lowName);
+      });
+
+      const subTitle = isBst ? entry.alias : entry.subtitle;
+      const pillsHtml = isBst ? `
+        <span class="meta-pill" style="border-color:${esc(col)};color:${esc(col)};">${esc(entry.category)}</span>
+        <span class="meta-pill danger-pill">⚠ Peligro: ${esc(entry.dangerLevel)}</span>
+        ${entry.energyAffinity ? `<span class="meta-pill">◈ ${esc(entry.energyAffinity)}</span>` : ""}
+        ${entry.habitat ? `<span class="meta-pill">🗺️ ${esc(entry.habitat)}</span>` : ""}
+      ` : (isItm ? `
+        <span class="meta-pill" style="border-color:${esc(col)};color:${esc(col)};">${esc(entry.category)}</span>
+        <span class="meta-pill rarity-pill">★ ${esc(entry.rarity)}</span>
+        <span class="meta-pill">${esc(entry.status)}</span>
+        ${entry.energyAffinity ? `<span class="meta-pill">◈ ${esc(entry.energyAffinity)}</span>` : ""}
+        ${entry.creator ? `<span class="meta-pill">⚒ Creador: ${esc(entry.creator)}</span>` : ""}
+        ${entry.owner ? `<span class="meta-pill">👤 Portador: ${esc(entry.owner)}</span>` : ""}
+      ` : `
+        <span class="meta-pill" style="border-color:${esc(col)};color:${esc(col)};">${esc(entry.category)}</span>
+        <span class="meta-pill zone-pill">🌳 ${esc(entry.treeZone)}</span>
+        <span class="meta-pill">${esc(entry.status)}</span>
+        ${entry.ruler ? `<span class="meta-pill">👑 ${esc(entry.ruler)}</span>` : ""}
+        ${entry.inhabitants ? `<span class="meta-pill">👥 ${esc(entry.inhabitants)}</span>` : ""}
+      `);
+
+      const listTags = isBst ? entry.abilities : (isItm ? entry.powers : entry.features);
+      const listTitle = isBst ? "⚡ Rasgos y Habilidades" : (isItm ? "⚡ Poderes y Efectos" : "✦ Puntos clave y Leyes del lugar");
+      const specialText = isBst ? entry.weaknesses : (isItm ? entry.rules : "");
+      const specialTitle = isBst ? "🛡 Debilidades / Contención" : "📜 Reglas, Límites o Condiciones";
+
+      openSheet(`${entry.icon || "✦"} ${entry.name}`, `
+        ${entry.image ? `<img src="${esc(entry.image)}" class="detail-hero-img" id="cx-img-zoom" alt="${esc(entry.name)}" />` : ""}
+        ${subTitle ? `<div style="font-size:12.5px;color:${esc(col)};font-weight:700;margin-bottom:6px;">${esc(subTitle)}</div>` : ""}
+
+        <div class="detail-meta">
+          ${pillsHtml}
+          ${entry.isHidden ? `<span class="meta-pill" style="border-color:var(--violet);color:#ddd6fe;">👁️ Oculto</span>` : ""}
+          ${entryEras.map(er => `<span class="meta-pill" style="border-color:${esc(er.color || '#f0c36d')}88;color:${esc(er.color || '#f0c36d')};">🌌 ${esc(er.name)}</span>`).join("")}
+        </div>
+
+        ${entry.summary ? `<p style="font-size:13.5px;line-height:1.5;color:#eef2ff;margin:6px 0 10px;">${esc(entry.summary)}</p>` : ""}
+
+        ${entry.appearance ? `
+          <div class="detail-block">
+            <div class="detail-block-title">🎨 Apariencia y Diseño Visual</div>
+            <p style="font-size:12.6px;line-height:1.5;color:#dbeafe;margin:0;white-space:pre-wrap;">${esc(entry.appearance)}</p>
+          </div>
+        ` : ""}
+
+        ${(listTags || []).length ? `
+          <div class="detail-block">
+            <div class="detail-block-title">${listTitle}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${listTags.map(t => `<span class="tech-pill-det">${esc(t)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${specialText ? `
+          <div class="detail-block" style="border-color:rgba(251,113,133,0.34);">
+            <div class="detail-block-title" style="color:#fecdd3;">${specialTitle}</div>
+            <p style="font-size:12.6px;line-height:1.5;color:#ffe4e6;margin:0;white-space:pre-wrap;">${esc(specialText)}</p>
+          </div>
+        ` : ""}
+
+        ${entry.lore ? `
+          <div class="lore-box">
+            <button class="lore-toggle" id="btn-cx-lore-toggle">
+              <span>📜 Historia y Lore completo</span>
+              <span id="cx-lore-arrow">▼</span>
+            </button>
+            <div class="lore-content open" id="cx-lore-content">${esc(entry.lore)}</div>
+          </div>
+        ` : ""}
+
+        ${uniqueCharRefs.length ? `
+          <div class="detail-block">
+            <div class="detail-block-title">👥 Personajes vinculados</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${uniqueCharRefs.map(nm => {
+                const linked = findCharacterByName(nm);
+                if (linked) {
+                  const cc = linked.energyColor || "#f0c36d";
+                  return `<button class="f-chip" data-cx-open-char="${esc(linked.id)}" style="border-color:${esc(cc)};color:#fff;background:${hexToRgba(cc, 0.16)};">👤 ${esc(linked.name)} ↗</button>`;
+                }
+                return `<span class="meta-pill">👤 ${esc(nm)}</span>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${mentionedEvents.length ? `
+          <div class="detail-block">
+            <div class="detail-block-title">🌳 Mencionado en la Línea Temporal (${mentionedEvents.length})</div>
+            ${mentionedEvents.slice(0, 8).map(ev => {
+              const er = eras.find(e => e.id === ev.eraId);
+              return `
+                <div class="linked-ev-row" data-cx-jump-ev="${esc(ev.id)}">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:12.5px;font-weight:700;color:#eef2ff;">${esc(ev.icon || "✦")} ${esc(ev.title)}</div>
+                    <div style="font-size:10.5px;color:var(--text-muted);">${esc(er?.name || "Sin Era")}</div>
+                  </div>
+                  <span style="color:var(--gold);font-size:12px;font-weight:700;">Ver →</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : ""}
+
+        ${isUnlocked ? `
+          <div class="quick-action-grid">
+            <button class="btn btn-primary" id="cx-edit">✏️ Editar</button>
+            <button class="btn" id="cx-toggle-hidden">${entry.isHidden ? "👁️ Hacer Público" : "👁️‍🗨️ Hacer Oculto"}</button>
+            <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="cx-del">🗑 Eliminar</button>
+          </div>
+        ` : `
+          <div class="section-divider"></div>
+          <button class="btn btn-full" id="cx-unlock">🔒 Desbloquear para editar</button>
+        `}
+      `, (body) => {
+        body.querySelector("#cx-img-zoom")?.addEventListener("click", () => {
+          $("lightbox-img").src = entry.image;
+          $("lightbox").classList.add("open");
+        });
+        body.querySelector("#btn-cx-lore-toggle")?.addEventListener("click", () => {
+          const c = body.querySelector("#cx-lore-content");
+          const open = c.classList.toggle("open");
+          body.querySelector("#cx-lore-arrow").textContent = open ? "▼" : "▶";
+        });
+        body.querySelectorAll("[data-cx-open-char]").forEach(btn => {
+          btn.addEventListener("click", () => openCharacterDetail(btn.dataset.cxOpenChar));
+        });
+        body.querySelectorAll("[data-cx-jump-ev]").forEach(row => {
+          row.addEventListener("click", () => {
+            const evId = row.dataset.cxJumpEv;
+            closeSheet();
+            activeTab = "tree";
+            renderAll();
+            setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 60);
+          });
+        });
+
+        if (!isUnlocked) {
+          body.querySelector("#cx-unlock")?.addEventListener("click", openPinModal);
+          return;
+        }
+        body.querySelector("#cx-edit").addEventListener("click", () => openCodexForm(kind, entry));
+        body.querySelector("#cx-toggle-hidden").addEventListener("click", async () => {
+          const next = !entry.isHidden;
+          await persistCodexEntry(kind, { ...entry, isHidden: next, updatedAt: Date.now() });
+          toast(next ? "👁️‍🗨️ Marcado como Oculto" : "👁️ Ahora es Público");
+          openCodexDetail(kind, entry.id);
+        });
+        body.querySelector("#cx-del").addEventListener("click", async () => {
+          if (!confirm(`¿Eliminar "${entry.name}" del Códice?`)) return;
+          await deleteCodexEntry(kind, entry.id);
+          closeSheet();
+          toast("🗑 Registro eliminado");
+        });
+      });
+    }
+
+    function openCodexForm(kind, editing = null) {
+      if (!ensureUnlocked()) return;
+      const isBst = kind === "bestiary";
+      const isItm = kind === "items";
+      const isPlc = kind === "places";
+      const store = getCodexStore(kind);
+      const entry = editing ? store.norm(editing) : store.norm({});
+
+      let selectedColor = entry.color || "#f0c36d";
+      let selectedIcon = entry.icon || (isBst ? "🐾" : (isItm ? "⚔️" : "🗺️"));
+      let currentImage = entry.image || "";
+      let selectedEraIds = new Set(entry.eraIds || []);
+      const orderedEras = sortedEras();
+      const energyOpts = getCodexEnergyChoices();
+      const cats = isBst ? BESTIARY_CATEGORIES : (isItm ? ITEM_CATEGORIES : PLACE_CATEGORIES);
+      const knownChars = getAllCharacters();
+      const folderName = isBst ? "bestiario" : (isItm ? "objetos" : "lugares");
+
+      const titleLabel = editing
+        ? `Editar · ${entry.name}`
+        : (isBst ? "🐾 Nueva Criatura / Raza" : (isItm ? "⚔️ Nuevo Objeto / Arma" : "🗺️ Nueva Zona / Lugar"));
+
+      const specificFieldsHtml = isBst ? `
+        <div class="field">
+          <label for="cx-alias">Epíteto / Clasificación</label>
+          <input id="cx-alias" type="text" placeholder="Ej.: Cazador Insectoide, Jardineros del Árbol..." value="${esc(entry.alias)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-cat">Categoría</label>
+            <select id="cx-cat">${cats.map(c => `<option value="${esc(c)}" ${entry.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="cx-danger">Nivel de peligro</label>
+            <select id="cx-danger">${DANGER_LEVELS.map(d => `<option value="${esc(d)}" ${entry.dangerLevel === d ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-energy">Afinidad energética</label>
+            <select id="cx-energy">${energyOpts.map(e => `<option value="${esc(e.name)}" ${entry.energyAffinity.toLowerCase() === e.name.toLowerCase() ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="cx-habitat">Hábitat / Origen</label>
+            <input id="cx-habitat" type="text" placeholder="Ej.: Pliegues de la Existencia..." value="${esc(entry.habitat)}" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cx-tags">Habilidades / Rasgos (separados por coma)</label>
+          <textarea id="cx-tags" style="min-height:54px;" placeholder="Ej.: Regeneración tras estallar, Viaje entre pliegues...">${esc((entry.abilities || []).join(", "))}</textarea>
+        </div>
+        <div class="field">
+          <label for="cx-special">Debilidades / Forma de contención</label>
+          <textarea id="cx-special" style="min-height:50px;" placeholder="Qué puede dañarla o frenarla...">${esc(entry.weaknesses)}</textarea>
+        </div>
+        <div class="field">
+          <label for="cx-relchars">Personajes relacionados (separados por coma)</label>
+          <input id="cx-relchars" type="text" placeholder="Ej.: Kora, La Supresora..." value="${esc((entry.relatedChars || []).join(", "))}" />
+        </div>
+      ` : (isItm ? `
+        <div class="field">
+          <label for="cx-sub">Subtítulo / Tipo breve</label>
+          <input id="cx-sub" type="text" placeholder="Ej.: Artefacto de estasis temporal, Lanza de doble núcleo..." value="${esc(entry.subtitle)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-cat">Categoría</label>
+            <select id="cx-cat">${cats.map(c => `<option value="${esc(c)}" ${entry.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="cx-rarity">Rareza</label>
+            <select id="cx-rarity">${ITEM_RARITIES.map(r => `<option value="${esc(r)}" ${entry.rarity === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-status">Estado actual</label>
+            <select id="cx-status">${ITEM_STATUSES.map(s => `<option value="${esc(s)}" ${entry.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="cx-energy">Energía asociada</label>
+            <select id="cx-energy">${energyOpts.map(e => `<option value="${esc(e.name)}" ${entry.energyAffinity.toLowerCase() === e.name.toLowerCase() ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-creator">Creador / Forjador</label>
+            <input id="cx-creator" type="text" placeholder="Ej.: El Arquitecto..." value="${esc(entry.creator)}" />
+          </div>
+          <div class="field">
+            <label for="cx-owner">Portador / Custodio</label>
+            <input id="cx-owner" type="text" placeholder="Ej.: Rei, Be, Torvak..." value="${esc(entry.owner)}" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cx-tags">Poderes / Funciones (separados por coma)</label>
+          <textarea id="cx-tags" style="min-height:54px;" placeholder="Ej.: Detiene el tiempo, Duplicación de hojas, Alerta de Ejecutores...">${esc((entry.powers || []).join(", "))}</textarea>
+        </div>
+        <div class="field">
+          <label for="cx-special">Reglas, límites o costos</label>
+          <textarea id="cx-special" style="min-height:54px;" placeholder="Ej.: Solo puede abrirse con la energía de quien lo activó...">${esc(entry.rules)}</textarea>
+        </div>
+      ` : `
+        <div class="field">
+          <label for="cx-sub">Subtítulo / Descripción corta</label>
+          <input id="cx-sub" type="text" placeholder="Ej.: Titán cerrado y disciplinado, Prisión de la Era Oscura..." value="${esc(entry.subtitle)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-cat">Tipo de zona</label>
+            <select id="cx-cat">${cats.map(c => `<option value="${esc(c)}" ${entry.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="cx-status">Estado actual</label>
+            <select id="cx-status">${PLACE_STATUSES.map(s => `<option value="${esc(s)}" ${entry.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cx-zone">Ubicación respecto al Gran Árbol</label>
+          <select id="cx-zone">${TREE_ZONES.map(z => `<option value="${esc(z)}" ${entry.treeZone === z ? "selected" : ""}>${esc(z)}</option>`).join("")}</select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cx-ruler">Gobernante / Guardián</label>
+            <input id="cx-ruler" type="text" placeholder="Ej.: Torvak, Consejo de Ejecutores..." value="${esc(entry.ruler)}" />
+          </div>
+          <div class="field">
+            <label for="cx-inhab">Habitantes / Pueblo</label>
+            <input id="cx-inhab" type="text" placeholder="Ej.: Skarianos, Zykoritos..." value="${esc(entry.inhabitants)}" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cx-tags">Hitos, biomas o leyes propias (separados por coma)</label>
+          <textarea id="cx-tags" style="min-height:54px;" placeholder="Ej.: El Crisol de Torvak, Montaña petrificada, Neutraliza magia...">${esc((entry.features || []).join(", "))}</textarea>
+        </div>
+        <div class="field">
+          <label for="cx-relchars">Personajes vinculados (separados por coma)</label>
+          <input id="cx-relchars" type="text" placeholder="Ej.: Alpha, Be, Dans..." value="${esc((entry.relatedChars || []).join(", "))}" />
+        </div>
+      `);
+
+      openSheet(titleLabel, `
+        <div class="field">
+          <label for="cx-name">Nombre *</label>
+          <input id="cx-name" type="text" placeholder="${isBst ? "Ej.: Ballena Abismal, Skarrak..." : (isItm ? "Ej.: Los 7 Huevos Prisión, Brújula de Plata..." : "Ej.: Skarhold, Jardín Prístino, El Vacío...")}" value="${esc(entry.name)}" />
+        </div>
+
+        ${specificFieldsHtml}
+
+        ${knownChars.length && !isItm ? `
+          <div class="hint" style="display:flex;flex-wrap:wrap;gap:5px;margin:-6px 0 12px;">
+            ${knownChars.slice(0, 14).map(c => `<a href="#" data-cx-addchar="${esc(c)}" style="padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#dbeafe;text-decoration:none;font-size:11px;">+${esc(c)}</a>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="field">
+          <label>Era(s) donde aparece</label>
+          <div class="era-check-grid">
+            ${orderedEras.map(er => `
+              <button type="button" class="f-chip ${selectedEraIds.has(er.id) ? "active" : ""}" data-cx-era-pick="${esc(er.id)}">
+                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${esc(er.color || '#f0c36d')};margin-right:4px;"></span>${esc(er.name)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cx-app">🎨 Apariencia física / Atmósfera visual</label>
+          <textarea id="cx-app" style="min-height:54px;" placeholder="Colores, forma, tamaño, materiales o estética...">${esc(entry.appearance)}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="cx-sum">Resumen corto (visible en la tarjeta)</label>
+          <textarea id="cx-sum" style="min-height:52px;" placeholder="1 o 2 líneas de resumen...">${esc(entry.summary)}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="cx-lore">📜 Historia y Lore completo</label>
+          <textarea id="cx-lore" style="min-height:82px;" placeholder="Origen, leyendas, eventos importantes...">${esc(entry.lore)}</textarea>
+        </div>
+
+        <label class="toggle-card">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:#e9d5ff;">👁️‍🗨️ Registro Oculto / Spoiler</div>
+            <div style="font-size:11px;color:var(--text-muted);">Se esconde al desactivar el ojo en la barra superior.</div>
+          </div>
+          <input id="cx-hidden" type="checkbox" ${entry.isHidden ? "checked" : ""} />
+        </label>
+
+        <div class="field">
+          <label>Color de acento</label>
+          <div class="swatches" id="cx-swatches">
+            ${COLOR_SWATCHES.map(s => `<div class="swatch ${selectedColor.toLowerCase() === s.color.toLowerCase() ? "active" : ""}" data-col="${s.color}" title="${esc(s.name)}" style="background:${s.color}"></div>`).join("")}
+            <input type="color" id="cx-col-custom" value="${esc(selectedColor)}" style="width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer;" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ícono</label>
+          <div class="icon-picker" id="cx-icons">
+            ${["🐾","🐉","🐋","🕷","👻","🌿","⚔️","🛡","🔮","🧭","🥚","👑","🏛","🗺️","🪐","🌋","🌀","✨"].map(ic => `<button type="button" class="icon-opt ${selectedIcon === ic ? "active" : ""}" data-ic="${ic}">${ic}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Imagen (opcional · galería o carpeta <code class="inline">./img/${folderName}/</code>)</label>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <label class="btn" style="cursor:pointer;">
+              📷 Galería
+              <input id="cx-img-file" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn" id="cx-img-local">📁 Ruta img/</button>
+            <button type="button" class="btn btn-danger" id="cx-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
+          </div>
+          <input id="cx-img-url" type="text" placeholder="./img/${folderName}/nombre.webp o https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
+          <div id="cx-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
+        </div>
+
+        <button id="cx-save" class="btn btn-primary btn-full" style="margin-top:8px;">💾 Guardar en la nube</button>
+      `, (body) => {
+        body.querySelectorAll("[data-cx-era-pick]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.cxEraPick;
+            if (selectedEraIds.has(id)) selectedEraIds.delete(id); else selectedEraIds.add(id);
+            btn.classList.toggle("active", selectedEraIds.has(id));
+          });
+        });
+        body.querySelectorAll("[data-cx-addchar]").forEach(a => {
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const inp = body.querySelector("#cx-relchars");
+            if (!inp) return;
+            const list = inp.value.split(",").map(s => s.trim()).filter(Boolean);
+            if (!list.includes(a.dataset.cxAddchar)) list.push(a.dataset.cxAddchar);
+            inp.value = list.join(", ");
+          });
+        });
+        body.querySelectorAll("#cx-swatches .swatch").forEach(sw => {
+          sw.addEventListener("click", () => {
+            selectedColor = sw.dataset.col;
+            body.querySelector("#cx-col-custom").value = selectedColor;
+            body.querySelectorAll("#cx-swatches .swatch").forEach(x => x.classList.remove("active"));
+            sw.classList.add("active");
+          });
+        });
+        body.querySelector("#cx-col-custom").addEventListener("input", (e) => {
+          selectedColor = e.target.value;
+          body.querySelectorAll("#cx-swatches .swatch").forEach(x => x.classList.remove("active"));
+        });
+        body.querySelectorAll("#cx-icons .icon-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedIcon = btn.dataset.ic;
+            body.querySelectorAll("#cx-icons .icon-opt").forEach(x => x.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+
+        body.querySelector("#cx-img-file").addEventListener("change", async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            toast("Comprimiendo imagen...");
+            currentImage = await compressImageFile(f, 720, 0.74);
+            body.querySelector("#cx-img-url").value = "";
+            body.querySelector("#cx-img-prev").innerHTML = `<img src="${currentImage}" alt="Vista previa" />`;
+            body.querySelector("#cx-img-clear").style.display = "inline-flex";
+          } catch { toast("No se pudo procesar la imagen"); }
+        });
+        body.querySelector("#cx-img-local").addEventListener("click", () => {
+          const nm = body.querySelector("#cx-name").value.trim() || "nombre";
+          const path = `./img/${folderName}/${slugifyFilename(nm)}.webp`;
+          currentImage = path;
+          body.querySelector("#cx-img-url").value = path;
+          body.querySelector("#cx-img-prev").innerHTML = `<img src="${esc(path)}" alt="Vista previa" onerror="this.style.display='none'" />`;
+          body.querySelector("#cx-img-clear").style.display = "inline-flex";
+          toast(`Ruta asignada: ${path}`);
+        });
+        body.querySelector("#cx-img-url").addEventListener("input", (e) => {
+          const u = e.target.value.trim();
+          currentImage = u;
+          body.querySelector("#cx-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" onerror="this.style.display='none'" />` : "";
+          body.querySelector("#cx-img-clear").style.display = u ? "inline-flex" : "none";
+        });
+        body.querySelector("#cx-img-clear").addEventListener("click", () => {
+          currentImage = "";
+          body.querySelector("#cx-img-url").value = "";
+          body.querySelector("#cx-img-prev").innerHTML = "";
+          body.querySelector("#cx-img-clear").style.display = "none";
+        });
+
+        body.querySelector("#cx-save").addEventListener("click", async () => {
+          const name = body.querySelector("#cx-name").value.trim();
+          if (!name) { toast("Escribí un nombre"); return; }
+          const parseList = (el) => el ? el.value.split(/[,
+]/).map(s => s.trim()).filter(Boolean) : [];
+          const base = {
+            id: entry.id,
+            name,
+            category: body.querySelector("#cx-cat").value,
+            eraIds: [...selectedEraIds],
+            appearance: body.querySelector("#cx-app").value.trim(),
+            summary: body.querySelector("#cx-sum").value.trim(),
+            lore: body.querySelector("#cx-lore").value.trim(),
+            image: currentImage,
+            icon: selectedIcon,
+            color: selectedColor,
+            isHidden: body.querySelector("#cx-hidden").checked,
+            updatedAt: Date.now()
+          };
+          if (isBst) {
+            Object.assign(base, {
+              alias: body.querySelector("#cx-alias").value.trim(),
+              dangerLevel: body.querySelector("#cx-danger").value,
+              energyAffinity: body.querySelector("#cx-energy").value,
+              habitat: body.querySelector("#cx-habitat").value.trim(),
+              abilities: parseList(body.querySelector("#cx-tags")),
+              weaknesses: body.querySelector("#cx-special").value.trim(),
+              relatedChars: parseList(body.querySelector("#cx-relchars"))
+            });
+          } else if (isItm) {
+            Object.assign(base, {
+              subtitle: body.querySelector("#cx-sub").value.trim(),
+              rarity: body.querySelector("#cx-rarity").value,
+              status: body.querySelector("#cx-status").value,
+              energyAffinity: body.querySelector("#cx-energy").value,
+              creator: body.querySelector("#cx-creator").value.trim(),
+              owner: body.querySelector("#cx-owner").value.trim(),
+              powers: parseList(body.querySelector("#cx-tags")),
+              rules: body.querySelector("#cx-special").value.trim()
+            });
+          } else {
+            Object.assign(base, {
+              subtitle: body.querySelector("#cx-sub").value.trim(),
+              status: body.querySelector("#cx-status").value,
+              treeZone: body.querySelector("#cx-zone").value,
+              ruler: body.querySelector("#cx-ruler").value.trim(),
+              inhabitants: body.querySelector("#cx-inhab").value.trim(),
+              features: parseList(body.querySelector("#cx-tags")),
+              relatedChars: parseList(body.querySelector("#cx-relchars"))
+            });
+          }
+          await persistCodexEntry(kind, base);
+          closeSheet();
+          toast(editing ? "✓ Registro actualizado" : "✓ Guardado en el Códice");
+        });
+      });
     }
 
     // =====================================================
@@ -3326,7 +4509,7 @@
             </div>
             <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;line-height:1.45;">
               ${characters.length === 0
-                ? "Creá la primera ficha con Radar de atributos, Rueda Energética (Arkora, Bakora, Hakora + Potencial), Estilo, Técnicas y Versiones (V1, V2...)."
+                ? "Creá la primera ficha con Radar de atributos, Rueda Energética (Ark, Bak, Hak + Potencial), Estilo, Técnicas y Versiones (V1, V2...)."
                 : "Probá limpiar la búsqueda o cambiar los filtros seleccionados."}
             </p>
             ${characters.length === 0
@@ -3506,12 +4689,33 @@
           </div>
         ` : ""}
 
+        ${ver.appearance ? `
+          <div class="detail-block">
+            <div class="detail-block-title">🎨 Apariencia (${esc(ver.code)})</div>
+            <p style="font-size:12.5px; line-height:1.5; color:#dbeafe; margin:0; white-space:pre-wrap;">${esc(ver.appearance)}</p>
+          </div>
+        ` : ""}
+
         ${ver.notes ? `
           <div class="detail-block" style="border-color:rgba(240,195,109,0.28);">
             <div class="detail-block-title">📝 Notas de evolución (${esc(ver.code)})</div>
             <p style="font-size:12.5px; line-height:1.5; color:#dbeafe; margin:0; white-space:pre-wrap;">${esc(ver.notes)}</p>
           </div>
         ` : ""}
+
+        ${(() => {
+          const lowC = ch.name.toLowerCase();
+          const myItems = items.filter(it => (showHidden || !it.isHidden) && (it.owner.toLowerCase().includes(lowC) || it.creator.toLowerCase().includes(lowC)));
+          if (!myItems.length) return "";
+          return `
+            <div class="detail-block">
+              <div class="detail-block-title">⚔️ Objetos y Armas vinculados (${myItems.length})</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${myItems.map(it => `<button class="f-chip" data-open-item="${esc(it.id)}" style="border-color:${esc(it.color || '#f0c36d')};color:#fef3c7;">${esc(it.icon || "⚔️")} ${esc(it.name)} ↗</button>`).join("")}
+              </div>
+            </div>
+          `;
+        })()}
 
         ${ch.bio ? `
           <div class="lore-box">
@@ -3577,6 +4781,9 @@
           const c = body.querySelector("#char-bio-content");
           const open = c.classList.toggle("open");
           body.querySelector("#char-bio-arrow").textContent = open ? "▼" : "▶";
+        });
+        body.querySelectorAll("[data-open-item]").forEach(btn => {
+          btn.addEventListener("click", () => openCodexDetail("items", btn.dataset.openItem));
         });
         body.querySelectorAll("[data-jump-tree-ev]").forEach(row => {
           row.addEventListener("click", () => {
@@ -3694,6 +4901,7 @@
         v.status = body.querySelector("#cf-vstatus").value;
         v.role = body.querySelector("#cf-vrole").value.trim();
         v.summary = body.querySelector("#cf-vsummary").value.trim();
+        v.appearance = body.querySelector("#cf-vapp").value.trim();
         v.notes = body.querySelector("#cf-vnotes").value.trim();
         v.techniques = body.querySelector("#cf-vtech").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
         // stats, energy, styles, image se mantienen en tiempo real sobre v
@@ -3849,8 +5057,13 @@
 
           <!-- TÉCNICAS / PODERES PROPIOS -->
           <div class="field">
-            <label for="cf-vtech">⚡ Técnicas / Poderes propios (separados por coma o salto de línea)</label>
-            <textarea id="cf-vtech" style="min-height:60px;" placeholder="Ej.: Eco de Sombras, Golpe del Vacío, Barrera Natural...">${esc((v.techniques || []).join(", "))}</textarea>
+            <label for="cf-vtech">⚡ Técnicas / Poderes propios (Arkora, Bakora, Hakora, etc.)</label>
+            <textarea id="cf-vtech" style="min-height:60px;" placeholder="Ej.: Counter, Change, Ruptura, Pulso Ciego, Potencial Verdadero...">${esc((v.techniques || []).join(", "))}</textarea>
+          </div>
+
+          <div class="field">
+            <label for="cf-vapp">🎨 Apariencia física y vestimenta (${esc(v.code)})</label>
+            <textarea id="cf-vapp" style="min-height:56px;" placeholder="Rasgos, cicatrices, ojos, armadura, guantelete, colores de esta etapa...">${esc(v.appearance || "")}</textarea>
           </div>
 
           <div class="field">
@@ -3865,16 +5078,17 @@
 
           <!-- RETRATO DE LA VERSIÓN -->
           <div class="field">
-            <label>Retrato o boceto de ${esc(v.code)} (opcional)</label>
+            <label>Retrato de ${esc(v.code)} (galería o carpeta liviana <code class="inline">./img/personajes/</code>)</label>
             <div class="btn-row" style="margin-bottom:6px;">
               <label class="btn" style="cursor:pointer;">
-                📷 Subir desde galería
+                📷 Galería
                 <input id="cf-img-file" type="file" accept="image/*" style="display:none;" />
               </label>
+              <button type="button" class="btn" id="cf-img-local">📁 Ruta img/</button>
               <button type="button" class="btn btn-danger" id="cf-img-clear" style="display:${curImg ? "inline-flex" : "none"}">Quitar</button>
             </div>
-            <input id="cf-img-url" type="url" placeholder="...o pegá una URL https://..." value="${curImg.startsWith("data:") ? "" : esc(curImg)}" />
-            <div id="cf-img-prev" class="img-preview-box">${curImg ? `<img src="${esc(curImg)}" alt="Vista previa" />` : ""}</div>
+            <input id="cf-img-url" type="text" placeholder="./img/personajes/nombre.webp o https://..." value="${curImg.startsWith("data:") ? "" : esc(curImg)}" />
+            <div id="cf-img-prev" class="img-preview-box">${curImg ? `<img src="${esc(curImg)}" alt="Vista previa" onerror="this.style.display='none'" />` : ""}</div>
           </div>
 
           <div class="section-divider"></div>
@@ -4054,10 +5268,21 @@
               body.querySelector("#cf-img-clear").style.display = "inline-flex";
             } catch { toast("No se pudo procesar la imagen"); }
           });
+          body.querySelector("#cf-img-local").addEventListener("click", () => {
+            const nm = body.querySelector("#cf-name").value.trim() || "personaje";
+            const verSlug = (body.querySelector("#cf-vcode").value.trim() || "v1").toLowerCase();
+            const suffix = verSlug === "v1" ? "" : `-${slugifyFilename(verSlug)}`;
+            const path = `./img/personajes/${slugifyFilename(nm)}${suffix}.webp`;
+            v.image = path;
+            body.querySelector("#cf-img-url").value = path;
+            body.querySelector("#cf-img-prev").innerHTML = `<img src="${esc(path)}" alt="Vista previa" onerror="this.style.display='none'" />`;
+            body.querySelector("#cf-img-clear").style.display = "inline-flex";
+            toast(`Ruta asignada: ${path}`);
+          });
           body.querySelector("#cf-img-url").addEventListener("input", (e) => {
             const u = e.target.value.trim();
             v.image = u;
-            body.querySelector("#cf-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" />` : "";
+            body.querySelector("#cf-img-prev").innerHTML = u ? `<img src="${esc(u)}" alt="Vista previa" onerror="this.style.display='none'" />` : "";
             body.querySelector("#cf-img-clear").style.display = u ? "inline-flex" : "none";
           });
           body.querySelector("#cf-img-clear").addEventListener("click", () => {
@@ -4095,7 +5320,7 @@
         const s = draftCfg.energies.secondary;
 
         openSheet("⚙️ Sistema de Personajes", `
-          <div class="info-callout">Personalizá los ejes del Radar Chart, los nombres y colores de las 6 energías y las categorías de Estilo. Los cambios se sincronizan en Firebase para todos tus personajes.</div>
+          <div class="info-callout">Personalizá los ejes del Radar Chart, las 3 energías primarias (Ark, Bak, Hak — cuyas técnicas supremas son Arkora, Bakora y Hakora), las 3 secundarias y las categorías de Estilo. El Ánima actúa de forma independiente ligada al Gran Árbol y al Potencial.</div>
 
           <!-- 1) ATRIBUTOS & ESCALA -->
           <h3 style="font-family:'Cinzel',serif;font-size:13.5px;color:var(--gold);margin:6px 0 8px;">📊 Atributos del Radar Chart</h3>
@@ -4178,9 +5403,9 @@
             body.querySelectorAll("[data-cfg-attr-idx]").forEach(el => {
               draftCfg.attributes[Number(el.dataset.cfgAttrIdx)].name = el.value.trim();
             });
-            draftCfg.energies.primary.arkora = { name: body.querySelector("#cfg-name-a").value.trim() || "Arkora", color: body.querySelector("#cfg-col-a").value };
-            draftCfg.energies.primary.bakora = { name: body.querySelector("#cfg-name-b").value.trim() || "Bakora", color: body.querySelector("#cfg-col-b").value };
-            draftCfg.energies.primary.hakora = { name: body.querySelector("#cfg-name-h").value.trim() || "Hakora", color: body.querySelector("#cfg-col-h").value };
+            draftCfg.energies.primary.arkora = { name: body.querySelector("#cfg-name-a").value.trim() || "Ark", color: body.querySelector("#cfg-col-a").value };
+            draftCfg.energies.primary.bakora = { name: body.querySelector("#cfg-name-b").value.trim() || "Bak", color: body.querySelector("#cfg-col-b").value };
+            draftCfg.energies.primary.hakora = { name: body.querySelector("#cfg-name-h").value.trim() || "Hak", color: body.querySelector("#cfg-col-h").value };
             draftCfg.energies.secondary.arkora_bakora = { name: body.querySelector("#cfg-name-ab").value.trim() || "Energía Natural", color: body.querySelector("#cfg-col-ab").value };
             draftCfg.energies.secondary.bakora_hakora = { name: body.querySelector("#cfg-name-bh").value.trim() || "Energía Maldita", color: body.querySelector("#cfg-col-bh").value };
             draftCfg.energies.secondary.hakora_arkora = { name: body.querySelector("#cfg-name-ha").value.trim() || "Energía del Vacío", color: body.querySelector("#cfg-col-ha").value };
@@ -5456,7 +6681,7 @@
             </label>
             <button type="button" class="btn btn-danger" id="f-img-clear" style="display:${currentImage ? "inline-flex" : "none"}">Quitar</button>
           </div>
-          <input id="f-img-url" type="url" placeholder="...o pegá una URL de imagen https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
+          <input id="f-img-url" type="text" placeholder="./img/eventos/nombre.webp o https://..." value="${currentImage.startsWith("data:") ? "" : esc(currentImage)}" />
           <div id="f-img-prev" class="img-preview-box">${currentImage ? `<img src="${esc(currentImage)}" alt="Vista previa" />` : ""}</div>
         </div>
 
@@ -5847,6 +7072,16 @@
         if (a.action === "create_character") return `<div class="preview-card"><strong>${i+1}. Nuevo Personaje:</strong> 👤 ${esc(a.character?.name || "")} (${esc(a.character?.energyType || "Sin energía")})</div>`;
         if (a.action === "update_character") return `<div class="preview-card"><strong>${i+1}. Editar Personaje:</strong> 👤 ${esc(a.targetName || a.character?.name || "")}</div>`;
         if (a.action === "delete_character") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Eliminar Personaje:</strong> 👤 ${esc(a.targetName || a.targetId || "")}</div>`;
+        if (a.action === "create_creature") return `<div class="preview-card"><strong>${i+1}. Bestiario (+):</strong> 🐾 ${esc(a.creature?.name || "")} (${esc(a.creature?.category || "Bestia")})</div>`;
+        if (a.action === "update_creature") return `<div class="preview-card"><strong>${i+1}. Bestiario (Editar):</strong> 🐾 ${esc(a.targetName || a.creature?.name || "")}</div>`;
+        if (a.action === "delete_creature") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Bestiario (Borrar):</strong> 🐾 ${esc(a.targetName || "")}</div>`;
+        if (a.action === "create_item") return `<div class="preview-card"><strong>${i+1}. Objeto/Arma (+):</strong> ⚔️ ${esc(a.item?.name || "")} (${esc(a.item?.category || "Artefacto")})</div>`;
+        if (a.action === "update_item") return `<div class="preview-card"><strong>${i+1}. Objeto/Arma (Editar):</strong> ⚔️ ${esc(a.targetName || a.item?.name || "")}</div>`;
+        if (a.action === "delete_item") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Objeto/Arma (Borrar):</strong> ⚔️ ${esc(a.targetName || "")}</div>`;
+        if (a.action === "create_place") return `<div class="preview-card"><strong>${i+1}. Lugar/Zona (+):</strong> 🗺️ ${esc(a.place?.name || "")} (${esc(a.place?.category || "Titán")})</div>`;
+        if (a.action === "update_place") return `<div class="preview-card"><strong>${i+1}. Lugar/Zona (Editar):</strong> 🗺️ ${esc(a.targetName || a.place?.name || "")}</div>`;
+        if (a.action === "delete_place") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Lugar/Zona (Borrar):</strong> 🗺️ ${esc(a.targetName || "")}</div>`;
+        if (a.action === "update_char_config") return `<div class="preview-card"><strong>${i+1}. Actualizar Sistema de Energías / Atributos</strong></div>`;
         return `<div class="preview-card"><strong>${i+1}. Acción:</strong> ${esc(a.action)}</div>`;
       }).join("");
     }
@@ -5982,15 +7217,27 @@
           const eraIds = Array.isArray(a.character.eraNames)
             ? a.character.eraNames.map(n => resolveEraId(n)).filter(Boolean)
             : (a.character.eraName ? [resolveEraId(a.character.eraName)] : []);
-          const enMix = a.character.energy ? normalizeEnergyMix(a.character.energy) : energyTypeStringToMix(a.character.energyType);
-          await persistCharacter({
-            id: a.character.id || uid("char"),
-            name: a.character.name,
-            alias: a.character.alias || "",
-            faction: a.character.faction || "",
-            bio: a.character.bio || "",
-            isHidden: !!a.character.isHidden,
-            versions: [{
+          let versionsList = [];
+          if (Array.isArray(a.character.versions) && a.character.versions.length > 0) {
+            versionsList = a.character.versions.map((rv, idx) => ({
+              id: rv.id || uid("ver"),
+              code: rv.code || `V${idx + 1}`,
+              label: rv.label || (idx === 0 ? "Inicial" : `Evolución ${idx + 1}`),
+              eraId: rv.eraId || (rv.eraName ? resolveEraId(rv.eraName) : (eraIds[0] || "")),
+              status: rv.status || a.character.status || "Vivo",
+              role: rv.role || a.character.role || "",
+              summary: rv.summary || a.character.summary || "",
+              appearance: rv.appearance || a.character.appearance || "",
+              image: rv.image || "",
+              stats: rv.stats || defaultStatsObj(charConfig),
+              energy: rv.energy ? normalizeEnergyMix(rv.energy) : energyTypeStringToMix(rv.energyType || a.character.energyType),
+              styles: Array.isArray(rv.styles) ? rv.styles : [],
+              techniques: Array.isArray(rv.techniques) ? rv.techniques : [],
+              notes: rv.notes || ""
+            }));
+          } else {
+            const enMix = a.character.energy ? normalizeEnergyMix(a.character.energy) : energyTypeStringToMix(a.character.energyType);
+            versionsList = [{
               id: uid("ver"),
               code: "V1",
               label: a.character.versionLabel || "Inicial",
@@ -5998,13 +7245,25 @@
               status: a.character.status || "Vivo",
               role: a.character.role || "",
               summary: a.character.summary || "",
-              image: "",
+              appearance: a.character.appearance || "",
+              image: a.character.image || "",
               stats: a.character.stats || defaultStatsObj(charConfig),
               energy: enMix,
               styles: Array.isArray(a.character.styles) ? a.character.styles : (Array.isArray(a.character.specialties) ? a.character.specialties : []),
               techniques: Array.isArray(a.character.techniques) ? a.character.techniques : (Array.isArray(a.character.abilities) ? a.character.abilities : []),
-              notes: ""
-            }],
+              notes: a.character.notes || ""
+            }];
+          }
+          await persistCharacter({
+            id: a.character.id || uid("char"),
+            name: a.character.name,
+            alias: a.character.alias || "",
+            faction: a.character.faction || "",
+            bio: a.character.bio || "",
+            image: a.character.image || "",
+            isHidden: !!a.character.isHidden,
+            eraIds,
+            versions: versionsList,
             updatedAt: Date.now()
           });
           applied++;
@@ -6036,6 +7295,40 @@
             await deleteCharacterById(target.id);
             applied++;
           }
+        } else if (a.action === "create_creature" && a.creature?.name) {
+          const eraIds = Array.isArray(a.creature.eraNames) ? a.creature.eraNames.map(n => resolveEraId(n)).filter(Boolean) : [];
+          await persistCodexEntry("bestiary", { ...a.creature, eraIds, updatedAt: Date.now() });
+          applied++;
+        } else if (a.action === "update_creature") {
+          const t = bestiary.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || a.creature?.name || "").toLowerCase());
+          if (t) { await persistCodexEntry("bestiary", { ...t, ...(a.creature || {}), id: t.id, updatedAt: Date.now() }); applied++; }
+        } else if (a.action === "delete_creature") {
+          const t = bestiary.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || "").toLowerCase());
+          if (t) { await deleteCodexEntry("bestiary", t.id); applied++; }
+        } else if (a.action === "create_item" && a.item?.name) {
+          const eraIds = Array.isArray(a.item.eraNames) ? a.item.eraNames.map(n => resolveEraId(n)).filter(Boolean) : [];
+          await persistCodexEntry("items", { ...a.item, eraIds, updatedAt: Date.now() });
+          applied++;
+        } else if (a.action === "update_item") {
+          const t = items.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || a.item?.name || "").toLowerCase());
+          if (t) { await persistCodexEntry("items", { ...t, ...(a.item || {}), id: t.id, updatedAt: Date.now() }); applied++; }
+        } else if (a.action === "delete_item") {
+          const t = items.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || "").toLowerCase());
+          if (t) { await deleteCodexEntry("items", t.id); applied++; }
+        } else if (a.action === "create_place" && a.place?.name) {
+          const eraIds = Array.isArray(a.place.eraNames) ? a.place.eraNames.map(n => resolveEraId(n)).filter(Boolean) : [];
+          await persistCodexEntry("places", { ...a.place, eraIds, updatedAt: Date.now() });
+          applied++;
+        } else if (a.action === "update_place") {
+          const t = places.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || a.place?.name || "").toLowerCase());
+          if (t) { await persistCodexEntry("places", { ...t, ...(a.place || {}), id: t.id, updatedAt: Date.now() }); applied++; }
+        } else if (a.action === "delete_place") {
+          const t = places.find(x => x.id === a.targetId || x.name.toLowerCase() === String(a.targetName || "").toLowerCase());
+          if (t) { await deleteCodexEntry("places", t.id); applied++; }
+        } else if (a.action === "update_char_config" && a.charConfig) {
+          charConfig = normalizeCharConfig(a.charConfig);
+          await persistConfig();
+          applied++;
         }
       }
       return applied;
@@ -6121,6 +7414,9 @@ Tipos de action permitidos:
 - {"action":"create_character","character":{"name":"...","alias":"...","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"energy":{"arkora":50,"bakora":50,"hakora":0,"potential":75},"styles":["Estrategia"],"techniques":["..."],"summary":"...","bio":"...","isHidden":false}}
 - {"action":"update_character","targetName":"...","character":{...}}
 - {"action":"delete_character","targetName":"..."}
+- {"action":"create_creature","creature":{"name":"...","alias":"...","category":"Bestia|Raza / Pueblo|Entidad Cósmica|Creación Artificial|Anomalía / Parásito|Deidad / Caos","dangerLevel":"Media","energyAffinity":"Ark|Bak|Hak|Energía Natural|Energía Maldita|Energía del Vacío","habitat":"...","eraNames":["..."],"abilities":["..."],"weaknesses":"...","appearance":"...","summary":"...","lore":"...","relatedChars":["..."],"image":"./img/bestiario/nombre.webp","isHidden":false}}
+- {"action":"create_item","item":{"name":"...","subtitle":"...","category":"Arma|Artefacto|Reliquia|Tecnología / Maquinaria|Armamento / Sustancia|Vestimenta / Sello","rarity":"Legendario","status":"Activo","creator":"...","owner":"...","energyAffinity":"Ark","eraNames":["..."],"powers":["..."],"rules":"...","appearance":"...","summary":"...","lore":"...","image":"./img/objetos/nombre.webp","isHidden":false}}
+- {"action":"create_place","place":{"name":"...","subtitle":"...","category":"Plano Cósmico|Titán / Reino|Colonia / Nave|Dimensión de Bolsillo|Ciudad / Fortaleza|Ruinas / Santuario|Ruta / Rama","treeZone":"Bordes / Periferia","status":"Activo","ruler":"...","inhabitants":"...","eraNames":["..."],"features":["..."],"appearance":"...","summary":"...","lore":"...","relatedChars":["..."],"image":"./img/lugares/nombre.webp","isHidden":false}}
 
 Estado actual del árbol:
 ${JSON.stringify(context)}`;
@@ -6186,7 +7482,7 @@ ${JSON.stringify(context)}`;
             eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden })),
             personajes: characters.map(c => ({ id: c.id, name: c.name, energyType: c.energyType, role: c.role }))
           };
-          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v3.1 con formato {"actions": [...]}.
+          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v4.0 con formato {"actions": [...]}.
 Acciones:
 - {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#a78bfa","breakTitle":"..."}}
 - {"action":"create_arc","arc":{"name":"...","description":"...","color":"#38bdf8","side":"left|right","startTitle":"...","endTitle":"..."}}
@@ -6198,6 +7494,9 @@ Acciones:
 - {"action":"create_character","character":{"name":"...","alias":"...","role":"...","faction":"...","status":"Vivo","eraNames":["..."],"energy":{"arkora":50,"bakora":50,"hakora":0,"potential":75},"styles":["Estrategia"],"techniques":["..."],"summary":"...","bio":"...","isHidden":false}}
 - {"action":"update_character","targetName":"...","character":{...}}
 - {"action":"delete_character","targetName":"..."}
+- {"action":"create_creature","creature":{"name":"...","alias":"...","category":"Bestia|Raza / Pueblo|Entidad Cósmica|Creación Artificial|Anomalía / Parásito|Deidad / Caos","dangerLevel":"Media","energyAffinity":"Ark|Bak|Hak|Energía Natural|Energía Maldita|Energía del Vacío","habitat":"...","eraNames":["..."],"abilities":["..."],"weaknesses":"...","appearance":"...","summary":"...","lore":"...","relatedChars":["..."],"image":"./img/bestiario/nombre.webp","isHidden":false}}
+- {"action":"create_item","item":{"name":"...","subtitle":"...","category":"Arma|Artefacto|Reliquia|Tecnología / Maquinaria|Armamento / Sustancia|Vestimenta / Sello","rarity":"Legendario","status":"Activo","creator":"...","owner":"...","energyAffinity":"Ark","eraNames":["..."],"powers":["..."],"rules":"...","appearance":"...","summary":"...","lore":"...","image":"./img/objetos/nombre.webp","isHidden":false}}
+- {"action":"create_place","place":{"name":"...","subtitle":"...","category":"Plano Cósmico|Titán / Reino|Colonia / Nave|Dimensión de Bolsillo|Ciudad / Fortaleza|Ruinas / Santuario|Ruta / Rama","treeZone":"Bordes / Periferia","status":"Activo","ruler":"...","inhabitants":"...","eraNames":["..."],"features":["..."],"appearance":"...","summary":"...","lore":"...","relatedChars":["..."],"image":"./img/lugares/nombre.webp","isHidden":false}}
 
 Contexto actual:
 ${JSON.stringify(snapshot, null, 2)}
@@ -6227,9 +7526,10 @@ Quiero agregar lo siguiente: `;
                 eras = parsed.eras;
                 arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
                 await persistBatch(parsed.events, oldIds, true);
-                if (Array.isArray(parsed.characters)) {
-                  await replaceAllCharacters(parsed.characters);
-                }
+                if (Array.isArray(parsed.characters)) await replaceAllCharacters(parsed.characters);
+                if (Array.isArray(parsed.bestiary))   await replaceAllCodexEntries("bestiary", parsed.bestiary);
+                if (Array.isArray(parsed.items))      await replaceAllCodexEntries("items", parsed.items);
+                if (Array.isArray(parsed.places))     await replaceAllCodexEntries("places", parsed.places);
                 closeSheet();
                 toast("✓ Respaldo restaurado");
               });
@@ -6263,7 +7563,8 @@ Quiero agregar lo siguiente: `;
         <div class="info-callout">
           <strong>Proyecto Firebase:</strong> <code class="inline">${esc(firebaseConfig.projectId)}</code><br/>
           <strong>Estado:</strong> ${firebaseReady ? "En vivo con Cloud Firestore" : "Modo local"}<br/>
-          <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${characters.length} Personaje(s) · ${arcs.length} Arco(s)
+          <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${characters.length} Personaje(s) · ${arcs.length} Arco(s)<br/>
+          <strong>Códice:</strong> ${bestiary.length} Bestiario · ${items.length} Objetos · ${places.length} Lugares
         </div>
 
         <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:10px 0 8px;">✨ Oráculo IA (solo este dispositivo)</h3>
@@ -6327,7 +7628,7 @@ Quiero agregar lo siguiente: `;
           toast("🔒 PIN actualizado en la nube");
         });
         body.querySelector("#st-export").addEventListener("click", () => {
-          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), charConfig, eras, arcs, events, characters }, null, 2);
+          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), charConfig, eras, arcs, events, characters, bestiary, items, places }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
@@ -6407,13 +7708,15 @@ Quiero agregar lo siguiente: `;
     });
 
     $("btn-filters-top").addEventListener("click", openFiltersModal);
+    $("btn-oracle-top").addEventListener("click", openOracleModal);
     $("nav-tree").addEventListener("click", () => switchTab("tree"));
     $("nav-chars").addEventListener("click", () => switchTab("characters"));
+    $("nav-codex").addEventListener("click", () => switchTab("codex"));
     $("nav-add").addEventListener("click", () => {
       if (activeTab === "characters") openCharacterForm();
+      else if (activeTab === "codex") openCodexForm(codexSubTab);
       else openEventForm();
     });
-    $("nav-oracle").addEventListener("click", openOracleModal);
     $("nav-settings").addEventListener("click", openSettingsModal);
 
     $("btn-zoom-in").addEventListener("click", () => { fitMode = false; zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2)); applyZoomTransform(); });
