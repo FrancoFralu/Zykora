@@ -2590,7 +2590,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "5.0";
+    const APP_VERSION = "5.1";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
@@ -3788,6 +3788,88 @@
       } catch {}
     }
 
+    // =====================================================
+    // NAVEGACIÓN NATIVA "ATRÁS" (GESTO ANDROID / MOTOROLA)
+    // =====================================================
+    let ignorePopCount = 0;
+    let pendingHistoryTimer = null;
+    let roleGateDismissable = false;
+
+    function cancelPendingHistoryPop() {
+      if (pendingHistoryTimer) {
+        clearTimeout(pendingHistoryTimer);
+        pendingHistoryTimer = null;
+      }
+    }
+
+    function scheduleHistorySync(expectedLayer) {
+      cancelPendingHistoryPop();
+      pendingHistoryTimer = setTimeout(() => {
+        pendingHistoryTimer = null;
+        const st = history.state || {};
+        const lbOpen = $("lightbox").classList.contains("open");
+        const shOpen = $("overlay").classList.contains("open");
+        const gtOpen = $("role-gate").classList.contains("open");
+
+        if (expectedLayer === "lightbox" && !lbOpen && st.layer === "lightbox") {
+          ignorePopCount++;
+          history.back();
+        } else if (expectedLayer === "sheet" && !shOpen && !lbOpen && st.layer === "sheet") {
+          const base = st.baseLayer || "home";
+          if (activeTab !== "home" && base === "home") {
+            history.replaceState({ zykoraNav: true, layer: "tab", tab: activeTab }, "");
+          } else if (activeTab === "home" && base === "tab") {
+            ignorePopCount++;
+            history.go(-2);
+          } else {
+            ignorePopCount++;
+            history.back();
+          }
+        } else if (expectedLayer === "gate" && !gtOpen && !shOpen && !lbOpen && st.layer === "gate") {
+          const base = st.baseLayer || "home";
+          if (activeTab === "home" && base === "tab") {
+            ignorePopCount++;
+            history.go(-2);
+          } else if (activeTab !== "home" && base === "home") {
+            history.replaceState({ zykoraNav: true, layer: "tab", tab: activeTab }, "");
+          } else {
+            ignorePopCount++;
+            history.back();
+          }
+        } else if (expectedLayer === "tab" && activeTab === "home" && !shOpen && !lbOpen && !gtOpen && st.layer === "tab") {
+          ignorePopCount++;
+          history.back();
+        }
+      }, 115);
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      cancelPendingHistoryPop();
+      $("lightbox-img").src = src;
+      $("lightbox").classList.add("open");
+      if (history.state?.layer !== "lightbox") {
+        history.pushState({ zykoraNav: true, layer: "lightbox", tab: activeTab }, "");
+      }
+    }
+
+    function closeLightbox(opts = {}) {
+      const fromPop = !!(opts && opts.fromPop === true);
+      $("lightbox").classList.remove("open");
+      if (!fromPop && history.state?.layer === "lightbox") {
+        scheduleHistorySync("lightbox");
+      }
+    }
+
+    function closeRoleGate(opts = {}) {
+      const fromPop = !!(opts && opts.fromPop === true);
+      roleGateDismissable = false;
+      $("role-gate").classList.remove("open");
+      if (!fromPop && history.state?.layer === "gate") {
+        scheduleHistorySync("gate");
+      }
+    }
+
     function enterAsReader() {
       userRole = "reader";
       isUnlocked = false;
@@ -3795,8 +3877,8 @@
       showHidden = false; // Forzado oculto en Modo Lector
       novelState.creatorNotes = false; // Modo Espectador por defecto
       sessionStorage.setItem(SESSION_ROLE_KEY, "reader");
-      $("role-gate").classList.remove("open");
       activeTab = "home";
+      closeRoleGate();
       renderAll();
       toast("📖 Modo Lector · Secretos y spoilers ocultos");
     }
@@ -3806,8 +3888,8 @@
       isUnlocked = !!startUnlocked;
       showHidden = true; // Secretos visibles por defecto en Modo Creador
       sessionStorage.setItem(SESSION_ROLE_KEY, "creator");
-      $("role-gate").classList.remove("open");
       activeTab = "home";
+      closeRoleGate();
       renderAll();
       ensureMandatoryEraBreaks();
       if (firebaseReady && isUnlocked && !chaptersFromCloud && chapters.length > 0) {
@@ -3816,13 +3898,19 @@
       toast("✍️ Modo Creador activado");
     }
 
-    function openRoleGate() {
+    function openRoleGate(dismissable = true) {
+      cancelPendingHistoryPop();
+      roleGateDismissable = !!dismissable;
       $("gate-pin-panel").classList.remove("open");
       $("gate-pin-input").value = "";
       const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
       const hasSaved = !!storedUnlock;
       $("gate-pin-fast").style.display = hasSaved ? "inline-flex" : "none";
       $("role-gate").classList.add("open");
+      if (roleGateDismissable && history.state?.layer !== "gate") {
+        const baseLayer = history.state?.layer === "tab" ? "tab" : "home";
+        history.pushState({ zykoraNav: true, layer: "gate", baseLayer, tab: activeTab }, "");
+      }
     }
 
     function toggleHiddenWithGuard() {
@@ -3859,14 +3947,32 @@
       renderAll();
     }
 
-    function switchTab(tab, subTab = null) {
+    function switchTab(tab, subTab = null, opts = {}) {
+      const fromPop = !!(opts && opts.fromPop === true);
       const valid = ["home", "novel", "tree", "characters", "codex"];
-      activeTab = valid.includes(tab) ? tab : "home";
+      const nextTab = valid.includes(tab) ? tab : "home";
+      activeTab = nextTab;
       if (subTab && (subTab === "bestiary" || subTab === "items" || subTab === "places")) {
         codexSubTab = subTab;
         codexFilters = { search: "", category: "", eraId: "" };
       }
       if (activeTab !== "tree") moveMode = false;
+
+      if (!fromPop) {
+        const curLayer = history.state?.layer || "home";
+        if (nextTab === "home") {
+          if (curLayer === "tab") scheduleHistorySync("tab");
+        } else {
+          if (curLayer === "home") {
+            cancelPendingHistoryPop();
+            history.pushState({ zykoraNav: true, layer: "tab", tab: nextTab }, "");
+          } else if (curLayer === "tab") {
+            cancelPendingHistoryPop();
+            history.replaceState({ zykoraNav: true, layer: "tab", tab: nextTab }, "");
+          }
+        }
+      }
+
       renderAll();
       if (activeTab === "tree" && !treeAnchoredOnce) {
         anchorTreeAtRootsInstant();
@@ -5482,8 +5588,7 @@
         ` : "")}
       `, (body) => {
         body.querySelector("#cx-img-zoom")?.addEventListener("click", () => {
-          $("lightbox-img").src = entry.image;
-          $("lightbox").classList.add("open");
+          openLightbox(entry.image);
         });
         body.querySelector("#btn-cx-lore-toggle")?.addEventListener("click", () => {
           const c = body.querySelector("#cx-lore-content");
@@ -5497,8 +5602,7 @@
           row.addEventListener("click", () => {
             const evId = row.dataset.cxJumpEv;
             closeSheet();
-            activeTab = "tree";
-            renderAll();
+            switchTab("tree");
             setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 60);
           });
         });
@@ -6264,8 +6368,7 @@
           openCharacterDetail(ch.id, ver.id, e.target.value);
         });
         body.querySelector("#char-img-zoom")?.addEventListener("click", () => {
-          $("lightbox-img").src = portrait;
-          $("lightbox").classList.add("open");
+          openLightbox(portrait);
         });
         body.querySelector("#btn-char-bio-toggle")?.addEventListener("click", () => {
           const c = body.querySelector("#char-bio-content");
@@ -6279,16 +6382,14 @@
           row.addEventListener("click", () => {
             const evId = row.dataset.jumpTreeEv;
             closeSheet();
-            activeTab = "tree";
-            renderAll();
+            switchTab("tree");
             setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 60);
           });
         });
         body.querySelector("#act-char-filter-tree")?.addEventListener("click", () => {
           filters.character = ch.name;
           closeSheet();
-          activeTab = "tree";
-          renderAll();
+          switchTab("tree");
           if (linkedEvents.length) setTimeout(() => scrollToEvent(linkedEvents[0].id), 80);
           toast(`🌳 Mostrando recorrido de ${ch.name}`);
         });
@@ -7605,12 +7706,26 @@
     // SISTEMA DE MODALES (BOTTOM SHEET)
     // =====================================================
     function openSheet(title, html, onMount) {
+      cancelPendingHistoryPop();
       $("sheet-title").textContent = title;
       $("sheet-body").innerHTML = html;
       $("overlay").classList.add("open");
+      const curLayer = history.state?.layer;
+      if (curLayer !== "sheet" && curLayer !== "lightbox") {
+        const baseLayer = curLayer === "tab" ? "tab" : "home";
+        history.pushState({ zykoraNav: true, layer: "sheet", baseLayer, tab: activeTab }, "");
+      } else if (curLayer === "sheet") {
+        history.replaceState({ zykoraNav: true, layer: "sheet", baseLayer: history.state?.baseLayer || (activeTab === "home" ? "home" : "tab"), tab: activeTab }, "");
+      }
       if (typeof onMount === "function") onMount($("sheet-body"));
     }
-    function closeSheet() { $("overlay").classList.remove("open"); }
+    function closeSheet(opts = {}) {
+      const fromPop = !!(opts && opts.fromPop === true);
+      $("overlay").classList.remove("open");
+      if (!fromPop && history.state?.layer === "sheet") {
+        scheduleHistorySync("sheet");
+      }
+    }
     $("sheet-close").addEventListener("click", closeSheet);
     $("overlay").addEventListener("click", (e) => { if (e.target === $("overlay")) closeSheet(); });
 
@@ -7789,8 +7904,7 @@
         ` : "")}
       `, (body) => {
         body.querySelector("#detail-img-zoom")?.addEventListener("click", () => {
-          $("lightbox-img").src = ev.image;
-          $("lightbox").classList.add("open");
+          openLightbox(ev.image);
         });
         body.querySelector("#btn-lore-toggle")?.addEventListener("click", () => {
           const c = body.querySelector("#lore-content");
@@ -9401,7 +9515,7 @@ Quiero agregar lo siguiente: `;
     $("btn-zoom-fit").addEventListener("click", () => { fitMode = !fitMode; if (!fitMode) zoom = 1; applyZoomTransform(); centerOnTrunk(true); });
     $("btn-center").addEventListener("click", () => centerOnTrunk(true));
     $("btn-jump-bottom").addEventListener("click", () => jumpToBottom(false));
-    $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("open"));
+    $("lightbox").addEventListener("click", () => closeLightbox());
 
     // Puerta de ingreso: ¿Creador o Lector?
     $("gate-btn-reader").addEventListener("click", enterAsReader);
@@ -9440,8 +9554,51 @@ Quiero agregar lo siguiente: `;
       }
     });
 
+    // Escucha el gesto "Atrás" de Android / Motorola (y tecla Escape en PC)
+    window.addEventListener("popstate", (e) => {
+      if (ignorePopCount > 0) {
+        ignorePopCount--;
+        return;
+      }
+      cancelPendingHistoryPop();
+
+      // 1) Si hay una imagen ampliada abierta, cerrarla primero
+      if ($("lightbox").classList.contains("open")) {
+        closeLightbox({ fromPop: true });
+        return;
+      }
+      // 2) Si hay cualquier ventana/ficha abierta (personaje, evento, códice, ajustes, etc.), cerrarla
+      if ($("overlay").classList.contains("open")) {
+        closeSheet({ fromPop: true });
+        return;
+      }
+      // 3) Si se abrió el selector de perfil desde adentro, cerrarlo
+      if ($("role-gate").classList.contains("open") && roleGateDismissable) {
+        closeRoleGate({ fromPop: true });
+        return;
+      }
+      // 4) Si estamos dentro de una sección (Árbol, Elenco, Códice o Novela), volver al Menú Principal
+      if (activeTab !== "home") {
+        // Si justo se había cerrado un modal con la X hace milisegundos, sincronizar el historial
+        if (e.state?.layer === "tab") {
+          ignorePopCount++;
+          history.back();
+        }
+        switchTab("home", null, { fromPop: true });
+        return;
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if ($("lightbox").classList.contains("open")) closeLightbox();
+      else if ($("overlay").classList.contains("open")) closeSheet();
+      else if ($("role-gate").classList.contains("open") && roleGateDismissable) closeRoleGate();
+    });
+
     // Inicio
     (async () => {
+      history.replaceState({ zykoraNav: true, layer: "home", tab: "home" }, "");
       initStarfield();
       initMapTouchNavigation();
       loadNovelPrefs();
@@ -9466,7 +9623,7 @@ Quiero agregar lo siguiente: `;
         userRole = "reader";
         isUnlocked = false;
         showHidden = false;
-        openRoleGate();
+        openRoleGate(false);
       }
 
       renderAll();
