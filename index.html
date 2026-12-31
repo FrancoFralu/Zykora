@@ -2022,7 +2022,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "4.0";
+    const APP_VERSION = "4.1";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
@@ -7465,23 +7465,127 @@ ${JSON.stringify(context)}`;
     // =====================================================
     function openImportModal() {
       if (!ensureUnlocked()) return;
-      openSheet("📥 Importar desde Chat", `
-        <div class="info-callout">Copiá la plantilla con tus eras y eventos actuales, pegala en Gemini para diseñar cambios, y traé acá el JSON que te devuelva.</div>
-        <button id="imp-copy-prompt" class="btn btn-full" style="margin-bottom:12px;">📋 Copiar plantilla con contexto actual</button>
+      openSheet("📥 Importar / Restaurar JSON", `
+        <div class="info-callout">Subí directamente un archivo <code class="inline">.json</code> (respaldo maestro o bloque de acciones) o pegá el texto abajo.</div>
+        <label class="btn btn-primary btn-full" style="cursor:pointer; margin-bottom:8px;">
+          📂 Subir archivo .JSON desde tu dispositivo
+          <input id="imp-file" type="file" accept=".json,application/json,text/plain" style="display:none;" />
+        </label>
+        <div id="imp-file-status" style="display:none; font-size:11.5px; color:#a7f3d0; margin-bottom:10px; padding:7px 10px; border-radius:10px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.35);"></div>
+        <div id="imp-preview" style="margin-bottom:12px;"></div>
+        <div class="section-divider"></div>
+        <button id="imp-copy-prompt" class="btn btn-full" style="margin-bottom:10px;">📋 Copiar plantilla para Chat de Gemini</button>
         <div class="field">
-          <label for="imp-json">Pegá el JSON acá</label>
-          <textarea id="imp-json" style="min-height:130px; font-family:monospace; font-size:12px;" placeholder='{"actions": [...]}'></textarea>
+          <label for="imp-json">O pegá el JSON manualmente acá</label>
+          <textarea id="imp-json" style="min-height:110px; font-family:monospace; font-size:12px;" placeholder='{"actions": [...]}'></textarea>
         </div>
-        <button id="imp-preview-btn" class="btn btn-cosmic btn-full">👀 Previsualizar cambios</button>
-        <div id="imp-preview" style="margin-top:12px;"></div>
+        <button id="imp-preview-btn" class="btn btn-cosmic btn-full">👀 Previsualizar JSON pegado</button>
       `, (body) => {
+        let loadedFileRaw = "";
+
+        const runPreview = (rawInput) => {
+          const raw = String(rawInput || "").trim().replace(/^```json|```$/g, "").trim();
+          const out = body.querySelector("#imp-preview");
+          if (!raw) {
+            out.innerHTML = `<div class="warn-callout">Subí un archivo .json o pegá el texto primero.</div>`;
+            return;
+          }
+          try {
+            const parsed = JSON.parse(raw);
+            let actions = [];
+            if (Array.isArray(parsed)) actions = parsed;
+            else if (Array.isArray(parsed.actions)) actions = parsed.actions;
+            else if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
+              const cntArcs = Array.isArray(parsed.arcs) ? parsed.arcs.length : 0;
+              const cntChars = Array.isArray(parsed.characters) ? parsed.characters.length : 0;
+              const cntBst = Array.isArray(parsed.bestiary) ? parsed.bestiary.length : 0;
+              const cntItm = Array.isArray(parsed.items) ? parsed.items.length : 0;
+              const cntPlc = Array.isArray(parsed.places) ? parsed.places.length : 0;
+              out.innerHTML = `
+                <div class="warn-callout">
+                  <strong>Respaldo completo detectado:</strong><br/>
+                  • ${parsed.eras.length} Era(s) · ${parsed.events.length} Evento(s) · ${cntArcs} Arco(s)<br/>
+                  • ${cntChars} Personaje(s) · ${cntBst} Bestiario · ${cntItm} Objetos · ${cntPlc} Lugares<br/>
+                  <span style="opacity:.85;">Al confirmar, reemplazará los datos actuales y los guardará en Firebase.</span>
+                </div>
+                <button id="imp-full-restore" class="btn btn-danger btn-full">⚠️ Restaurar respaldo completo ahora</button>
+              `;
+              body.querySelector("#imp-full-restore").addEventListener("click", async (evClick) => {
+                if (!confirm("¿Reemplazar todo el contenido actual con este archivo JSON?")) return;
+                const btn = evClick.currentTarget;
+                btn.disabled = true;
+                btn.textContent = "⏳ Guardando todo en Firebase...";
+                try {
+                  const oldIds = events.map(e => e.id);
+                  if (parsed.charConfig) charConfig = normalizeCharConfig(parsed.charConfig);
+                  eras = parsed.eras;
+                  arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
+                  await persistBatch(parsed.events, oldIds, true);
+                  if (Array.isArray(parsed.characters)) await replaceAllCharacters(parsed.characters);
+                  if (Array.isArray(parsed.bestiary))   await replaceAllCodexEntries("bestiary", parsed.bestiary);
+                  if (Array.isArray(parsed.items))      await replaceAllCodexEntries("items", parsed.items);
+                  if (Array.isArray(parsed.places))     await replaceAllCodexEntries("places", parsed.places);
+                  closeSheet();
+                  toast("✓ Universo Zykora importado y guardado en la nube");
+                  setTimeout(() => jumpToBottom(true), 120);
+                } catch (err) {
+                  btn.disabled = false;
+                  btn.textContent = "⚠️ Reintentar restauración";
+                  toast("Error al restaurar: " + err.message);
+                }
+              });
+              return;
+            }
+            if (!actions.length) { out.innerHTML = `<div class="warn-callout">JSON válido pero sin acciones ni respaldo completo.</div>`; return; }
+            out.innerHTML = `
+              ${summarizeActions(actions)}
+              <button id="imp-apply-btn" class="btn btn-primary btn-full" style="margin-top:8px;">✅ Aplicar ${actions.length} acción(es)</button>
+            `;
+            body.querySelector("#imp-apply-btn").addEventListener("click", async (evClick) => {
+              const btn = evClick.currentTarget;
+              btn.disabled = true;
+              btn.textContent = "⏳ Aplicando cambios...";
+              const n = await applyAiActions(actions);
+              closeSheet();
+              toast(`✓ ${n} cambio(s) importado(s)`);
+            });
+          } catch (err) {
+            out.innerHTML = `<div class="warn-callout">JSON inválido: ${esc(err.message)}</div>`;
+          }
+        };
+
+        body.querySelector("#imp-file").addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const statusEl = body.querySelector("#imp-file-status");
+          statusEl.style.display = "block";
+          statusEl.textContent = `⏳ Leyendo ${f.name}...`;
+          const reader = new FileReader();
+          reader.onload = () => {
+            loadedFileRaw = String(reader.result || "");
+            const kb = (f.size / 1024).toFixed(1);
+            statusEl.textContent = `✓ Archivo cargado: ${f.name} (${kb} KB)`;
+            body.querySelector("#imp-json").value = f.size <= 30000 ? loadedFileRaw : "";
+            runPreview(loadedFileRaw);
+          };
+          reader.onerror = () => {
+            statusEl.textContent = "❌ No se pudo leer el archivo seleccionado.";
+          };
+          reader.readAsText(f, "UTF-8");
+        });
+
+        body.querySelector("#imp-json").addEventListener("input", () => {
+          loadedFileRaw = "";
+          body.querySelector("#imp-file-status").style.display = "none";
+        });
+
         body.querySelector("#imp-copy-prompt").addEventListener("click", async () => {
           const snapshot = {
             eras: sortedEras().map(e => ({ name: e.name, id: e.id })),
             eventos: events.map(e => ({ id: e.id, eraId: e.eraId, type: e.type, title: e.title, isHidden: e.isHidden })),
             personajes: characters.map(c => ({ id: c.id, name: c.name, energyType: c.energyType, role: c.role }))
           };
-          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v4.0 con formato {"actions": [...]}.
+          const guide = `Devolveme SOLO un bloque JSON válido para Zykora v4.1 con formato {"actions": [...]}.
 Acciones:
 - {"action":"create_era","era":{"name":"...","subtitle":"...","color":"#a78bfa","breakTitle":"..."}}
 - {"action":"create_arc","arc":{"name":"...","description":"...","color":"#38bdf8","side":"left|right","startTitle":"...","endTitle":"..."}}
@@ -7506,47 +7610,7 @@ Quiero agregar lo siguiente: `;
         });
 
         body.querySelector("#imp-preview-btn").addEventListener("click", () => {
-          const raw = body.querySelector("#imp-json").value.trim().replace(/^```json|```$/g, "").trim();
-          const out = body.querySelector("#imp-preview");
-          try {
-            const parsed = JSON.parse(raw);
-            let actions = [];
-            if (Array.isArray(parsed)) actions = parsed;
-            else if (Array.isArray(parsed.actions)) actions = parsed.actions;
-            else if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
-              out.innerHTML = `
-                <div class="warn-callout">Respaldo completo detectado (${parsed.eras.length} eras y ${parsed.events.length} eventos). Reemplazará el árbol actual.</div>
-                <button id="imp-full-restore" class="btn btn-danger btn-full">⚠️ Restaurar respaldo completo</button>
-              `;
-              body.querySelector("#imp-full-restore").addEventListener("click", async () => {
-                if (!confirm("¿Reemplazar todo el árbol actual con este respaldo?")) return;
-                const oldIds = events.map(e => e.id);
-                if (parsed.charConfig) charConfig = normalizeCharConfig(parsed.charConfig);
-                eras = parsed.eras;
-                arcs = Array.isArray(parsed.arcs) ? parsed.arcs : [];
-                await persistBatch(parsed.events, oldIds, true);
-                if (Array.isArray(parsed.characters)) await replaceAllCharacters(parsed.characters);
-                if (Array.isArray(parsed.bestiary))   await replaceAllCodexEntries("bestiary", parsed.bestiary);
-                if (Array.isArray(parsed.items))      await replaceAllCodexEntries("items", parsed.items);
-                if (Array.isArray(parsed.places))     await replaceAllCodexEntries("places", parsed.places);
-                closeSheet();
-                toast("✓ Respaldo restaurado");
-              });
-              return;
-            }
-            if (!actions.length) { out.innerHTML = `<div class="warn-callout">JSON válido pero sin acciones.</div>`; return; }
-            out.innerHTML = `
-              ${summarizeActions(actions)}
-              <button id="imp-apply-btn" class="btn btn-primary btn-full" style="margin-top:8px;">✅ Aplicar ${actions.length} acción(es)</button>
-            `;
-            body.querySelector("#imp-apply-btn").addEventListener("click", async () => {
-              const n = await applyAiActions(actions);
-              closeSheet();
-              toast(`✓ ${n} cambio(s) importado(s)`);
-            });
-          } catch (err) {
-            out.innerHTML = `<div class="warn-callout">JSON inválido: ${esc(err.message)}</div>`;
-          }
+          runPreview(loadedFileRaw || body.querySelector("#imp-json").value);
         });
       });
     }
