@@ -1,4 +1,4 @@
-const CACHE_NAME = "zykora-pwa-v4-1";
+const CACHE_NAME = "zykora-pwa-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

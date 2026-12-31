@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#060714" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zykora" />
-  <title>Zykora — Universo y Árbol Temporal</title>
+  <title>ZYKORA</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-deep: #050612;
@@ -49,6 +49,8 @@
       background: #050612;
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
     }
 
     #starfield {
@@ -275,7 +277,12 @@
       left: 0; right: 0;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
       z-index: 10;
+    }
+    #viewport.pinching {
+      touch-action: none;
     }
     #canvas-sizer { position: relative; margin: 0 auto; }
     #tree-stage { position: relative; transform-origin: top left; }
@@ -1869,14 +1876,563 @@
     .rarity-pill { border-color: rgba(240, 195, 109, 0.6) !important; color: #fde68a !important; }
     .zone-pill   { border-color: rgba(56, 189, 248, 0.55) !important; color: #bae6fd !important; }
 
+
+    /* V5.0: ROLE GATE, HUB PRINCIPAL, MODO NOVELA Y ZOOM TÁCTIL */
+    #role-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 50% 24%, rgba(240, 195, 109, 0.2) 0%, transparent 46%),
+        radial-gradient(circle at 50% 78%, rgba(139, 92, 246, 0.22) 0%, transparent 52%),
+        rgba(4, 5, 16, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow-y: auto;
+    }
+    #role-gate.open { display: flex; }
+    .gate-card {
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+      padding: 26px 20px 22px;
+      border-radius: 26px;
+      background: linear-gradient(175deg, rgba(18, 22, 54, 0.95) 0%, rgba(8, 10, 26, 0.98) 100%);
+      border: 1px solid rgba(240, 195, 109, 0.38);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78), 0 0 42px rgba(139, 92, 246, 0.2);
+    }
+    .gate-crest {
+      width: 82px; height: 82px;
+      margin: 0 auto 12px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 38%, rgba(240,195,109,0.22), rgba(139,92,246,0.24) 68%, rgba(6,8,22,0.95));
+      border: 1.5px solid rgba(240, 195, 109, 0.55);
+      box-shadow: 0 0 32px rgba(240, 195, 109, 0.24);
+    }
+    .gate-title {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin: 0;
+      text-shadow: 0 0 22px rgba(240, 195, 109, 0.34);
+    }
+    .gate-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 6px 0 20px;
+      line-height: 1.45;
+    }
+    .gate-options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .role-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .role-choice-btn:active { transform: scale(0.98); }
+    .role-choice-btn.reader-opt {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 56, 0.72));
+    }
+    .role-choice-btn.creator-opt {
+      border-color: rgba(240, 195, 109, 0.55);
+      background: linear-gradient(135deg, rgba(240, 195, 109, 0.14), rgba(139, 92, 246, 0.18));
+    }
+    .role-ico {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: rgba(6, 8, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .role-title {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .role-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .gate-pin-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(5, 7, 22, 0.78);
+      border: 1px solid rgba(240, 195, 109, 0.36);
+      text-align: left;
+    }
+    .gate-pin-panel.open { display: block; }
+
+    /* MAIN HUB (INICIO) */
+    #home-view {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--safe-top));
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom));
+      left: 0; right: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 16;
+      display: none;
+      padding: 16px 14px 36px;
+      background:
+        radial-gradient(circle at 50% 6%, rgba(240, 195, 109, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 18% 72%, rgba(139, 92, 246, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 86% 68%, rgba(56, 189, 248, 0.11) 0%, transparent 46%);
+    }
+    #home-view.open { display: block; }
+    .home-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .home-hero {
+      text-align: center;
+      padding: 14px 12px 18px;
+    }
+    .home-crest {
+      width: 72px; height: 72px;
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 35%, rgba(240,195,109,0.24), rgba(139,92,246,0.24) 68%, rgba(6,8,22,0.92));
+      border: 1.5px solid rgba(240, 195, 109, 0.55);
+      box-shadow: 0 0 30px rgba(240, 195, 109, 0.22);
+    }
+    .home-title {
+      font-family: 'Cinzel', serif;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin: 0;
+      text-shadow: 0 0 24px rgba(240, 195, 109, 0.28);
+    }
+    .home-tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+    .home-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(12, 16, 40, 0.8);
+      color: #dbeafe;
+      cursor: pointer;
+    }
+    .home-role-pill.is-creator {
+      border-color: rgba(240, 195, 109, 0.5);
+      color: var(--gold);
+    }
+    .home-role-pill.is-reader {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    .home-continue-card {
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(240, 195, 109, 0.14), rgba(124, 58, 237, 0.22));
+      border: 1px solid rgba(240, 195, 109, 0.45);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .home-continue-card:active { transform: scale(0.985); }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .hub-card {
+      position: relative;
+      padding: 16px 13px 14px;
+      border-radius: 20px;
+      background: linear-gradient(170deg, rgba(20, 24, 58, 0.94) 0%, rgba(9, 11, 28, 0.97) 100%);
+      border: 1.5px solid color-mix(in srgb, var(--hub-c, var(--gold)) 52%, rgba(255,255,255,0.12));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--hub-c, var(--gold)) 14%, transparent);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+    .hub-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.62), 0 0 26px color-mix(in srgb, var(--hub-c, var(--gold)) 28%, transparent);
+    }
+    .hub-card:active { transform: scale(0.97); }
+    .hub-ico {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--hub-c, var(--gold)) 34%, #1a1842), rgba(7, 9, 24, 0.92));
+      border: 1.5px solid color-mix(in srgb, var(--hub-c, var(--gold)) 70%, transparent);
+      margin-bottom: 2px;
+    }
+    .hub-name {
+      font-family: 'Cinzel', serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .hub-desc {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+    .hub-stat {
+      margin-top: auto;
+      padding-top: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--hub-c, var(--gold));
+    }
+
+    .home-tools-row {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    /* NOVEL READER VIEW (MODO NOVELA) */
+    #novel-view {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--safe-top));
+      bottom: calc(var(--bottombar-h) + var(--safe-bottom));
+      left: 0; right: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 15;
+      display: none;
+      padding: 0 0 42px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(240, 195, 109, 0.1) 0%, transparent 45%),
+        #060816;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    #novel-view.open { display: block; }
+    #novel-view.theme-sepia {
+      background: #1a1510;
+      --novel-ink: #efe4d2;
+      --novel-muted: #b8a58c;
+      --novel-surface: rgba(42, 33, 24, 0.94);
+    }
+    #novel-view.theme-night {
+      background: #0a0b10;
+      --novel-ink: #e2e8f0;
+      --novel-muted: #94a3b8;
+      --novel-surface: rgba(18, 20, 30, 0.94);
+    }
+    #novel-view.theme-cosmic {
+      --novel-ink: #eef2ff;
+      --novel-muted: #9aa4cc;
+      --novel-surface: rgba(12, 16, 40, 0.92);
+    }
+
+    .novel-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 10px 12px;
+      background: var(--novel-surface, rgba(10, 13, 34, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .novel-sticky-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .novel-chap-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .novel-chap-select {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(5, 7, 20, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .novel-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .novel-mode-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(5, 7, 22, 0.82);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .novel-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .novel-mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(139, 92, 246, 0.32));
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.22);
+    }
+    .novel-mode-btn.active.creator-notes-on {
+      background: linear-gradient(135deg, rgba(240, 195, 109, 0.28), rgba(168, 85, 247, 0.36));
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(240, 195, 109, 0.28);
+    }
+
+    .novel-font-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .novel-mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .novel-article {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 22px 18px 28px;
+    }
+    .novel-book-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-align: center;
+      opacity: 0.88;
+    }
+    .novel-chap-num {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--violet);
+      text-align: center;
+      margin-top: 6px;
+    }
+    .novel-chap-title {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--novel-ink, #eef2ff);
+      text-align: center;
+      margin: 6px 0 12px;
+      line-height: 1.22;
+    }
+    .novel-chap-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(240, 195, 109, 0.22);
+    }
+
+    .novel-prose {
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      color: var(--novel-ink, #eef2ff);
+      line-height: 1.82;
+      letter-spacing: 0.006em;
+    }
+    .novel-prose p {
+      margin: 0 0 1.15em;
+      text-align: left;
+    }
+    .novel-prose p.first-para::first-letter {
+      font-family: 'Cinzel', serif;
+      font-size: 2.55em;
+      font-weight: 800;
+      float: left;
+      line-height: 0.9;
+      padding: 4px 8px 0 0;
+      color: var(--gold);
+    }
+    .novel-scene-break {
+      text-align: center;
+      color: var(--gold);
+      letter-spacing: 0.45em;
+      font-size: 13px;
+      margin: 1.7em 0;
+      opacity: 0.78;
+      user-select: none;
+    }
+    .creator-note-card {
+      margin: 0.35em 0 1.45em;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border-left: 3.5px solid var(--gold);
+      border-top: 1px solid rgba(240, 195, 109, 0.28);
+      border-right: 1px solid rgba(167, 139, 250, 0.24);
+      border-bottom: 1px solid rgba(167, 139, 250, 0.24);
+      background: linear-gradient(135deg, rgba(240, 195, 109, 0.1), rgba(124, 58, 237, 0.14));
+      font-family: 'Inter', system-ui, sans-serif;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .creator-note-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    .creator-note-body {
+      font-size: 12.8px;
+      line-height: 1.54;
+      color: #f3e8ff;
+      font-style: italic;
+    }
+
+    .novel-footer-nav {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
   </style>
 </head>
 <body>
   <canvas id="starfield"></canvas>
 
+  <!-- WELCOME ROLE GATE (¿CREADOR O LECTOR?) -->
+  <section id="role-gate" aria-label="Elegir modo de ingreso">
+    <div class="gate-card">
+      <div class="gate-crest" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="28" stroke="#a78bfa" stroke-width="1.8" opacity="0.65"/>
+          <path d="M29 31C29 37 26.5 43 18 49C24 47 28 44 30 40C30.2 45 31 49 32 53C33 49 33.8 45 34 40C36 44 40 47 46 49C37.5 43 35 37 35 31Z" fill="#f0c36d"/>
+          <path d="M32 32V11M31 30C25 25 19 22 13 21M33 30C39 25 45 22 51 21M31 28C26 22 22 17 18 14M33 28C38 22 42 17 46 14M32 22C28 18.5 26 15.5 25 12.5M32 22C36 18.5 38 15.5 39 12.5" stroke="#f0c36d" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M32 41V29" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+          <circle cx="32" cy="10.5" r="3.4" fill="#facc15" stroke="#ffffff" stroke-width="0.9"/>
+          <circle cx="13" cy="21" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="0.8"/>
+          <circle cx="51" cy="21" r="2.9" fill="#3b82f6" stroke="#ffffff" stroke-width="0.8"/>
+          <circle cx="18" cy="14" r="2.2" fill="#f97316"/>
+          <circle cx="46" cy="14" r="2.2" fill="#22c55e"/>
+          <circle cx="32" cy="53.5" r="2.6" fill="#a855f7"/>
+        </svg></div>
+      <h1 class="gate-title">ZYKORA</h1>
+      <p class="gate-sub">¿Cómo querés ingresar hoy al universo del Gran Árbol?</p>
+
+      <div class="gate-options">
+        <button id="gate-btn-reader" class="role-choice-btn reader-opt">
+          <div class="role-ico">📖</div>
+          <div>
+            <div class="role-title">Modo Lector</div>
+            <div class="role-desc">Disfrutá la novela, el árbol, los personajes y el códice sin spoilers ni menús de edición.</div>
+          </div>
+        </button>
+        <button id="gate-btn-creator" class="role-choice-btn creator-opt">
+          <div class="role-ico">✍️</div>
+          <div>
+            <div class="role-title">Modo Creador</div>
+            <div class="role-desc">Ingresá con tu PIN para editar el universo, ver secretos, escribir capítulos y usar el Oráculo IA.</div>
+          </div>
+        </button>
+      </div>
+
+      <div id="gate-pin-panel" class="gate-pin-panel">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="gate-pin-input">PIN de Creador</label>
+          <input id="gate-pin-input" type="password" inputmode="numeric" placeholder="Escribí tu PIN..." autocomplete="off" />
+        </div>
+        <div class="btn-row">
+          <button id="gate-pin-submit" class="btn btn-primary" style="flex:1;">🔓 Entrar como Creador</button>
+          <button id="gate-pin-cancel" class="btn">Volver</button>
+        </div>
+        <button id="gate-pin-fast" class="btn btn-cosmic btn-full" style="display:none; margin-top:8px;">⚡ Usar sesión de Creador recordada</button>
+      </div>
+    </div>
+  </section>
+
   <!-- TOP HEADER -->
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" id="brand-home-btn" style="cursor:pointer;" title="Ir al menú principal">
       <div class="brand-icon" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
           <circle cx="32" cy="32" r="28" stroke="#a78bfa" stroke-width="1.8" opacity="0.65"/>
@@ -1900,13 +2456,25 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-filters-top" class="chip-btn ico-only" title="Buscar y filtrar en el árbol">🔍</button>
-      <button id="btn-oracle-top" class="chip-btn ico-only" title="Oráculo IA e Importar JSON">✨</button>
+      <button id="btn-add-top" class="chip-btn unlocked ico-only" style="display:none;" title="Crear nuevo">＋</button>
+      <button id="btn-filters-top" class="chip-btn ico-only" style="display:none;" title="Buscar y filtrar en el árbol">🔍</button>
+      <button id="btn-oracle-top" class="chip-btn ico-only" style="display:none;" title="Oráculo IA e Importar JSON">✨</button>
       <button id="btn-move-mode" class="chip-btn ico-only" style="display:none;" title="Activar botones para mover eventos">↕</button>
       <button id="btn-toggle-hidden" class="chip-btn ico-only" title="Mostrar u ocultar elementos secretos">👁️</button>
+      <button id="btn-settings-top" class="chip-btn ico-only" style="display:none;" title="Ajustes y respaldos">⚙️</button>
       <button id="btn-lock" class="chip-btn readonly">🔒 Lectura</button>
     </div>
   </header>
+
+  <!-- HOME HUB VIEW (MENÚ PRINCIPAL) -->
+  <section id="home-view" aria-label="Menú principal de Zykora">
+    <div class="home-inner" id="home-inner"></div>
+  </section>
+
+  <!-- NOVEL VIEW (MODO NOVELA) -->
+  <section id="novel-view" class="theme-cosmic" aria-label="Modo Novela de Zykora">
+    <div id="novel-root"></div>
+  </section>
 
   <!-- ERA & ARCS BAR -->
   <nav id="era-bar" class="era-bar" aria-label="Eras y Arcos de Zykora"></nav>
@@ -1962,7 +2530,15 @@
 
   <!-- BOTTOM NAV BAR -->
   <nav class="bottombar" aria-label="Navegación principal">
-    <button id="nav-tree" class="nav-btn active">
+    <button id="nav-home" class="nav-btn active">
+      <span class="ico">🏠</span>
+      <span>Inicio</span>
+    </button>
+    <button id="nav-novel" class="nav-btn">
+      <span class="ico">📖</span>
+      <span>Novela</span>
+    </button>
+    <button id="nav-tree" class="nav-btn">
       <span class="ico">🌳</span>
       <span>Árbol</span>
     </button>
@@ -1970,17 +2546,9 @@
       <span class="ico">👥</span>
       <span>Elenco</span>
     </button>
-    <button id="nav-add" class="nav-btn primary">
-      <span class="ico">＋</span>
-      <span id="nav-add-label">Evento</span>
-    </button>
     <button id="nav-codex" class="nav-btn">
-      <span class="ico">📖</span>
+      <span class="ico">📚</span>
       <span>Códice</span>
-    </button>
-    <button id="nav-settings" class="nav-btn">
-      <span class="ico">⚙️</span>
-      <span>Ajustes</span>
     </button>
   </nav>
 
@@ -2022,19 +2590,22 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "4.1";
+    const APP_VERSION = "5.0";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
     const BESTIARY_COL_PATH = ["zykora", "data", "bestiary"];
     const ITEMS_COL_PATH = ["zykora", "data", "items"];
     const PLACES_COL_PATH = ["zykora", "data", "places"];
+    const CHAPTERS_COL_PATH = ["zykora", "data", "chapters"];
 
     const DEFAULT_PIN_PLAIN = "2026";
-    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v4";
+    const LOCAL_BACKUP_KEY = "zykora_timeline_cache_v5";
     const LOCAL_UNLOCK_KEY = "zykora_unlocked_v1";
     const LOCAL_AI_KEY = "zykora_gemini_api_key_v1";
     const LOCAL_AI_MODEL = "zykora_gemini_model_v1";
+    const LOCAL_NOVEL_PREFS_KEY = "zykora_novel_prefs_v5";
+    const SESSION_ROLE_KEY = "zykora_session_role_v5";
 
     // =====================================================
     // PALETA, TIPOS DEFINITIVOS E ÍCONOS
@@ -2586,6 +3157,222 @@
       return x;
     }
 
+    // =====================================================
+    // FASE 4 (v5.0): MODO NOVELA (CAPÍTULOS Y NOTAS DEL CREADOR)
+    // =====================================================
+    function normalizeChapter(raw, idx = 0) {
+      const c = { ...(raw || {}) };
+      c.id = c.id || uid("chap");
+      c.order = typeof c.order === "number" ? c.order : idx;
+      c.number = String(c.number || `Capítulo ${c.order + 1}`).trim();
+      c.title = String(c.title || "Sin título").trim();
+      c.book = String(c.book || "Libro I · Era del Cambio y la Rebelión").trim();
+      c.eraId = String(c.eraId || "era_3_rebelion").trim();
+      c.summary = String(c.summary || "").trim();
+      c.characters = Array.isArray(c.characters) ? c.characters.map(s => String(s).trim()).filter(Boolean) : [];
+      c.linkedEventIds = Array.isArray(c.linkedEventIds) ? c.linkedEventIds.map(s => String(s).trim()).filter(Boolean) : [];
+      c.isHidden = !!c.isHidden;
+      if (Array.isArray(c.blocks) && c.blocks.length > 0) {
+        c.blocks = c.blocks.map(b => {
+          const t = b?.type === "note" ? "note" : (b?.type === "divider" ? "divider" : "text");
+          return {
+            type: t,
+            title: String(b?.title || "").trim(),
+            text: String(b?.text || "").trim()
+          };
+        }).filter(b => b.type === "divider" || b.text);
+      } else if (typeof c.rawContent === "string" && c.rawContent.trim()) {
+        c.blocks = parseChapterTextToBlocks(c.rawContent);
+      } else {
+        c.blocks = [];
+      }
+      return c;
+    }
+
+    function parseChapterTextToBlocks(raw = "") {
+      const chunks = String(raw || "").replace(/\r\n/g, "\n").split(/\n\s*\n/);
+      const out = [];
+      chunks.forEach(chunk => {
+        const s = chunk.trim();
+        if (!s) return;
+        if (/^-{3,}$/.test(s) || /^✦(\s*✦)*$/.test(s)) {
+          out.push({ type: "divider", title: "", text: "✦ ✦ ✦" });
+          return;
+        }
+        const noteMatch = s.match(/^\[\[\s*NOTA\s*:\s*([\s\S]+?)\s*\]\]$/i);
+        if (noteMatch) {
+          const inner = noteMatch[1].trim();
+          const pipeIdx = inner.indexOf("|");
+          if (pipeIdx >= 0) {
+            out.push({ type: "note", title: inner.slice(0, pipeIdx).trim(), text: inner.slice(pipeIdx + 1).trim() });
+          } else {
+            out.push({ type: "note", title: "Nota del Creador", text: inner });
+          }
+          return;
+        }
+        out.push({ type: "text", title: "", text: s });
+      });
+      return out;
+    }
+
+    function serializeChapterBlocksToText(blocks = []) {
+      return (blocks || []).map(b => {
+        if (b.type === "divider") return "---";
+        if (b.type === "note") {
+          return b.title && b.title !== "Nota del Creador"
+            ? `[[NOTA: ${b.title} | ${b.text}]]`
+            : `[[NOTA: ${b.text}]]`;
+        }
+        return b.text;
+      }).join("\n\n");
+    }
+
+    function buildStarterChapters() {
+      return [
+        normalizeChapter({
+          id: "chap_01_borde_cenizas",
+          order: 0,
+          number: "Capítulo 1",
+          title: "Cenizas en el Borde",
+          book: "Libro I · Era del Cambio y la Rebelión",
+          eraId: "era_3_rebelion",
+          summary: "En un Titán olvidado del borde de la Existencia, el brillo imposible de Be atrae la purga sobre su hogar y sella la promesa que une para siempre a Espada y Escudo.",
+          characters: ["Alpha", "Be"],
+          linkedEventIds: ["ev_e3_02", "ev_e3_03"],
+          isHidden: false,
+          blocks: [
+            {
+              type: "text",
+              text: "En los bordes del mundo nadie miraba hacia arriba esperando milagros. Quienes nacían lejos del Tronco aprendían desde chicos que las ramas que sostenían su Titán eran delgadas, frías y lentas, como venas a las que el calor del corazón apenas llegaba. Por eso, cuando el cielo sobre los cultivos se volvió blanco como un hueso recién partido, Alpha supo antes de escuchar el primer estruendo que aquello no era una tormenta."
+            },
+            {
+              type: "text",
+              text: "Estaba en el patio alto de la guardia, con los nudillos todavía vendados del entrenamiento matutino, cuando el aire empezó a vibrar. No fue un temblor de tierra: fue un zumbido agudo que le erizó la piel de los antebrazos, como si el espacio entero hubiese inhalado de golpe. Al oeste, sobre la corona de piedra que enmarcaba la entrada de la rama principal, tres siluetas descendían sin apuro, rodeadas por un resplandor dorado tan limpio que dolía mirarlo."
+            },
+            {
+              type: "note",
+              title: "La mirada de los bordes",
+              text: "Arrancamos la novela acá —directo en la Tercera Era— para que el lector descubra Zykora a la par de Alpha y Be. Ninguno de los dos sabe todavía qué es la Burbuja Hermética ni cómo funcionan las Eras previas; para ellos el Consejo es apenas una sombra lejana que cobra tributo y silencio."
+            },
+            {
+              type: "text",
+              text: "—¡A las murallas! —rugió el capitán de guardia, aunque su voz se quebró a mitad de la orden. Ningún soldado de un Titán periférico había visto jamás ese estandarte tan cerca—. ¡Toquen las campanas!"
+            },
+            {
+              type: "text",
+              text: "Alpha no corrió hacia la muralla. Corrió hacia la casa baja de piedra gris, pegada a la ladera del palacio. Antes de que el tercer tañido de la campana muriera en el viento, una lanza de luz perforó la torre norte y la convirtió en polvo incandescente. El calor le golpeó la espalda como una pared."
+            },
+            {
+              type: "text",
+              text: "Empujó la puerta de madera sin golpear. Adentro, la habitación olía a tinta vieja y humo recién nacido. Be estaba de pie en el centro, todavía demasiado flaco para la túnica que le quedaba grande de hombros, con las dos manos apretadas contra el pecho. Entre sus dedos escapaba un resplandor dorado, sereno y denso, que no temblaba ni siquiera mientras caía polvo del techo. Sus padres estaban arrodillados frente a él, hablándole con una urgencia que Alpha jamás les había visto."
+            },
+            {
+              type: "note",
+              title: "El secreto de su nacimiento",
+              text: "Be nació directamente en Nivel 2 porque las corrientes energéticas del Gran Árbol rebotan contra la burbuja hermética del borde y engendran anomalías. Además, sus padres son descendientes de la rama clandestina de los Eruditos de las Runas que huyeron tras el incendio de La Biblioteca en la Era Oscura."
+            },
+            {
+              type: "text",
+              text: "—No somos los últimos por accidente, hijo —susurraba su madre, sujetándole el rostro con manos temblorosas mientras afuera el cielo volvía a partirse—. Escuchame bien. No importa qué digan allá arriba, nuestra sangre no fue borrada. Guardá cada signo que te enseñamos. Guardalo donde nadie pueda leerlo."
+            },
+            {
+              type: "text",
+              text: "—No entiendo... —la voz de Be apenas era un hilo, pero sus ojos brillaban con una claridad extraña, casi vieja para su edad—. ¿Vinieron por mí?"
+            },
+            {
+              type: "text",
+              text: "Su padre apoyó la frente contra la del chico un solo segundo, cerrando los ojos con fuerza."
+            },
+            {
+              type: "text",
+              text: "—Algún día, Be... el Gran Árbol entero va a depender de tus manos. No dejes que te apaguen."
+            },
+            {
+              type: "note",
+              title: "La profecía sembrada",
+              text: "Esta última frase del padre de Be no es un consuelo vacío: es el hilo que se cierra recién en el Asedio Final de la Tercera Era, cuando Be entra al núcleo de la Bóveda de Imperion, libera a los Zykoritos y contiene la implosión a metros del tronco."
+            },
+            {
+              type: "text",
+              text: "La puerta trasera se abrió de golpe y entró el rey con la espada desenvainada y una quemadura oscura cruzándole la manga. No miró a los padres; fue directo hacia Alpha y le agarró el hombro con una fuerza desesperada."
+            },
+            {
+              type: "text",
+              text: "—Ya atravesaron la primera muralla —dijo el monarca, con la respiración rota—. No vienen a someter el Titán. Vienen a borrarlo del mapa. Alpha, sos el único aquí capaz de abrir un paso por la rama sur."
+            },
+            {
+              type: "text",
+              text: "—Mi señor, puedo pelear junto a usted —respondió Alpha, tensando la mandíbula mientras una chispa dorada con finas vetas azules empezaba a condensarse alrededor de sus antebrazos."
+            },
+            {
+              type: "text",
+              text: "—Si te quedás, morimos todos y ellos ganan lo que vinieron a buscar —lo cortó el rey, señalando al muchacho—. Sacalo de aquí. Prometeme que mientras tengas aire en los pulmones, nadie le va a poner una mano encima."
+            },
+            {
+              type: "text",
+              text: "Alpha miró a Be. El chico tenía miedo —le temblaban los hombros—, pero no lloraba. Tenía los pies afirmados en el suelo de piedra como si se negara a retroceder un centímetro más de lo necesario. Alpha asintió una sola vez, seco."
+            },
+            {
+              type: "text",
+              text: "—Lo juro."
+            },
+            {
+              type: "divider",
+              text: "✦ ✦ ✦"
+            },
+            {
+              type: "text",
+              text: "Salir de la ciudadela fue correr por un pasillo de fuego. Las casas que Alpha había custodiado toda su vida ardían sin humo negro, consumidas por una luz blanca tan pura que parecía deshacer la piedra en sal. Cuando doblaron hacia el puente colgante que desembocaba en la rama sur del Gran Árbol, uno de los invasores cayó frente a ellos desde lo alto, levantando una nube de ceniza brillante."
+            },
+            {
+              type: "note",
+              title: "Quién ordenó esta purga",
+              text: "Aunque ningún personaje la ve aquí, quien detectó la firma rúnica de Be y despachó esta fuerza de exterminio en silencio fue La Supresora, sin siquiera avisarle a Imperion. Be encarna exactamente el linaje antiguo que ella traicionó para escalar al Consejo."
+            },
+            {
+              type: "text",
+              text: "El guerrero dorado alzó una mano y disparó un haz concentrado directo al pecho de Be."
+            },
+            {
+              type: "text",
+              text: "Alpha se lanzó al medio sin pensar. De sus manos brotó un muro sólido de energía translúcida, pesado como un bloque de hierro forjado en el aire. El impacto lo hizo patinar dos metros hacia atrás, abriéndole surcos en las botas y sacándole un gruñido ronco del pecho. El muro crujió como hielo bajo presión, pero no cedió."
+            },
+            {
+              type: "note",
+              title: "El 'Nivel 2 ficticio' de Alpha",
+              text: "Alpha es biológicamente un Infinix de Nivel 1, pero su densidad energética y su terquedad marcial ya rozan el umbral de un Nivel 2 real. Esa obstinación por proteger a Be es exactamente la raíz de su identidad como 'Espada'."
+            },
+            {
+              type: "text",
+              text: "Un segundo disparo rodeó el flanco del muro, buscando el costado descubierto de Alpha. Antes de que pudiera girar, Be dio un paso al frente y levantó las palmas abiertas. Dos anillos de símbolos dorados giraron frente a sus dedos durante una fracción de segundo. La luz del atacante no chocó contra ellos: se hundió adentro como agua tragada por un remolino y volvió a salir disparada en sentido contrario, más gruesa, más rápida y el doble de feroz."
+            },
+            {
+              type: "text",
+              text: "El impacto lanzó al invasor contra una columna de piedra, partiéndola en dos. Be jadeó y cayó sobre una rodilla, pálido, como si el aire se le hubiese escapado del cuerpo de golpe."
+            },
+            {
+              type: "note",
+              title: "Primer destello de Counter",
+              text: "Acá aparece por primera vez el instinto natural detrás de Counter: Be tiene un cuerpo frágil y casi nula fuerza física, pero su caudal de Nivel 2 le permite absorber un impacto ajeno y devolverlo duplicado. Más adelante esa misma técnica va a fracturar los cristales del Relojero del Ámbar y a quebrar a La Supresora."
+            },
+            {
+              type: "text",
+              text: "—¡Arriba! —Alpha lo levantó de un brazo, colgándoselo casi al hombro, y echó a correr hacia el nacimiento luminoso de la rama sur—. ¡No mires atrás, Be!"
+            },
+            {
+              type: "text",
+              text: "Pero Be miró igual. Mientras sus pies tocaban la corteza tibia y dorada del sendero cósmico y el vacío estrellado se abría a ambos lados como un océano sin fondo, vio cómo su mundo entero se encogía en una sola columna de fuego silencioso. No había nadie más detrás de ellos. Ni ejército, ni hogar, ni mapa."
+            },
+            {
+              type: "text",
+              text: "Solo dos náufragos corriendo por una rama interminable, hacia un universo que ni siquiera sabía que seguían vivos."
+            }
+          ]
+        }, 0)
+      ];
+    }
+
+
 
     // =====================================================
     // RENDERIZADORES SVG: RADAR CHART & RUEDA ENERGÉTICA
@@ -2778,8 +3565,10 @@
     let firebaseReady = false;
     let initialLoadDone = false;
     let ensuredEraBreaksOnce = false;
-    let activeTab = "tree"; // "tree" | "characters" | "codex"
+    let userRole = ""; // "" | "reader" | "creator"
+    let activeTab = "home"; // "home" | "novel" | "tree" | "characters" | "codex"
     let codexSubTab = "bestiary"; // "bestiary" | "items" | "places"
+    let treeAnchoredOnce = false;
     let charConfig = defaultCharConfig();
     let eras = [];
     let arcs = [];
@@ -2788,6 +3577,14 @@
     let bestiary = [];
     let items = [];
     let places = [];
+    let chapters = [];
+    let chaptersFromCloud = false;
+    let novelState = {
+      chapterId: "",
+      creatorNotes: false,
+      fontSize: 16,
+      theme: "cosmic" // "cosmic" | "sepia" | "night"
+    };
     let charFilters = { search: "", energy: "", style: "", eraId: "" };
     let codexFilters = { search: "", category: "", eraId: "" };
     let pinHash = "";
@@ -2852,13 +3649,13 @@
 
     function saveLocalMirror() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, bestiary, items, places, charConfig, pinHash, savedAt: Date.now() }));
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ eras, arcs, events, characters, bestiary, items, places, chapters, charConfig, pinHash, savedAt: Date.now() }));
       } catch (e) {}
     }
 
     function loadLocalMirror() {
       try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v3") || localStorage.getItem("zykora_timeline_cache_v2") || localStorage.getItem("zykora_timeline_cache_v1");
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY) || localStorage.getItem("zykora_timeline_cache_v4") || localStorage.getItem("zykora_timeline_cache_v3") || localStorage.getItem("zykora_timeline_cache_v2") || localStorage.getItem("zykora_timeline_cache_v1");
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.eras) && Array.isArray(parsed.events)) {
@@ -2870,6 +3667,7 @@
           bestiary = Array.isArray(parsed.bestiary) ? parsed.bestiary.map(normalizeCreature) : [];
           items = Array.isArray(parsed.items) ? parsed.items.map(normalizeItem) : [];
           places = Array.isArray(parsed.places) ? parsed.places.map(normalizePlace) : [];
+          chapters = (Array.isArray(parsed.chapters) && parsed.chapters.length) ? parsed.chapters.map(normalizeChapter).sort((a, b) => a.order - b.order) : buildStarterChapters();
           pinHash = parsed.pinHash || "";
           return true;
         }
@@ -2975,22 +3773,136 @@
       return false;
     }
 
+    function saveNovelPrefs() {
+      try { localStorage.setItem(LOCAL_NOVEL_PREFS_KEY, JSON.stringify(novelState)); } catch {}
+    }
+
+    function loadNovelPrefs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_NOVEL_PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.chapterId) novelState.chapterId = p.chapterId;
+        if (typeof p.fontSize === "number") novelState.fontSize = clampNum(p.fontSize, 13, 24);
+        if (["cosmic", "sepia", "night"].includes(p.theme)) novelState.theme = p.theme;
+      } catch {}
+    }
+
+    function enterAsReader() {
+      userRole = "reader";
+      isUnlocked = false;
+      moveMode = false;
+      showHidden = false; // Forzado oculto en Modo Lector
+      novelState.creatorNotes = false; // Modo Espectador por defecto
+      sessionStorage.setItem(SESSION_ROLE_KEY, "reader");
+      $("role-gate").classList.remove("open");
+      activeTab = "home";
+      renderAll();
+      toast("📖 Modo Lector · Secretos y spoilers ocultos");
+    }
+
+    function enterAsCreator(startUnlocked = true) {
+      userRole = "creator";
+      isUnlocked = !!startUnlocked;
+      showHidden = true; // Secretos visibles por defecto en Modo Creador
+      sessionStorage.setItem(SESSION_ROLE_KEY, "creator");
+      $("role-gate").classList.remove("open");
+      activeTab = "home";
+      renderAll();
+      ensureMandatoryEraBreaks();
+      if (firebaseReady && isUnlocked && !chaptersFromCloud && chapters.length > 0) {
+        persistChapter(chapters[0], true);
+      }
+      toast("✍️ Modo Creador activado");
+    }
+
+    function openRoleGate() {
+      $("gate-pin-panel").classList.remove("open");
+      $("gate-pin-input").value = "";
+      const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
+      const hasSaved = !!storedUnlock;
+      $("gate-pin-fast").style.display = hasSaved ? "inline-flex" : "none";
+      $("role-gate").classList.add("open");
+    }
+
+    function toggleHiddenWithGuard() {
+      if (showHidden) {
+        showHidden = false;
+        toast("👁️‍🗨️ Secretos y spoilers ocultos");
+        renderAll();
+        return;
+      }
+      if (userRole === "reader") {
+        openSheet("⚠️ Advertencia de Contenido Oculto", `
+          <div class="warn-callout">
+            <strong>Estás en Modo Lector.</strong><br/>
+            Activar el ojo revelará eventos secretos en las sombras, fichas ocultas y posibles spoilers de la trama de Zykora.<br/><br/>
+            ¿Querés revelar el contenido oculto igualmente?
+          </div>
+          <div class="btn-row">
+            <button id="sp-cancel" class="btn" style="flex:1;">Seguir sin spoilers</button>
+            <button id="sp-confirm" class="btn btn-primary" style="flex:1;">👁️ Revelar secretos</button>
+          </div>
+        `, (body) => {
+          body.querySelector("#sp-cancel").addEventListener("click", closeSheet);
+          body.querySelector("#sp-confirm").addEventListener("click", () => {
+            showHidden = true;
+            closeSheet();
+            toast("👁️ Contenido oculto revelado");
+            renderAll();
+          });
+        });
+        return;
+      }
+      showHidden = true;
+      toast("👁️ Mostrando secretos y ocultos");
+      renderAll();
+    }
+
     function switchTab(tab, subTab = null) {
-      activeTab = (tab === "characters" || tab === "codex") ? tab : "tree";
+      const valid = ["home", "novel", "tree", "characters", "codex"];
+      activeTab = valid.includes(tab) ? tab : "home";
       if (subTab && (subTab === "bestiary" || subTab === "items" || subTab === "places")) {
         codexSubTab = subTab;
         codexFilters = { search: "", category: "", eraId: "" };
       }
       if (activeTab !== "tree") moveMode = false;
       renderAll();
+      if (activeTab === "tree" && !treeAnchoredOnce) {
+        anchorTreeAtRootsInstant();
+      }
+    }
+
+    function anchorTreeAtRootsInstant() {
+      const vp = $("viewport");
+      if (!vp || activeTab !== "tree") return;
+      const prevVis = vp.style.visibility;
+      vp.style.visibility = "hidden";
+      const doScroll = () => {
+        const targetY = Math.max(0, (totalStageH * zoom) - vp.clientHeight);
+        const targetX = Math.max(0, (AXIS_X * zoom) - vp.clientWidth / 2);
+        vp.scrollLeft = targetX;
+        vp.scrollTop = targetY;
+      };
+      doScroll();
+      requestAnimationFrame(() => {
+        doScroll();
+        vp.style.visibility = prevVis || "visible";
+        treeAnchoredOnce = true;
+      });
     }
 
     function updateHeaderUI() {
-      const isTree = activeTab === "tree";
+      const isHome  = activeTab === "home";
+      const isNovel = activeTab === "novel";
+      const isTree  = activeTab === "tree";
       const isChars = activeTab === "characters";
       const isCodex = activeTab === "codex";
+      const isCreatorRole = userRole === "creator";
 
       // Toggle vistas principales
+      $("home-view").classList.toggle("open", isHome);
+      $("novel-view").classList.toggle("open", isNovel);
       $("era-bar").style.display = isTree ? "flex" : "none";
       $("viewport").style.display = isTree ? "block" : "none";
       $("floating-controls").style.display = isTree ? "flex" : "none";
@@ -2999,35 +3911,45 @@
       $("codex-view").classList.toggle("open", isCodex);
 
       // Tabs barra inferior
+      $("nav-home").classList.toggle("active", isHome);
+      $("nav-novel").classList.toggle("active", isNovel);
       $("nav-tree").classList.toggle("active", isTree);
       $("nav-chars").classList.toggle("active", isChars);
       $("nav-codex").classList.toggle("active", isCodex);
-      const codexAddLbl = codexSubTab === "bestiary" ? "Criatura" : (codexSubTab === "items" ? "Objeto" : "Lugar");
-      $("nav-add-label").textContent = isTree ? "Evento" : (isChars ? "Personaje" : codexAddLbl);
 
-      // Botones barra superior
+      // Botones barra superior según Rol (Creador vs Lector) y Vista
+      $("btn-add-top").style.display = (isCreatorRole && isUnlocked && !isHome) ? "inline-flex" : "none";
       $("btn-filters-top").style.display = isTree ? "inline-flex" : "none";
-      $("btn-filters-top").className = `chip-btn ${hasActiveFilter() ? "active-mode" : ""}`;
+      $("btn-filters-top").className = `chip-btn ico-only ${hasActiveFilter() ? "active-mode" : ""}`;
+      $("btn-oracle-top").style.display = (isCreatorRole && isUnlocked && !isNovel) ? "inline-flex" : "none";
+      $("btn-settings-top").style.display = isCreatorRole ? "inline-flex" : "none";
 
       const lockBtn = $("btn-lock");
-      if (isUnlocked) {
-        lockBtn.className = "chip-btn unlocked";
-        lockBtn.textContent = "🔓 Editar";
+      if (isCreatorRole) {
+        if (isUnlocked) {
+          lockBtn.className = "chip-btn unlocked";
+          lockBtn.textContent = "🔓 Editar";
+        } else {
+          lockBtn.className = "chip-btn readonly";
+          lockBtn.textContent = "🔒 Lectura";
+          moveMode = false;
+        }
       } else {
-        lockBtn.className = "chip-btn readonly";
-        lockBtn.textContent = "🔒 Lectura";
+        lockBtn.className = "chip-btn";
+        lockBtn.textContent = "📖 Lector";
         moveMode = false;
       }
 
       const moveBtn = $("btn-move-mode");
-      moveBtn.style.display = (isTree && isUnlocked) ? "inline-flex" : "none";
-      moveBtn.className = `chip-btn ${moveMode ? "active-mode" : ""}`;
-      $("move-banner").classList.toggle("show", isTree && isUnlocked && moveMode);
+      moveBtn.style.display = (isTree && isCreatorRole && isUnlocked) ? "inline-flex" : "none";
+      moveBtn.className = `chip-btn ico-only ${moveMode ? "active-mode" : ""}`;
+      $("move-banner").classList.toggle("show", isTree && isCreatorRole && isUnlocked && moveMode);
 
       const hidBtn = $("btn-toggle-hidden");
-      hidBtn.className = `chip-btn ${showHidden ? "" : "hidden-off"}`;
+      hidBtn.style.display = isHome ? "none" : "inline-flex";
+      hidBtn.className = `chip-btn ico-only ${showHidden ? "" : "hidden-off"}`;
       hidBtn.textContent = showHidden ? "👁️" : "👁️‍🗨️";
-      hidBtn.title = showHidden ? "Mostrando elementos secretos (tocá para ocultar)" : "Solo elementos públicos";
+      hidBtn.title = showHidden ? "Mostrando elementos secretos (tocá para ocultar)" : "Secretos ocultos (tocá para revelar)";
 
       $("btn-prophecy-all").classList.toggle("active-proph", showAllProphecies || !!focusProphecyId);
       const pb = $("prophecy-banner");
@@ -3041,11 +3963,6 @@
       } else {
         pb.classList.remove("show");
       }
-
-      ["nav-add"].forEach(id => {
-        $(id).classList.toggle("disabled-lock", !isUnlocked);
-      });
-      $("btn-oracle-top").style.opacity = isUnlocked ? "1" : "0.5";
     }
 
     // Datos semilla solo si la base de Firestore está completamente vacía
@@ -3172,6 +4089,7 @@
         const bestiaryCol = collection(db, ...BESTIARY_COL_PATH);
         const itemsCol = collection(db, ...ITEMS_COL_PATH);
         const placesCol = collection(db, ...PLACES_COL_PATH);
+        const chaptersCol = collection(db, ...CHAPTERS_COL_PATH);
 
         const cfgSnap = await getDoc(cfgRef);
         const evSnap = await getDocs(evCol);
@@ -3209,7 +4127,7 @@
           setStatus("live", "En vivo · Nube");
           if (!initialLoadDone) {
             initialLoadDone = true;
-            setTimeout(() => jumpToBottom(true), 90);
+            if (activeTab === "tree" && !treeAnchoredOnce) anchorTreeAtRootsInstant();
           }
         }, (err) => {
           console.error("Error snapshot config:", err);
@@ -3270,6 +4188,22 @@
           saveLocalMirror();
           renderAll();
         }, (err) => console.error("Error snapshot places:", err));
+
+        // Listener tiempo real: Capítulos de Novela (Fase 4 · v5.0)
+        onSnapshot(chaptersCol, (snap) => {
+          if (snap.empty) {
+            chaptersFromCloud = false;
+            if (!chapters.length) chapters = buildStarterChapters();
+          } else {
+            chaptersFromCloud = true;
+            const list = [];
+            snap.forEach(d => list.push(normalizeChapter({ id: d.id, ...d.data() })));
+            list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            chapters = list;
+          }
+          saveLocalMirror();
+          renderAll();
+        }, (err) => console.error("Error snapshot chapters:", err));
       } catch (err) {
         console.error("Firebase init failed:", err);
         firebaseReady = false;
@@ -3467,6 +4401,70 @@
       }
     }
 
+    async function persistChapter(rawChap, silent = false) {
+      const clean = normalizeChapter(rawChap, chapters.length);
+      const list = [...chapters];
+      const idx = list.findIndex(x => x.id === clean.id);
+      if (idx >= 0) list[idx] = clean; else list.push(clean);
+      list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      chapters = list;
+      chaptersFromCloud = true;
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      if (!silent) setStatus("syncing", "Guardando...");
+      try {
+        await setDoc(doc(db, ...CHAPTERS_COL_PATH, clean.id), clean);
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        if (!silent) { setStatus("local", "Error al guardar"); toast("Error al guardar capítulo en la nube"); }
+      }
+    }
+
+    async function deleteChapterById(chapId) {
+      chapters = chapters.filter(c => c.id !== chapId);
+      if (novelState.chapterId === chapId) novelState.chapterId = chapters[0]?.id || "";
+      saveLocalMirror();
+      saveNovelPrefs();
+      renderAll();
+      if (!firebaseReady) return;
+      setStatus("syncing", "Eliminando...");
+      try {
+        await deleteDoc(doc(db, ...CHAPTERS_COL_PATH, chapId));
+        setStatus("live", "En vivo · Nube");
+      } catch (err) {
+        console.error(err);
+        setStatus("local", "Error al eliminar");
+      }
+    }
+
+    async function replaceAllChapters(newList = []) {
+      const oldIds = chapters.map(c => c.id);
+      const cleanList = newList.map((c, i) => normalizeChapter(c, i)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      chapters = cleanList;
+      chaptersFromCloud = cleanList.length > 0;
+      saveLocalMirror();
+      renderAll();
+      if (!firebaseReady) return;
+      try {
+        const ops = [];
+        oldIds.forEach(id => { if (!cleanList.some(c => c.id === id)) ops.push({ t: "del", id }); });
+        cleanList.forEach(c => ops.push({ t: "set", c }));
+        for (let i = 0; i < ops.length; i += 380) {
+          const b = writeBatch(db);
+          ops.slice(i, i + 380).forEach(op => {
+            if (op.t === "set") b.set(doc(db, ...CHAPTERS_COL_PATH, op.c.id), op.c);
+            else b.delete(doc(db, ...CHAPTERS_COL_PATH, op.id));
+          });
+          await b.commit();
+        }
+      } catch (err) {
+        console.error("Error restaurando capítulos:", err);
+      }
+    }
+
+
 
 
     async function persistBatch(upsertEvents = [], deleteIds = [], updateConfig = false) {
@@ -3656,7 +4654,11 @@
 
     function renderAll() {
       updateHeaderUI();
-      if (activeTab === "characters") {
+      if (activeTab === "home") {
+        renderHomeView();
+      } else if (activeTab === "novel") {
+        renderNovelView();
+      } else if (activeTab === "characters") {
         renderCharactersView();
       } else if (activeTab === "codex") {
         renderCodexView();
@@ -3665,6 +4667,495 @@
         renderFilterBanner();
         renderTree();
       }
+    }
+
+    // =====================================================
+    // MENÚ PRINCIPAL (HUB DE ZYKORA)
+    // =====================================================
+    function renderHomeView() {
+      const wrap = $("home-inner");
+      if (!wrap) return;
+      const isCreatorRole = userRole === "creator";
+      const visChaps = (showHidden ? chapters : chapters.filter(c => !c.isHidden)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const curChap = visChaps.find(c => c.id === novelState.chapterId) || visChaps[0] || null;
+      const visEvents = showHidden ? events : events.filter(e => !e.isHidden || e.type === "era_break");
+      const visChars = showHidden ? characters : characters.filter(c => !c.isHidden);
+      const codexCount = (showHidden ? bestiary : bestiary.filter(x => !x.isHidden)).length
+                       + (showHidden ? items : items.filter(x => !x.isHidden)).length
+                       + (showHidden ? places : places.filter(x => !x.isHidden)).length;
+
+      wrap.innerHTML = `
+        <div class="home-hero">
+          <div class="home-crest" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="#a78bfa" stroke-width="1.8" opacity="0.65"/>
+              <path d="M29 31C29 37 26.5 43 18 49C24 47 28 44 30 40C30.2 45 31 49 32 53C33 49 33.8 45 34 40C36 44 40 47 46 49C37.5 43 35 37 35 31Z" fill="#f0c36d"/>
+              <path d="M32 32V11M31 30C25 25 19 22 13 21M33 30C39 25 45 22 51 21M31 28C26 22 22 17 18 14M33 28C38 22 42 17 46 14M32 22C28 18.5 26 15.5 25 12.5M32 22C36 18.5 38 15.5 39 12.5" stroke="#f0c36d" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M32 41V29" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+              <circle cx="32" cy="10.5" r="3.4" fill="#facc15" stroke="#ffffff" stroke-width="0.9"/>
+              <circle cx="13" cy="21" r="2.9" fill="#ef4444" stroke="#ffffff" stroke-width="0.8"/>
+              <circle cx="51" cy="21" r="2.9" fill="#3b82f6" stroke="#ffffff" stroke-width="0.8"/>
+              <circle cx="18" cy="14" r="2.2" fill="#f97316"/>
+              <circle cx="46" cy="14" r="2.2" fill="#22c55e"/>
+              <circle cx="32" cy="53.5" r="2.6" fill="#a855f7"/>
+            </svg>
+          </div>
+          <h1 class="home-title">ZYKORA</h1>
+          <div class="home-tagline">Crónicas del Gran Árbol</div>
+          <button id="home-switch-role" class="home-role-pill ${isCreatorRole ? "is-creator" : "is-reader"}">
+            <span>${isCreatorRole ? "✍️ Modo Creador" : "📖 Modo Lector"}</span>
+            <span style="opacity:.7;">· Cambiar</span>
+          </button>
+        </div>
+
+        ${curChap ? `
+          <div class="home-continue-card" id="home-continue-novel">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);">📖 Modo Novela · Continuar lectura</div>
+              <div style="font-family:'Cinzel',serif;font-size:14.5px;font-weight:700;color:#fff;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(curChap.number)} · ${esc(curChap.title)}</div>
+              <div style="font-size:11px;color:#dbeafe;opacity:.82;margin-top:2px;">${esc(curChap.book)}</div>
+            </div>
+            <span style="font-size:18px;color:var(--gold);flex-shrink:0;">→</span>
+          </div>
+        ` : ""}
+
+        <div class="hub-grid">
+          <button class="hub-card" data-hub-go="novel" style="--hub-c:#f0c36d;">
+            <div class="hub-ico">📖</div>
+            <div class="hub-name">Modo Novela</div>
+            <div class="hub-desc">Leé la historia capítulo a capítulo en Modo Espectador o con Notas del Creador.</div>
+            <div class="hub-stat">${visChaps.length} capítulo(s)</div>
+          </button>
+
+          <button class="hub-card" data-hub-go="tree" style="--hub-c:#38bdf8;">
+            <div class="hub-ico">🌳</div>
+            <div class="hub-name">Línea Temporal</div>
+            <div class="hub-desc">Mapa táctil del Gran Árbol con Eras, ramas, arcos e hilos de Eco y Profecía.</div>
+            <div class="hub-stat">${eras.length} Era(s) · ${visEvents.length} eventos</div>
+          </button>
+
+          <button class="hub-card" data-hub-go="characters" style="--hub-c:#a78bfa;">
+            <div class="hub-ico">👥</div>
+            <div class="hub-name">Elenco</div>
+            <div class="hub-desc">Fichas con Radar de atributos, Rueda Energética (Ark, Bak, Hak) y versiones.</div>
+            <div class="hub-stat">${visChars.length} personaje(s)</div>
+          </button>
+
+          <button class="hub-card" data-hub-go="codex" style="--hub-c:#34d399;">
+            <div class="hub-ico">📚</div>
+            <div class="hub-name">Códice</div>
+            <div class="hub-desc">Bestiario de criaturas y razas, Biblia de Objetos/Armas y Atlas de Lugares.</div>
+            <div class="hub-stat">${codexCount} registro(s)</div>
+          </button>
+        </div>
+
+        ${isCreatorRole ? `
+          <div class="home-tools-row">
+            <button id="home-btn-oracle" class="btn btn-cosmic">✨ Oráculo / Importar</button>
+            <button id="home-btn-settings" class="btn">⚙️ Ajustes y Respaldo</button>
+          </div>
+        ` : `
+          <div style="text-align:center;margin-top:20px;">
+            <button id="home-btn-to-creator" class="btn" style="font-size:11.5px;opacity:.82;">🔑 Ingresar como Creador</button>
+          </div>
+        `}
+      `;
+
+      wrap.querySelector("#home-switch-role").addEventListener("click", openRoleGate);
+      wrap.querySelector("#home-continue-novel")?.addEventListener("click", () => {
+        novelState.chapterId = curChap.id;
+        saveNovelPrefs();
+        switchTab("novel");
+      });
+      wrap.querySelectorAll("[data-hub-go]").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.hubGo));
+      });
+      wrap.querySelector("#home-btn-oracle")?.addEventListener("click", openOracleModal);
+      wrap.querySelector("#home-btn-settings")?.addEventListener("click", openSettingsModal);
+      wrap.querySelector("#home-btn-to-creator")?.addEventListener("click", openRoleGate);
+    }
+
+    // =====================================================
+    // MODO NOVELA (LECTOR ESPECTADOR + LECTURA DEL CREADOR)
+    // =====================================================
+    function renderNovelView() {
+      const root = $("novel-root");
+      const view = $("novel-view");
+      if (!root || !view) return;
+
+      view.classList.remove("theme-cosmic", "theme-sepia", "theme-night");
+      view.classList.add(`theme-${novelState.theme || "cosmic"}`);
+
+      const visChaps = (showHidden ? chapters : chapters.filter(c => !c.isHidden))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+      if (!visChaps.length) {
+        root.innerHTML = `
+          <div class="novel-article" style="text-align:center;padding-top:46px;">
+            <div style="font-size:38px;margin-bottom:10px;">📖</div>
+            <div style="font-family:'Cinzel',serif;font-size:17px;color:var(--gold);margin-bottom:6px;">Todavía no hay capítulos visibles</div>
+            <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;">Creá el primer capítulo en Modo Creador para empezar la novela de Zykora.</p>
+            ${isUnlocked ? `<button id="nov-empty-add" class="btn btn-primary">＋ Escribir primer capítulo</button>` : ""}
+          </div>
+        `;
+        root.querySelector("#nov-empty-add")?.addEventListener("click", () => openChapterForm());
+        return;
+      }
+
+      let curIdx = visChaps.findIndex(c => c.id === novelState.chapterId);
+      if (curIdx < 0) curIdx = 0;
+      const chap = visChaps[curIdx];
+      novelState.chapterId = chap.id;
+      saveNovelPrefs();
+
+      const prevChap = curIdx > 0 ? visChaps[curIdx - 1] : null;
+      const nextChap = curIdx < visChaps.length - 1 ? visChaps[curIdx + 1] : null;
+      const notesCount = (chap.blocks || []).filter(b => b.type === "note").length;
+
+      const booksMap = new Map();
+      visChaps.forEach(c => {
+        const bk = c.book || "Zykora";
+        if (!booksMap.has(bk)) booksMap.set(bk, []);
+        booksMap.get(bk).push(c);
+      });
+      const selectOptsHtml = [...booksMap.entries()].map(([bk, list]) => `
+        <optgroup label="${esc(bk)}">
+          ${list.map(c => `<option value="${esc(c.id)}" ${c.id === chap.id ? "selected" : ""}>${esc(c.number)} · ${esc(c.title)}${c.isHidden ? " (Borrador)" : ""}</option>`).join("")}
+        </optgroup>
+      `).join("");
+
+      const themeLabels = { cosmic: "🌌", sepia: "📜", night: "🌙" };
+      const isCreatorNotesOn = !!novelState.creatorNotes;
+
+      let firstTextDone = false;
+      const blocksHtml = (chap.blocks || []).map(b => {
+        if (b.type === "divider") {
+          return `<div class="novel-scene-break">${esc(b.text || "✦ ✦ ✦")}</div>`;
+        }
+        if (b.type === "note") {
+          if (!isCreatorNotesOn) return "";
+          return `
+            <aside class="creator-note-card">
+              <div class="creator-note-head">
+                <span>✍️</span>
+                <span>${esc(b.title || "Nota del Creador")}</span>
+              </div>
+              <div class="creator-note-body">${esc(b.text)}</div>
+            </aside>
+          `;
+        }
+        const cls = !firstTextDone ? ' class="first-para"' : "";
+        firstTextDone = true;
+        return `<p${cls}>${esc(b.text)}</p>`;
+      }).join("");
+
+      const linkedEvs = (chap.linkedEventIds || []).map(id => events.find(e => e.id === id)).filter(Boolean);
+
+      root.innerHTML = `
+        <div class="novel-sticky-bar">
+          <div class="novel-sticky-inner">
+            <div class="novel-chap-row">
+              <select id="novel-chapter-select" class="novel-chap-select" aria-label="Elegir capítulo">
+                ${selectOptsHtml}
+              </select>
+              ${isUnlocked ? `<button id="nov-edit-chap" class="novel-mini-btn" title="Editar este capítulo">✏️</button>` : ""}
+              ${isUnlocked ? `<button id="nov-new-chap" class="novel-mini-btn" style="border-color:rgba(240,195,109,0.5);color:var(--gold);" title="Nuevo capítulo">＋</button>` : ""}
+            </div>
+            <div class="novel-controls-row">
+              <div class="novel-mode-seg" role="tablist" aria-label="Modo de lectura">
+                <button id="nov-mode-spec" class="novel-mode-btn ${!isCreatorNotesOn ? "active" : ""}">👁️ Espectador</button>
+                <button id="nov-mode-creator" class="novel-mode-btn ${isCreatorNotesOn ? "active creator-notes-on" : ""}">✍️ Creador${notesCount ? ` (${notesCount})` : ""}</button>
+              </div>
+              <div class="novel-font-tools">
+                <button id="nov-font-dec" class="novel-mini-btn" title="Achicar texto">A−</button>
+                <button id="nov-font-inc" class="novel-mini-btn" title="Agrandar texto">A+</button>
+                <button id="nov-theme-cycle" class="novel-mini-btn" title="Cambiar fondo de lectura">${themeLabels[novelState.theme] || "🌌"}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <article class="novel-article">
+          <div class="novel-book-kicker">${esc(chap.book)}</div>
+          <div class="novel-chap-num">${esc(chap.number)}${chap.isHidden ? " · 👁️‍🗨️ Borrador oculto" : ""}</div>
+          <h1 class="novel-chap-title">${esc(chap.title)}</h1>
+
+          ${((chap.characters || []).length || linkedEvs.length) ? `
+            <div class="novel-chap-meta">
+              ${(chap.characters || []).map(nm => {
+                const ch = findCharacterByName(nm);
+                if (ch) {
+                  const col = ch.energyColor || "#f0c36d";
+                  return `<button class="f-chip" data-nov-char="${esc(ch.id)}" style="padding:4px 9px;font-size:11px;border-color:${esc(col)};color:#fff;background:${hexToRgba(col, 0.14)};">👤 ${esc(ch.name)}</button>`;
+                }
+                return `<span class="meta-pill">👤 ${esc(nm)}</span>`;
+              }).join("")}
+              ${linkedEvs.slice(0, 2).map(ev => `
+                <button class="f-chip" data-nov-ev="${esc(ev.id)}" style="padding:4px 9px;font-size:11px;border-color:rgba(56,189,248,0.5);color:#bae6fd;">🌳 ${esc(ev.title)} ↗</button>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${isCreatorNotesOn && notesCount > 0 ? `
+            <div class="info-callout" style="margin-bottom:18px;font-size:11.5px;">
+              ✍️ <strong>Lectura del Creador activa:</strong> viendo ${notesCount} nota(s) de autor intercaladas en el texto.
+            </div>
+          ` : ""}
+
+          <div class="novel-prose" style="font-size:${novelState.fontSize}px;">
+            ${blocksHtml || `<p style="color:var(--text-muted);text-align:center;">Este capítulo todavía no tiene texto.</p>`}
+          </div>
+
+          <div class="novel-footer-nav">
+            ${prevChap
+              ? `<button id="nov-prev" class="btn">← ${esc(prevChap.number)}</button>`
+              : `<button id="nov-back-hub" class="btn">🏠 Menú</button>`}
+            ${nextChap
+              ? `<button id="nov-next" class="btn btn-primary">${esc(nextChap.number)} →</button>`
+              : `<span style="font-size:11.5px;color:var(--text-muted);font-style:italic;">Fin de lo publicado hasta ahora</span>`}
+          </div>
+        </article>
+      `;
+
+      root.querySelector("#novel-chapter-select").addEventListener("change", (e) => {
+        novelState.chapterId = e.target.value;
+        saveNovelPrefs();
+        view.scrollTo({ top: 0, behavior: "smooth" });
+        renderNovelView();
+      });
+
+      root.querySelector("#nov-mode-spec").addEventListener("click", () => {
+        novelState.creatorNotes = false;
+        saveNovelPrefs();
+        renderNovelView();
+        toast("👁️ Modo Espectador · Historia inmersiva");
+      });
+
+      root.querySelector("#nov-mode-creator").addEventListener("click", () => {
+        if (novelState.creatorNotes) return;
+        if (userRole === "reader") {
+          openSheet("⚠️ Advertencia · Lectura del Creador", `
+            <div class="warn-callout">
+              <strong>Lectura del Creador</strong> intercala notas detrás de escena sobre tramas ocultas, traiciones futuras y secretos que los personajes aún desconocen.<br/><br/>
+              ¿Querés activar las notas con spoilers para este modo de lectura?
+            </div>
+            <div class="btn-row">
+              <button id="nc-cancel" class="btn" style="flex:1;">Seguir como Espectador</button>
+              <button id="nc-confirm" class="btn btn-primary" style="flex:1;">✍️ Activar Notas</button>
+            </div>
+          `, (body) => {
+            body.querySelector("#nc-cancel").addEventListener("click", closeSheet);
+            body.querySelector("#nc-confirm").addEventListener("click", () => {
+              novelState.creatorNotes = true;
+              saveNovelPrefs();
+              closeSheet();
+              renderNovelView();
+              toast("✍️ Lectura del Creador activada");
+            });
+          });
+          return;
+        }
+        novelState.creatorNotes = true;
+        saveNovelPrefs();
+        renderNovelView();
+        toast("✍️ Lectura del Creador activada");
+      });
+
+      root.querySelector("#nov-font-dec").addEventListener("click", () => {
+        novelState.fontSize = Math.max(13, novelState.fontSize - 1);
+        saveNovelPrefs();
+        renderNovelView();
+      });
+      root.querySelector("#nov-font-inc").addEventListener("click", () => {
+        novelState.fontSize = Math.min(24, novelState.fontSize + 1);
+        saveNovelPrefs();
+        renderNovelView();
+      });
+      root.querySelector("#nov-theme-cycle").addEventListener("click", () => {
+        const order = ["cosmic", "sepia", "night"];
+        const next = order[(order.indexOf(novelState.theme) + 1) % order.length];
+        novelState.theme = next;
+        saveNovelPrefs();
+        renderNovelView();
+      });
+
+      root.querySelector("#nov-edit-chap")?.addEventListener("click", () => openChapterForm(chap));
+      root.querySelector("#nov-new-chap")?.addEventListener("click", () => openChapterForm());
+      root.querySelector("#nov-prev")?.addEventListener("click", () => {
+        novelState.chapterId = prevChap.id;
+        saveNovelPrefs();
+        view.scrollTo({ top: 0, behavior: "smooth" });
+        renderNovelView();
+      });
+      root.querySelector("#nov-next")?.addEventListener("click", () => {
+        novelState.chapterId = nextChap.id;
+        saveNovelPrefs();
+        view.scrollTo({ top: 0, behavior: "smooth" });
+        renderNovelView();
+      });
+      root.querySelector("#nov-back-hub")?.addEventListener("click", () => switchTab("home"));
+
+      root.querySelectorAll("[data-nov-char]").forEach(btn => {
+        btn.addEventListener("click", () => openCharacterDetail(btn.dataset.novChar));
+      });
+      root.querySelectorAll("[data-nov-ev]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const evId = btn.dataset.novEv;
+          switchTab("tree");
+          setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 80);
+        });
+      });
+    }
+
+    function openChapterForm(editing = null) {
+      if (!ensureUnlocked()) return;
+      const nextOrd = chapters.length ? Math.max(...chapters.map(c => c.order ?? 0)) + 1 : 0;
+      const chap = editing
+        ? normalizeChapter(editing)
+        : normalizeChapter({
+            id: uid("chap"),
+            order: nextOrd,
+            number: `Capítulo ${nextOrd + 1}`,
+            title: "",
+            book: "Libro I · Era del Cambio y la Rebelión",
+            eraId: sortedEras()[sortedEras().length - 1]?.id || "",
+            summary: "",
+            characters: [],
+            linkedEventIds: [],
+            isHidden: false,
+            blocks: []
+          }, nextOrd);
+
+      const rawText = serializeChapterBlocksToText(chap.blocks);
+      const orderedEras = sortedEras();
+      const allEvs = [...events].sort((a, b) => {
+        const ea = eras.find(e => e.id === a.eraId)?.order ?? 0;
+        const eb = eras.find(e => e.id === b.eraId)?.order ?? 0;
+        return ea !== eb ? ea - eb : (a.order ?? 0) - (b.order ?? 0);
+      });
+      const selEvSet = new Set(chap.linkedEventIds || []);
+
+      openSheet(editing ? `Editar · ${chap.number}` : "✍️ Nuevo Capítulo", `
+        <div class="grid-2">
+          <div class="field">
+            <label for="ch-num">Número / Etiqueta</label>
+            <input id="ch-num" type="text" placeholder="Ej.: Capítulo 2, Prólogo..." value="${esc(chap.number)}" />
+          </div>
+          <div class="field">
+            <label for="ch-ord">Orden</label>
+            <input id="ch-ord" type="text" inputmode="numeric" value="${chap.order}" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ch-title">Título del capítulo *</label>
+          <input id="ch-title" type="text" placeholder="Ej.: Náufragos en las Ramas" value="${esc(chap.title)}" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ch-book">Libro / Volumen</label>
+            <input id="ch-book" type="text" placeholder="Libro I · Era 3" value="${esc(chap.book)}" />
+          </div>
+          <div class="field">
+            <label for="ch-era">Era</label>
+            <select id="ch-era">
+              <option value="">— Sin Era —</option>
+              ${orderedEras.map(er => `<option value="${esc(er.id)}" ${chap.eraId === er.id ? "selected" : ""}>${esc(er.name)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ch-chars">Personajes en este capítulo (separados por coma)</label>
+          <input id="ch-chars" type="text" placeholder="Ej.: Alpha, Be, Rei" value="${esc((chap.characters || []).join(", "))}" />
+        </div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+            <label for="ch-body" style="margin:0;">Texto de la novela y Notas del Creador</label>
+            <div style="display:flex;gap:5px;">
+              <button type="button" id="ch-ins-note" class="novel-mini-btn" style="color:var(--gold);border-color:rgba(240,195,109,0.45);">＋ Nota Creador</button>
+              <button type="button" id="ch-ins-div" class="novel-mini-btn">✦ Corte</button>
+            </div>
+          </div>
+          <textarea id="ch-body" style="min-height:210px;line-height:1.5;font-size:13.5px;" placeholder="Separá los párrafos con una línea vacía. Usá [[NOTA: Título | Comentario]] para insertar una Nota del Creador...">${esc(rawText)}</textarea>
+          <div class="hint">Cada bloque <code class="inline">[[NOTA: Título | Texto]]</code> queda oculto en Modo Espectador y se muestra en Lectura del Creador. Usá <code class="inline">---</code> para un corte de escena.</div>
+        </div>
+        <div class="field">
+          <label for="ch-ev-add">Vincular con evento del Árbol (opcional)</label>
+          <select id="ch-ev-add">
+            <option value="">— Elegir evento para agregar —</option>
+            ${allEvs.map(e => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join("")}
+          </select>
+          <div id="ch-ev-pills" class="filter-chips" style="margin-top:6px;"></div>
+        </div>
+        <label class="toggle-card">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:#e9d5ff;">👁️‍🗨️ Borrador oculto</div>
+            <div style="font-size:11px;color:var(--text-muted);">No aparece a los Lectores mientras el ojo esté cerrado.</div>
+          </div>
+          <input id="ch-hidden" type="checkbox" ${chap.isHidden ? "checked" : ""} />
+        </label>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="ch-save" class="btn btn-primary" style="flex:1;">💾 Guardar capítulo</button>
+          ${editing ? `<button id="ch-del" class="btn btn-danger">🗑</button>` : ""}
+        </div>
+      `, (body) => {
+        const renderEvPills = () => {
+          const box = body.querySelector("#ch-ev-pills");
+          box.innerHTML = [...selEvSet].map(id => {
+            const ev = events.find(e => e.id === id);
+            return `<button type="button" class="f-chip active" data-rm-chev="${esc(id)}">🌳 ${esc(ev?.title || id)} ✕</button>`;
+          }).join("");
+          box.querySelectorAll("[data-rm-chev]").forEach(b => {
+            b.addEventListener("click", () => { selEvSet.delete(b.dataset.rmChev); renderEvPills(); });
+          });
+        };
+        renderEvPills();
+
+        body.querySelector("#ch-ev-add").addEventListener("change", (e) => {
+          if (e.target.value) { selEvSet.add(e.target.value); e.target.value = ""; renderEvPills(); }
+        });
+
+        const insertAtCursor = (snippet) => {
+          const ta = body.querySelector("#ch-body");
+          const s = ta.selectionStart ?? ta.value.length;
+          const e = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+          ta.focus();
+        };
+        body.querySelector("#ch-ins-note").addEventListener("click", () => insertAtCursor("\n\n[[NOTA: Título de la nota | Escribí acá qué está pasando tras bambalinas...]]\n\n"));
+        body.querySelector("#ch-ins-div").addEventListener("click", () => insertAtCursor("\n\n---\n\n"));
+
+        body.querySelector("#ch-del")?.addEventListener("click", async () => {
+          if (!confirm(`¿Eliminar "${chap.number} · ${chap.title}"?`)) return;
+          await deleteChapterById(chap.id);
+          closeSheet();
+          toast("🗑 Capítulo eliminado");
+        });
+
+        body.querySelector("#ch-save").addEventListener("click", async () => {
+          const title = body.querySelector("#ch-title").value.trim();
+          if (!title) { toast("Escribí un título para el capítulo"); return; }
+          const blocks = parseChapterTextToBlocks(body.querySelector("#ch-body").value);
+          const saved = normalizeChapter({
+            id: chap.id,
+            order: parseInt(body.querySelector("#ch-ord").value, 10) || 0,
+            number: body.querySelector("#ch-num").value.trim() || "Capítulo",
+            title,
+            book: body.querySelector("#ch-book").value.trim() || "Libro I",
+            eraId: body.querySelector("#ch-era").value,
+            summary: chap.summary,
+            characters: body.querySelector("#ch-chars").value.split(",").map(s => s.trim()).filter(Boolean),
+            linkedEventIds: [...selEvSet],
+            isHidden: body.querySelector("#ch-hidden").checked,
+            blocks,
+            updatedAt: Date.now()
+          });
+          novelState.chapterId = saved.id;
+          saveNovelPrefs();
+          await persistChapter(saved);
+          closeSheet();
+          toast(editing ? "✓ Capítulo actualizado" : "✓ Capítulo guardado en la nube");
+        });
+      });
     }
 
     // =====================================================
@@ -3985,10 +5476,10 @@
             <button class="btn" id="cx-toggle-hidden">${entry.isHidden ? "👁️ Hacer Público" : "👁️‍🗨️ Hacer Oculto"}</button>
             <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="cx-del">🗑 Eliminar</button>
           </div>
-        ` : `
+        ` : (userRole === "creator" ? `
           <div class="section-divider"></div>
           <button class="btn btn-full" id="cx-unlock">🔒 Desbloquear para editar</button>
-        `}
+        ` : "")}
       `, (body) => {
         body.querySelector("#cx-img-zoom")?.addEventListener("click", () => {
           $("lightbox-img").src = entry.image;
@@ -4758,10 +6249,10 @@
             ${!isMainVer ? `<button class="btn" style="grid-column:1 / -1;" id="act-char-setmain">★ Fijar ${esc(ver.code)} como versión principal en la grilla</button>` : ""}
             <button class="btn btn-danger btn-full" style="grid-column:1 / -1;" id="act-char-del">🗑 Eliminar personaje completo</button>
           </div>
-        ` : `
+        ` : (userRole === "creator" ? `
           <div class="section-divider"></div>
           <button class="btn btn-full" id="act-char-unlock">🔒 Desbloquear para editar o crear versiones</button>
-        `}
+        ` : "")}
       `, (body) => {
         body.querySelectorAll("[data-switch-ver]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -5715,6 +7206,7 @@
           if (n.lane === 0 && pt.y >= n.y - 12 && pt.y <= n.y + n.h + 12) overlapsCenter = true;
         });
         if (overlapsCenter) return;
+        if (userRole !== "creator") return;
         insertsHtml += `
           <button class="line-plus-btn ${isUnlocked ? "" : "subtle-readonly"}"
                   style="left:${AXIS_X}px; top:${pt.y}px;"
@@ -5998,6 +7490,87 @@
       $("btn-zoom-fit").textContent = fitMode ? "100%" : "Fit";
     }
 
+    function zoomAroundViewportPoint(nextZoom, clientX, clientY) {
+      const vp = $("viewport");
+      const clamped = Math.max(0.28, Math.min(1.65, nextZoom));
+      if (Math.abs(clamped - zoom) < 0.001) return;
+      const rect = vp.getBoundingClientRect();
+      const vpX = clientX - rect.left;
+      const vpY = clientY - rect.top;
+      const worldX = (vp.scrollLeft + vpX) / zoom;
+      const worldY = (vp.scrollTop + vpY) / zoom;
+
+      fitMode = false;
+      zoom = clamped;
+      applyZoomTransform();
+
+      vp.scrollLeft = Math.max(0, worldX * zoom - vpX);
+      vp.scrollTop  = Math.max(0, worldY * zoom - vpY);
+    }
+
+    function initMapTouchNavigation() {
+      const vp = $("viewport");
+      if (!vp) return;
+      let pinchActive = false;
+      let startDist = 0;
+      let startZoom = 1;
+      let anchorWorldX = 0;
+      let anchorWorldY = 0;
+
+      const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+      vp.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          pinchActive = true;
+          vp.classList.add("pinching");
+          const t1 = e.touches[0], t2 = e.touches[1];
+          startDist = Math.max(10, touchDist(t1, t2));
+          startZoom = zoom;
+          const rect = vp.getBoundingClientRect();
+          const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+          const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+          anchorWorldX = (vp.scrollLeft + midX) / zoom;
+          anchorWorldY = (vp.scrollTop + midY) / zoom;
+        }
+      }, { passive: false });
+
+      vp.addEventListener("touchmove", (e) => {
+        if (pinchActive && e.touches.length === 2) {
+          e.preventDefault();
+          const t1 = e.touches[0], t2 = e.touches[1];
+          const curDist = touchDist(t1, t2);
+          const nextZoom = Math.max(0.28, Math.min(1.65, startZoom * (curDist / startDist)));
+          const rect = vp.getBoundingClientRect();
+          const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+          const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+
+          fitMode = false;
+          zoom = nextZoom;
+          applyZoomTransform();
+          vp.scrollLeft = Math.max(0, anchorWorldX * zoom - midX);
+          vp.scrollTop  = Math.max(0, anchorWorldY * zoom - midY);
+        }
+      }, { passive: false });
+
+      const endPinch = (e) => {
+        if (pinchActive && e.touches.length < 2) {
+          pinchActive = false;
+          vp.classList.remove("pinching");
+        }
+      };
+      vp.addEventListener("touchend", endPinch, { passive: true });
+      vp.addEventListener("touchcancel", endPinch, { passive: true });
+
+      // Soporte de zoom suave en PC con Ctrl/Cmd + rueda del mouse
+      vp.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        zoomAroundViewportPoint(zoom * factor, e.clientX, e.clientY);
+      }, { passive: false });
+    }
+
     function centerOnTrunk(smooth = true) {
       const vp = $("viewport");
       const targetX = (AXIS_X * zoom) - vp.clientWidth / 2;
@@ -6173,6 +7746,13 @@
           </div>
         ` : ""}
 
+        ${(() => {
+          const linkedChap = (showHidden ? chapters : chapters.filter(c => !c.isHidden))
+            .find(c => (c.linkedEventIds || []).includes(ev.id));
+          return linkedChap
+            ? `<button class="btn btn-primary btn-full" style="margin-bottom:10px;" id="act-ev-read-novel">📖 Leer ${esc(linkedChap.number)} · ${esc(linkedChap.title)}</button>`
+            : "";
+        })()}
         ${prophecies.length ? `<button class="btn btn-proph btn-full" style="margin-bottom:10px;" id="act-focus-proph">✨ Iluminar hilos de Profecía en el mapa</button>` : ""}
 
         ${ev.lore ? `
@@ -6203,10 +7783,10 @@
             <button class="btn" id="act-branch">🌿 Sacar Ramificación</button>
             ${ev.type !== "era_break" ? `<button class="btn btn-danger" id="act-del">🗑 Eliminar</button>` : `<button class="btn" id="act-era-mgr">🗂 Ver Era</button>`}
           </div>
-        ` : `
+        ` : (userRole === "creator" ? `
           <div class="section-divider"></div>
           <button class="btn btn-full" id="act-unlock-from-detail">🔒 Desbloquear para editar o modificar este evento</button>
-        `}
+        ` : "")}
       `, (body) => {
         body.querySelector("#detail-img-zoom")?.addEventListener("click", () => {
           $("lightbox-img").src = ev.image;
@@ -6234,6 +7814,15 @@
             openEventDetail(a.dataset.jumpEv);
           });
         });
+        body.querySelector("#act-ev-read-novel")?.addEventListener("click", () => {
+          const linkedChap = (showHidden ? chapters : chapters.filter(c => !c.isHidden)).find(c => (c.linkedEventIds || []).includes(ev.id));
+          if (!linkedChap) return;
+          novelState.chapterId = linkedChap.id;
+          saveNovelPrefs();
+          closeSheet();
+          switchTab("novel");
+          $("novel-view").scrollTo({ top: 0, behavior: "auto" });
+        });
         body.querySelector("#act-focus-proph")?.addEventListener("click", () => {
           focusProphecyId = ev.id;
           closeSheet();
@@ -6242,7 +7831,7 @@
         });
 
         if (!isUnlocked) {
-          body.querySelector("#act-unlock-from-detail").addEventListener("click", openPinModal);
+          body.querySelector("#act-unlock-from-detail")?.addEventListener("click", openPinModal);
           return;
         }
 
@@ -7081,6 +8670,9 @@
         if (a.action === "update_place") return `<div class="preview-card"><strong>${i+1}. Lugar/Zona (Editar):</strong> 🗺️ ${esc(a.targetName || a.place?.name || "")}</div>`;
         if (a.action === "delete_place") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Lugar/Zona (Borrar):</strong> 🗺️ ${esc(a.targetName || "")}</div>`;
         if (a.action === "update_char_config") return `<div class="preview-card"><strong>${i+1}. Actualizar Sistema de Energías / Atributos</strong></div>`;
+        if (a.action === "create_chapter") return `<div class="preview-card"><strong>${i+1}. Capítulo Novela (+):</strong> 📖 ${esc(a.chapter?.number || "")} · ${esc(a.chapter?.title || "")}</div>`;
+        if (a.action === "update_chapter") return `<div class="preview-card"><strong>${i+1}. Capítulo Novela (Editar):</strong> 📖 ${esc(a.targetTitle || a.chapter?.title || "")}</div>`;
+        if (a.action === "delete_chapter") return `<div class="preview-card" style="border-color:var(--crimson);"><strong>${i+1}. Capítulo Novela (Borrar):</strong> 📖 ${esc(a.targetTitle || "")}</div>`;
         return `<div class="preview-card"><strong>${i+1}. Acción:</strong> ${esc(a.action)}</div>`;
       }).join("");
     }
@@ -7328,6 +8920,15 @@
           charConfig = normalizeCharConfig(a.charConfig);
           await persistConfig();
           applied++;
+        } else if (a.action === "create_chapter" && a.chapter?.title) {
+          await persistChapter({ ...a.chapter, updatedAt: Date.now() });
+          applied++;
+        } else if (a.action === "update_chapter") {
+          const t = chapters.find(c => c.id === a.targetId || c.title.toLowerCase() === String(a.targetTitle || a.chapter?.title || "").toLowerCase());
+          if (t) { await persistChapter({ ...t, ...(a.chapter || {}), id: t.id, updatedAt: Date.now() }); applied++; }
+        } else if (a.action === "delete_chapter") {
+          const t = chapters.find(c => c.id === a.targetId || c.title.toLowerCase() === String(a.targetTitle || "").toLowerCase());
+          if (t) { await deleteChapterById(t.id); applied++; }
         }
       }
       return applied;
@@ -7525,6 +9126,7 @@ ${JSON.stringify(context)}`;
                   if (Array.isArray(parsed.bestiary))   await replaceAllCodexEntries("bestiary", parsed.bestiary);
                   if (Array.isArray(parsed.items))      await replaceAllCodexEntries("items", parsed.items);
                   if (Array.isArray(parsed.places))     await replaceAllCodexEntries("places", parsed.places);
+                  if (Array.isArray(parsed.chapters))   await replaceAllChapters(parsed.chapters);
                   closeSheet();
                   toast("✓ Universo Zykora importado y guardado en la nube");
                   setTimeout(() => jumpToBottom(true), 120);
@@ -7627,7 +9229,8 @@ Quiero agregar lo siguiente: `;
           <strong>Proyecto Firebase:</strong> <code class="inline">${esc(firebaseConfig.projectId)}</code><br/>
           <strong>Estado:</strong> ${firebaseReady ? "En vivo con Cloud Firestore" : "Modo local"}<br/>
           <strong>Contenido:</strong> ${eras.length} Era(s) · ${events.length} Evento(s) · ${characters.length} Personaje(s) · ${arcs.length} Arco(s)<br/>
-          <strong>Códice:</strong> ${bestiary.length} Bestiario · ${items.length} Objetos · ${places.length} Lugares
+          <strong>Códice:</strong> ${bestiary.length} Bestiario · ${items.length} Objetos · ${places.length} Lugares<br/>
+          <strong>Novela:</strong> ${chapters.length} Capítulo(s)
         </div>
 
         <h3 style="font-family:'Cinzel',serif; font-size:13.5px; color:var(--gold); margin:10px 0 8px;">✨ Oráculo IA (solo este dispositivo)</h3>
@@ -7691,7 +9294,7 @@ Quiero agregar lo siguiente: `;
           toast("🔒 PIN actualizado en la nube");
         });
         body.querySelector("#st-export").addEventListener("click", () => {
-          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), charConfig, eras, arcs, events, characters, bestiary, items, places }, null, 2);
+          const payload = JSON.stringify({ app: `Zykora v${APP_VERSION}`, exportedAt: new Date().toISOString(), charConfig, eras, arcs, events, characters, bestiary, items, places, chapters }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
@@ -7740,9 +9343,21 @@ Quiero agregar lo siguiente: `;
     }
 
     // =====================================================
-    // EVENTOS DE INTERFAZ
+    // EVENTOS DE INTERFAZ (V5.0)
     // =====================================================
-    $("btn-lock").addEventListener("click", openPinModal);
+    $("brand-home-btn").addEventListener("click", () => switchTab("home"));
+    $("btn-lock").addEventListener("click", () => {
+      if (userRole === "creator") openPinModal();
+      else openRoleGate();
+    });
+    $("btn-settings-top").addEventListener("click", openSettingsModal);
+    $("btn-add-top").addEventListener("click", () => {
+      if (activeTab === "novel") openChapterForm();
+      else if (activeTab === "characters") openCharacterForm();
+      else if (activeTab === "codex") openCodexForm(codexSubTab);
+      else openEventForm();
+    });
+
     $("btn-move-mode").addEventListener("click", () => {
       if (!ensureUnlocked()) return;
       moveMode = !moveMode;
@@ -7750,11 +9365,7 @@ Quiero agregar lo siguiente: `;
     });
     $("btn-exit-move").addEventListener("click", () => { moveMode = false; renderAll(); });
 
-    $("btn-toggle-hidden").addEventListener("click", () => {
-      showHidden = !showHidden;
-      toast(showHidden ? "👁️ Mostrando secretos y ocultos" : "👁️‍🗨️ Solo contenido público");
-      renderAll();
-    });
+    $("btn-toggle-hidden").addEventListener("click", toggleHiddenWithGuard);
 
     $("btn-prophecy-all").addEventListener("click", () => {
       if (focusProphecyId) { focusProphecyId = ""; showAllProphecies = false; }
@@ -7772,34 +9383,97 @@ Quiero agregar lo siguiente: `;
 
     $("btn-filters-top").addEventListener("click", openFiltersModal);
     $("btn-oracle-top").addEventListener("click", openOracleModal);
+    $("nav-home").addEventListener("click", () => switchTab("home"));
+    $("nav-novel").addEventListener("click", () => switchTab("novel"));
     $("nav-tree").addEventListener("click", () => switchTab("tree"));
     $("nav-chars").addEventListener("click", () => switchTab("characters"));
     $("nav-codex").addEventListener("click", () => switchTab("codex"));
-    $("nav-add").addEventListener("click", () => {
-      if (activeTab === "characters") openCharacterForm();
-      else if (activeTab === "codex") openCodexForm(codexSubTab);
-      else openEventForm();
-    });
-    $("nav-settings").addEventListener("click", openSettingsModal);
 
-    $("btn-zoom-in").addEventListener("click", () => { fitMode = false; zoom = Math.min(1.5, +(zoom + 0.14).toFixed(2)); applyZoomTransform(); });
-    $("btn-zoom-out").addEventListener("click", () => { fitMode = false; zoom = Math.max(0.32, +(zoom - 0.14).toFixed(2)); applyZoomTransform(); });
+    // Botones zoom centrados en el centro visible del mapa
+    $("btn-zoom-in").addEventListener("click", () => {
+      const r = $("viewport").getBoundingClientRect();
+      zoomAroundViewportPoint(zoom + 0.16, r.left + r.width / 2, r.top + r.height / 2);
+    });
+    $("btn-zoom-out").addEventListener("click", () => {
+      const r = $("viewport").getBoundingClientRect();
+      zoomAroundViewportPoint(zoom - 0.16, r.left + r.width / 2, r.top + r.height / 2);
+    });
     $("btn-zoom-fit").addEventListener("click", () => { fitMode = !fitMode; if (!fitMode) zoom = 1; applyZoomTransform(); centerOnTrunk(true); });
     $("btn-center").addEventListener("click", () => centerOnTrunk(true));
     $("btn-jump-bottom").addEventListener("click", () => jumpToBottom(false));
     $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("open"));
 
+    // Puerta de ingreso: ¿Creador o Lector?
+    $("gate-btn-reader").addEventListener("click", enterAsReader);
+    $("gate-btn-creator").addEventListener("click", () => {
+      $("gate-pin-panel").classList.add("open");
+      setTimeout(() => $("gate-pin-input").focus(), 90);
+    });
+    $("gate-pin-cancel").addEventListener("click", () => {
+      $("gate-pin-panel").classList.remove("open");
+    });
+    const submitGatePin = async () => {
+      const val = $("gate-pin-input").value.trim();
+      if (!val) { toast("Ingresá tu PIN"); return; }
+      const hashed = await sha256(val);
+      const fallbackHash = await sha256(DEFAULT_PIN_PLAIN);
+      if (hashed === (pinHash || fallbackHash)) {
+        localStorage.setItem(LOCAL_UNLOCK_KEY, hashed);
+        enterAsCreator(true);
+      } else {
+        toast("❌ PIN incorrecto");
+        $("gate-pin-input").value = "";
+        $("gate-pin-input").focus();
+      }
+    };
+    $("gate-pin-submit").addEventListener("click", submitGatePin);
+    $("gate-pin-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitGatePin(); });
+    $("gate-pin-fast").addEventListener("click", async () => {
+      const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
+      const fallbackHash = await sha256(DEFAULT_PIN_PLAIN);
+      if (storedUnlock && storedUnlock === (pinHash || fallbackHash)) {
+        enterAsCreator(true);
+      } else {
+        localStorage.removeItem(LOCAL_UNLOCK_KEY);
+        $("gate-pin-fast").style.display = "none";
+        toast("Ingresá tu PIN para verificar");
+      }
+    });
+
     // Inicio
     (async () => {
       initStarfield();
-      const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
+      initMapTouchNavigation();
+      loadNovelPrefs();
       loadLocalMirror();
-      if (storedUnlock && ((pinHash && storedUnlock === pinHash) || storedUnlock === await sha256(DEFAULT_PIN_PLAIN))) {
+      if (!chapters.length) chapters = buildStarterChapters();
+
+      const savedSessionRole = sessionStorage.getItem(SESSION_ROLE_KEY);
+      const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
+      const fallbackHash = await sha256(DEFAULT_PIN_PLAIN);
+
+      if (savedSessionRole === "reader") {
+        userRole = "reader";
+        isUnlocked = false;
+        showHidden = false;
+        novelState.creatorNotes = false;
+      } else if (savedSessionRole === "creator" && storedUnlock && storedUnlock === (pinHash || fallbackHash)) {
+        userRole = "creator";
         isUnlocked = true;
+        showHidden = true;
+      } else {
+        // Mostrar puerta "¿Creador o Lector?" al abrir la app
+        userRole = "reader";
+        isUnlocked = false;
+        showHidden = false;
+        openRoleGate();
       }
-      updateHeaderUI();
+
+      renderAll();
       await initFirebase();
-      if (isUnlocked && pinHash && localStorage.getItem(LOCAL_UNLOCK_KEY) !== pinHash) {
+
+      // Validar PIN contra la nube si se restauró sesión de creador
+      if (userRole === "creator" && isUnlocked && pinHash && localStorage.getItem(LOCAL_UNLOCK_KEY) !== pinHash) {
         isUnlocked = false;
         localStorage.removeItem(LOCAL_UNLOCK_KEY);
         updateHeaderUI();
