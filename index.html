@@ -2383,10 +2383,212 @@
       gap: 10px;
     }
 
+
+    /* V5.3: MODO OFFLINE OPCIONAL, HISTORIAL DE BATALLAS Y STICKMAN DE TÉCNICAS */
+    #offline-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 50% 24%, rgba(251, 146, 60, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.2) 0%, transparent 52%),
+        rgba(4, 5, 16, 0.97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow-y: auto;
+    }
+    #offline-gate.open { display: flex; }
+    .offline-meta-box {
+      margin: 12px 0 16px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(251, 146, 60, 0.09);
+      border: 1px solid rgba(251, 146, 60, 0.36);
+      font-size: 12px;
+      line-height: 1.48;
+      color: #ffedd5;
+      text-align: left;
+    }
+    .status-line.clickable-reconnect {
+      cursor: pointer;
+      color: #fdba74;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* STICKMAN TECHNIQUE DIAGRAMS */
+    .tech-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(240, 195, 109, 0.2), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(240, 195, 109, 0.65);
+      color: #fef3c7;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tech-pill-btn:active { transform: scale(0.96); }
+
+    .tech-media-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 2px 3px;
+      margin-top: 6px;
+      scrollbar-width: thin;
+    }
+    .tech-mini-card {
+      flex: 0 0 132px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(7, 10, 26, 0.92);
+      border: 1px solid rgba(240, 195, 109, 0.35);
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: var(--text);
+      font-family: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tech-mini-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .tech-mini-card:active { transform: scale(0.97); }
+    .tech-mini-thumb {
+      width: 100%;
+      height: 76px;
+      background: #060918;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .tech-mini-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tech-mini-name {
+      padding: 5px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* WIKI BATTLE HISTORY */
+    .battle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 6px;
+    }
+    .battle-row.spoiler-hidden-full {
+      justify-content: center;
+      padding: 10px 12px;
+      border-style: dashed;
+      border-color: rgba(167, 139, 250, 0.45);
+      background: rgba(124, 58, 237, 0.12);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e9d5ff;
+      text-align: center;
+    }
+    .battle-row.spoiler-hidden-full:active { transform: scale(0.98); }
+    .battle-opp-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #eef2ff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(240, 195, 109, 0.5);
+      text-underline-offset: 2px;
+      text-align: left;
+    }
+    .battle-res-pill {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .battle-res-pill.res-victoria     { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .battle-res-pill.res-derrota      { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.55); color: #fecdd3; }
+    .battle-res-pill.res-empate       { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.55); color: #fef08a; }
+    .battle-res-pill.res-interrumpida { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+    .battle-res-pill.res-sacrificio   { background: rgba(168, 85, 247, 0.2);  border-color: rgba(192, 132, 252, 0.6); color: #e9d5ff; }
+    .battle-res-pill.res-indet        { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.45); color: #cbd5e1; }
+    .battle-res-pill.res-spoiler-btn {
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px dashed rgba(196, 181, 253, 0.72);
+      color: #f3e8ff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sub-editor-card {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 7, 22, 0.68);
+      margin-bottom: 8px;
+    }
+
   </style>
 </head>
 <body>
   <canvas id="starfield"></canvas>
+
+  <!-- OPTIONAL OFFLINE MODE GATE (SIN SEÑAL) -->
+  <section id="offline-gate" aria-label="Sin conexión a internet">
+    <div class="gate-card">
+      <div class="gate-crest" aria-hidden="true" style="border-color:rgba(251,146,60,0.6);box-shadow:0 0 28px rgba(251,146,60,0.22);">
+        <span style="font-size:36px;">📡</span>
+      </div>
+      <h1 class="gate-title" style="font-size:22px;letter-spacing:0.1em;">SIN CONEXIÓN</h1>
+      <p class="gate-sub" style="margin-bottom:10px;">No se detectó señal para sincronizar Zykora con la nube.</p>
+
+      <div id="offline-meta-box" class="offline-meta-box"></div>
+
+      <div class="gate-options">
+        <button id="offline-btn-enter" class="role-choice-btn creator-opt" style="border-color:rgba(251,146,60,0.55);background:linear-gradient(135deg, rgba(251,146,60,0.16), rgba(15,23,56,0.8));">
+          <div class="role-ico">📴</div>
+          <div>
+            <div class="role-title">Entrar en Modo Offline</div>
+            <div class="role-desc">Leé la novela, el árbol, fichas, sellos y códice desde tu copia local (solo lectura para proteger tu nube).</div>
+          </div>
+        </button>
+        <button id="offline-btn-retry" class="role-choice-btn reader-opt">
+          <div class="role-ico">🔄</div>
+          <div>
+            <div class="role-title">Reintentar conexión</div>
+            <div class="role-desc">Volver a comprobar la señal y conectar en vivo con Firebase.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- WELCOME ROLE GATE (¿CREADOR O LECTOR?) -->
   <section id="role-gate" aria-label="Elegir modo de ingreso">
@@ -2578,11 +2780,32 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, doc, collection, getDoc, getDocs,
-      setDoc, deleteDoc, onSnapshot, writeBatch
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    // Carga dinámica de Firebase SDK para permitir arranque real en Modo Offline sin bloquear la app
+    let initializeApp, getFirestore, doc, collection, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, writeBatch;
+    let firebaseSdkLoaded = false;
+
+    async function loadFirebaseSdk(timeoutMs = 4500) {
+      if (firebaseSdkLoaded) return true;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+      const loadPromise = Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+      const timerPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), timeoutMs));
+      const [appMod, fsMod] = await Promise.race([loadPromise, timerPromise]);
+      initializeApp = appMod.initializeApp;
+      getFirestore  = fsMod.getFirestore;
+      doc           = fsMod.doc;
+      collection    = fsMod.collection;
+      getDoc        = fsMod.getDoc;
+      getDocs       = fsMod.getDocs;
+      setDoc        = fsMod.setDoc;
+      deleteDoc     = fsMod.deleteDoc;
+      onSnapshot    = fsMod.onSnapshot;
+      writeBatch    = fsMod.writeBatch;
+      firebaseSdkLoaded = true;
+      return true;
+    }
 
     // =====================================================
     // CONFIGURACIÓN DE FIREBASE (Proyecto: zykora-timeline)
@@ -2597,7 +2820,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "5.2";
+    const APP_VERSION = "5.3";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
@@ -2969,7 +3192,30 @@
       v.techniques = Array.isArray(v.techniques)
         ? v.techniques.map(x => String(x).trim()).filter(Boolean)
         : (Array.isArray(fallbackChar.abilities) ? fallbackChar.abilities.map(x => String(x).trim()).filter(Boolean) : []);
+      v.techMedia = Array.isArray(v.techMedia)
+        ? v.techMedia.map(tm => ({
+            id: tm?.id || uid("tm"),
+            name: String(tm?.name || "").trim(),
+            image: String(tm?.image || "").trim(),
+            description: String(tm?.description || "").trim()
+          })).filter(tm => tm.name || tm.image)
+        : [];
       return v;
+    }
+
+    const BATTLE_RESULTS = ["Victoria", "Derrota", "Empate", "Interrumpida", "Sacrificio", "Indeterminado"];
+
+    function normalizeBattle(raw) {
+      const b = { ...(raw || {}) };
+      b.id = b.id || uid("bat");
+      b.opponent = String(b.opponent || "").trim();
+      b.context = String(b.context || "").trim();
+      const res = String(b.result || "Indeterminado").trim();
+      b.result = BATTLE_RESULTS.includes(res) ? res : "Indeterminado";
+      b.notes = String(b.notes || "").trim();
+      const sp = String(b.spoilerMode || "none").trim();
+      b.spoilerMode = (sp === "result" || sp === "full") ? sp : "none";
+      return b;
     }
 
     function normalizeCharacter(raw) {
@@ -2982,6 +3228,9 @@
       c.bio = String(c.bio || "").trim();
       c.image = String(c.image || "").trim();
       c.isHidden = !!c.isHidden;
+      c.battles = Array.isArray(c.battles)
+        ? c.battles.map(normalizeBattle).filter(b => b.opponent)
+        : [];
 
       if (Array.isArray(c.versions) && c.versions.length > 0) {
         c.versions = c.versions.map((v, i) => normalizeVersion(v, i, c, cfg));
@@ -3830,22 +4079,39 @@
       return parts.join("");
     }
 
+    // Curva radial progresiva: da aire al tramo 15–70% y marca con claridad el salto exponencial de 90–95–100%
+    function potentialToWheelRatio(pot) {
+      const p = clampNum(pot, 0, 100);
+      const stops = [
+        [0, 0.00], [25, 0.30], [50, 0.54], [75, 0.74], [90, 0.87], [95, 0.94], [100, 1.00]
+      ];
+      for (let i = 1; i < stops.length; i++) {
+        if (p <= stops[i][0]) {
+          const [p0, r0] = stops[i - 1];
+          const [p1, r1] = stops[i];
+          return r0 + ((p - p0) / (p1 - p0)) * (r1 - r0);
+        }
+      }
+      return 1;
+    }
+
     function renderEnergyWheelSvg(energyMix, compareMix = null, uidSuffix = "w", cfg = charConfig) {
       const cx = 170, cy = 142, R = 82;
       const prof = computeEnergyProfile(energyMix, cfg);
       const anchors = getEnergyWheelAnchors(cfg);
 
-      // Posición del punto actual
-      const dotR = prof.isCenter ? 0 : (prof.mix.potential / 100) * R * prof.balanceFactor;
+      // Posición del punto actual con escala progresiva
+      const potRatio = potentialToWheelRatio(prof.mix.potential);
+      const dotR = prof.isCenter ? 0 : potRatio * R * prof.balanceFactor;
       const dotX = cx + Math.cos(prof.angleRad) * dotR;
       const dotY = cy + Math.sin(prof.angleRad) * dotR;
-      const orbSize = 5.5 + (prof.mix.potential / 100) * 4.5;
+      const orbSize = 5.2 + potRatio * 4.6;
 
       // Posición fantasma comparativa
       let compHtml = "";
       if (compareMix) {
         const cp = computeEnergyProfile(compareMix, cfg);
-        const cR = cp.isCenter ? 0 : (cp.mix.potential / 100) * R * cp.balanceFactor;
+        const cR = cp.isCenter ? 0 : potentialToWheelRatio(cp.mix.potential) * R * cp.balanceFactor;
         const cX = cx + Math.cos(cp.angleRad) * cR;
         const cY = cy + Math.sin(cp.angleRad) * cR;
         compHtml = `
@@ -3886,9 +4152,11 @@
         parts.push(`<path d="${arcPath(an.deg - 29, an.deg + 29, R)}" fill="none" stroke="${esc(an.color)}" stroke-width="${an.primary ? 5.2 : 3.8}" stroke-linecap="round" opacity="0.9" />`);
       });
 
-      // Anillos de Potencial (25, 50, 75, 100)
-      [0.25, 0.5, 0.75].forEach(lv => {
-        parts.push(`<circle cx="${cx}" cy="${cy}" r="${(R * lv).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="3 4" />`);
+      // Anillos progresivos de Potencial (25%, 50%, 75%, 90% — sin etiquetas de categoría)
+      [25, 50, 75, 90].forEach(pct => {
+        const rr = R * potentialToWheelRatio(pct);
+        const isHigh = pct === 90;
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="none" stroke="${isHigh ? 'rgba(240,195,109,0.34)' : 'rgba(255,255,255,0.15)'}" stroke-width="${isHigh ? 1.15 : 0.95}" stroke-dasharray="${isHigh ? '2 3' : '3 4'}" />`);
       });
 
       // Triángulo interno uniendo las 3 primarias (visualiza las mezclas secundarias)
@@ -3957,6 +4225,8 @@
     // =====================================================
     let db = null;
     let firebaseReady = false;
+    let offlineModeActive = false;
+    let lastLocalSavedAt = 0;
     let initialLoadDone = false;
     let ensuredEraBreaksOnce = false;
     let userRole = ""; // "" | "reader" | "creator"
@@ -4063,6 +4333,7 @@
           places = Array.isArray(parsed.places) ? parsed.places.map(normalizePlace) : [];
           chapters = (Array.isArray(parsed.chapters) && parsed.chapters.length) ? parsed.chapters.map(normalizeChapter).sort((a, b) => a.order - b.order) : buildStarterChapters();
           pinHash = parsed.pinHash || "";
+          lastLocalSavedAt = parsed.savedAt || 0;
           return true;
         }
       } catch (e) {}
@@ -4161,10 +4432,55 @@
     }
 
     function ensureUnlocked() {
+      if (offlineModeActive || !firebaseReady) {
+        toast("📴 Modo Offline (solo lectura) · Reconectá a internet para guardar cambios");
+        return false;
+      }
       if (isUnlocked) return true;
       toast("🔒 Desbloqueá con tu PIN para editar");
       openPinModal();
       return false;
+    }
+
+    function openOfflineGate(reasonText = "") {
+      const box = $("offline-meta-box");
+      const hasData = eras.length > 0 || characters.length > 0 || events.length > 0;
+      const dtStr = lastLocalSavedAt
+        ? new Date(lastLocalSavedAt).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "";
+      if (hasData) {
+        box.innerHTML = `
+          <strong>💾 Copia local disponible en este dispositivo:</strong><br/>
+          ${characters.length} personaje(s) · ${events.length} evento(s) · ${chapters.length} capítulo(s) · ${bestiary.length + items.length + places.length} registro(s) del Códice.
+          ${dtStr ? `<br/><span style="opacity:.82;">Última sincronización: ${esc(dtStr)}</span>` : ""}
+          ${reasonText ? `<br/><span style="opacity:.8;">${esc(reasonText)}</span>` : ""}
+        `;
+      } else {
+        box.innerHTML = `
+          <strong>⚠️ Todavía no hay copia local guardada.</strong><br/>
+          Abrí la app al menos una vez con internet para descargar tu nube, o entrá en Modo Offline con los datos base de muestra.
+        `;
+      }
+      $("offline-gate").classList.add("open");
+    }
+
+    function closeOfflineGate() {
+      $("offline-gate").classList.remove("open");
+    }
+
+    function enterOfflineMode() {
+      offlineModeActive = true;
+      firebaseReady = false;
+      closeOfflineGate();
+      if (eras.length === 0) {
+        const seed = buildStarterData();
+        eras = seed.eras; arcs = seed.arcs; events = seed.events;
+      }
+      if (!chapters.length) chapters = buildStarterChapters();
+      setStatus("local", "Offline · Tocar para reconectar");
+      $("status-text").parentElement?.classList.add("clickable-reconnect");
+      renderAll();
+      toast("📴 Modo Offline activo · Lectura local sin internet");
     }
 
     function saveNovelPrefs() {
@@ -4418,10 +4734,10 @@
       $("nav-codex").classList.toggle("active", isCodex);
 
       // Botones barra superior según Rol (Creador vs Lector) y Vista
-      $("btn-add-top").style.display = (isCreatorRole && isUnlocked && !isHome) ? "inline-flex" : "none";
+      $("btn-add-top").style.display = (isCreatorRole && isUnlocked && !offlineModeActive && !isHome) ? "inline-flex" : "none";
       $("btn-filters-top").style.display = isTree ? "inline-flex" : "none";
       $("btn-filters-top").className = `chip-btn ico-only ${hasActiveFilter() ? "active-mode" : ""}`;
-      $("btn-oracle-top").style.display = (isCreatorRole && isUnlocked && !isNovel) ? "inline-flex" : "none";
+      $("btn-oracle-top").style.display = (isCreatorRole && isUnlocked && !offlineModeActive && !isNovel) ? "inline-flex" : "none";
       $("btn-settings-top").style.display = isCreatorRole ? "inline-flex" : "none";
 
       const lockBtn = $("btn-lock");
@@ -4578,10 +4894,12 @@
     async function initFirebase() {
       if (loadLocalMirror()) renderAll();
       try {
+        setStatus("syncing", "Conectando...");
+        const sdkOk = await loadFirebaseSdk(4500);
+        if (!sdkOk) throw new Error("offline");
+
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
-        firebaseReady = true;
-        setStatus("syncing", "Sincronizando...");
 
         const cfgRef = doc(db, ...CONFIG_PATH);
         const evCol = collection(db, ...EVENTS_COL_PATH);
@@ -4591,8 +4909,16 @@
         const placesCol = collection(db, ...PLACES_COL_PATH);
         const chaptersCol = collection(db, ...CHAPTERS_COL_PATH);
 
-        const cfgSnap = await getDoc(cfgRef);
-        const evSnap = await getDocs(evCol);
+        const pingTimeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5500));
+        const [cfgSnap, evSnap] = await Promise.race([
+          Promise.all([getDoc(cfgRef), getDocs(evCol)]),
+          pingTimeout
+        ]);
+
+        firebaseReady = true;
+        offlineModeActive = false;
+        $("status-text").parentElement?.classList.remove("clickable-reconnect");
+        setStatus("syncing", "Sincronizando...");
 
         if (!cfgSnap.exists() && evSnap.empty) {
           const defaultHash = await sha256(DEFAULT_PIN_PLAIN);
@@ -4704,18 +5030,12 @@
           saveLocalMirror();
           renderAll();
         }, (err) => console.error("Error snapshot chapters:", err));
+        return true;
       } catch (err) {
-        console.error("Firebase init failed:", err);
+        console.warn("Sin conexión a Firebase:", err?.message || err);
         firebaseReady = false;
-        setStatus("local", "Modo local");
-        if (eras.length === 0) {
-          const seed = buildStarterData();
-          eras = seed.eras; arcs = seed.arcs; events = seed.events;
-          pinHash = await sha256(DEFAULT_PIN_PLAIN);
-          saveLocalMirror();
-        }
-        renderAll();
-        setTimeout(() => jumpToBottom(true), 90);
+        setStatus("local", "Sin señal");
+        return false;
       }
     }
 
@@ -6668,14 +6988,37 @@
           </div>
         ` : ""}
 
-        ${(ver.techniques || []).length ? `
-          <div class="detail-block">
-            <div class="detail-block-title">⚡ Técnicas / Poderes propios</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${ver.techniques.map(tc => `<span class="tech-pill-det">${esc(tc)}</span>`).join("")}
+        ${((ver.techniques || []).length || (ver.techMedia || []).length) ? (() => {
+          const mediaList = ver.techMedia || [];
+          const findMedia = (nm) => mediaList.find(m => m.name.toLowerCase() === nm.toLowerCase());
+          const extraMedia = mediaList.filter(m => !(ver.techniques || []).some(t => t.toLowerCase() === m.name.toLowerCase()));
+          const withImgs = mediaList.filter(m => m.image);
+          return `
+            <div class="detail-block">
+              <div class="detail-block-title">⚡ Técnicas / Poderes propios</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${(ver.techniques || []).map(tc => {
+                  const tm = findMedia(tc);
+                  if (tm) return `<button type="button" class="tech-pill-btn" data-open-tech="${esc(tm.id)}">🤸 ${esc(tc)}</button>`;
+                  return `<span class="tech-pill-det">${esc(tc)}</span>`;
+                }).join("")}
+                ${extraMedia.map(tm => `<button type="button" class="tech-pill-btn" data-open-tech="${esc(tm.id)}">🤸 ${esc(tm.name)}</button>`).join("")}
+              </div>
+              ${withImgs.length ? `
+                <div class="tech-media-strip">
+                  ${withImgs.map(tm => `
+                    <button type="button" class="tech-mini-card" data-open-tech="${esc(tm.id)}">
+                      <div class="tech-mini-thumb">
+                        <img src="${esc(tm.image)}" alt="${esc(tm.name)}" loading="lazy" onerror="this.style.display='none'" />
+                      </div>
+                      <div class="tech-mini-name">🤸 ${esc(tm.name)}</div>
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
             </div>
-          </div>
-        ` : ""}
+          `;
+        })() : ""}
 
         ${ver.appearance ? `
           <div class="detail-block">
@@ -6715,30 +7058,59 @@
           </div>
         ` : ""}
 
-        <div class="detail-block" style="margin-top:12px;">
-          <div class="detail-block-title">🌳 Apariciones en la Línea Temporal (${linkedEvents.length})</div>
-          ${linkedEvents.length ? `
-            <div>
-              ${linkedEvents.map(ev => {
-                const er = eras.find(e => e.id === ev.eraId);
+        ${(() => {
+          const battles = ch.battles || [];
+          const resClass = (r) => {
+            const k = String(r || "").toLowerCase();
+            if (k === "victoria") return "res-victoria";
+            if (k === "derrota") return "res-derrota";
+            if (k === "empate") return "res-empate";
+            if (k === "interrumpida") return "res-interrumpida";
+            if (k === "sacrificio") return "res-sacrificio";
+            return "res-indet";
+          };
+          if (!battles.length && !isUnlocked) return "";
+          return `
+            <div class="detail-block" style="margin-top:12px;" id="char-battles-box">
+              <div class="detail-block-title">⚔️ Historial de Batallas (${battles.length})</div>
+              ${battles.length ? battles.map(b => {
+                const hideFull = !showHidden && b.spoilerMode === "full";
+                const hideRes  = !showHidden && b.spoilerMode === "result";
+                const oppChar  = findCharacterByName(b.opponent);
+                const creatorTag = (showHidden && b.spoilerMode !== "none")
+                  ? ` <span style="font-size:9.5px;color:#c4b5fd;">· 👁️ ${b.spoilerMode === "full" ? "spoiler total" : "resultado oculto"}</span>`
+                  : "";
+                if (hideFull) {
+                  return `<div class="battle-row spoiler-hidden-full" data-reveal-battle="${esc(b.id)}">🔒 Batalla con spoiler · Tocá para revelar</div>`;
+                }
                 return `
-                  <div class="linked-ev-row" data-jump-tree-ev="${esc(ev.id)}">
+                  <div class="battle-row" data-battle-row="${esc(b.id)}">
                     <div style="min-width:0; flex:1;">
-                      <div style="font-size:12.5px; font-weight:700; color:#eef2ff;">${esc(ev.icon || "✦")} ${esc(ev.title)}</div>
-                      <div style="font-size:10.5px; color:var(--text-muted);">${esc(er?.name || "Sin Era")} · ${esc(TYPE_META[ev.type]?.label || "Evento")}</div>
+                      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+                        <span style="font-size:11px;color:var(--text-muted);">vs</span>
+                        ${oppChar
+                          ? `<button type="button" class="battle-opp-link" data-open-opp="${esc(oppChar.id)}">${esc(b.opponent)} ↗</button>`
+                          : `<span style="font-size:12.5px;font-weight:700;color:#eef2ff;">${esc(b.opponent)}</span>`}
+                        ${creatorTag}
+                      </div>
+                      ${b.context ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${esc(b.context)}</div>` : ""}
+                      ${b.notes ? `<div style="font-size:11px;color:#cbd5e1;margin-top:3px;line-height:1.35;">${esc(b.notes)}</div>` : ""}
                     </div>
-                    <span style="color:var(--gold); font-size:12px; font-weight:700;">Ver →</span>
+                    ${hideRes
+                      ? `<button type="button" class="battle-res-pill res-spoiler-btn" data-reveal-res="${esc(b.id)}">🔒 Resultado</button>`
+                      : `<span class="battle-res-pill ${resClass(b.result)}">${esc(b.result)}</span>`}
                   </div>
                 `;
-              }).join("")}
+              }).join("") : `
+                <p style="font-size:11.5px;color:var(--text-muted);margin:0;">Sin batallas registradas todavía. Tocá <strong>Editar</strong> para cargar enfrentamientos.</p>
+              `}
             </div>
-            <button class="btn btn-cosmic btn-full" style="margin-top:6px;" id="act-char-filter-tree">🔍 Ver recorrido completo en el Árbol</button>
-          ` : `
-            <p style="font-size:12px; color:var(--text-muted); margin:0; line-height:1.45;">
-              Todavía no aparece en ningún evento. Al editar un evento del Árbol, tocá <strong>+${esc(ch.name)}</strong> para vincularlo.
-            </p>
-          `}
-        </div>
+          `;
+        })()}
+
+        ${linkedEvents.length ? `
+          <button class="btn btn-cosmic btn-full" style="margin-top:12px;" id="act-char-filter-tree">🌳 Ver recorrido en el Árbol (${linkedEvents.length} evento${linkedEvents.length === 1 ? "" : "s"})</button>
+        ` : ""}
 
         ${isUnlocked ? `
           <div class="quick-action-grid">
@@ -6772,12 +7144,51 @@
         body.querySelectorAll("[data-open-item]").forEach(btn => {
           btn.addEventListener("click", () => openCodexDetail("items", btn.dataset.openItem));
         });
-        body.querySelectorAll("[data-jump-tree-ev]").forEach(row => {
+        body.querySelectorAll("[data-open-tech]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tm = (ver.techMedia || []).find(m => m.id === btn.dataset.openTech);
+            if (!tm) return;
+            openTechniqueDiagramModal(ch, ver, tm, col, compareVerId);
+          });
+        });
+        body.querySelectorAll("[data-open-opp]").forEach(btn => {
+          btn.addEventListener("click", () => openCharacterDetail(btn.dataset.openOpp));
+        });
+        body.querySelectorAll("[data-reveal-res]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const b = (ch.battles || []).find(x => x.id === btn.dataset.revealRes);
+            if (!b) return;
+            const k = String(b.result || "").toLowerCase();
+            const cls = k === "victoria" ? "res-victoria" : (k === "derrota" ? "res-derrota" : (k === "empate" ? "res-empate" : (k === "interrumpida" ? "res-interrumpida" : (k === "sacrificio" ? "res-sacrificio" : "res-indet"))));
+            btn.className = `battle-res-pill ${cls}`;
+            btn.textContent = b.result;
+          });
+        });
+        body.querySelectorAll("[data-reveal-battle]").forEach(row => {
           row.addEventListener("click", () => {
-            const evId = row.dataset.jumpTreeEv;
-            closeSheet();
-            switchTab("tree");
-            setTimeout(() => { scrollToEvent(evId); openEventDetail(evId); }, 60);
+            const b = (ch.battles || []).find(x => x.id === row.dataset.revealBattle);
+            if (!b) return;
+            const k = String(b.result || "").toLowerCase();
+            const cls = k === "victoria" ? "res-victoria" : (k === "derrota" ? "res-derrota" : (k === "empate" ? "res-empate" : (k === "interrumpida" ? "res-interrumpida" : (k === "sacrificio" ? "res-sacrificio" : "res-indet"))));
+            const oppChar = findCharacterByName(b.opponent);
+            row.className = "battle-row";
+            row.innerHTML = `
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+                  <span style="font-size:11px;color:var(--text-muted);">vs</span>
+                  ${oppChar
+                    ? `<button type="button" class="battle-opp-link" data-open-opp-rev="${esc(oppChar.id)}">${esc(b.opponent)} ↗</button>`
+                    : `<span style="font-size:12.5px;font-weight:700;color:#eef2ff;">${esc(b.opponent)}</span>`}
+                </div>
+                ${b.context ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${esc(b.context)}</div>` : ""}
+                ${b.notes ? `<div style="font-size:11px;color:#cbd5e1;margin-top:3px;line-height:1.35;">${esc(b.notes)}</div>` : ""}
+              </div>
+              <span class="battle-res-pill ${cls}">${esc(b.result)}</span>
+            `;
+            row.querySelector("[data-open-opp-rev]")?.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openCharacterDetail(ev.currentTarget.dataset.openOppRev);
+            });
           });
         });
         body.querySelector("#act-char-filter-tree")?.addEventListener("click", () => {
@@ -6829,6 +7240,25 @@
           closeSheet();
           toast("🗑 Personaje eliminado");
         });
+      });
+    }
+
+    function openTechniqueDiagramModal(ch, ver, tm, col, compareVerId = "") {
+      openSheet(`🤸 ${tm.name}`, `
+        <div class="detail-meta" style="margin-bottom:10px;">
+          <span class="meta-pill" style="border-color:${esc(col)};color:${esc(col)};">👤 ${esc(ch.name)} · ${esc(ver.code)}</span>
+          <span class="meta-pill">Diagrama de técnica</span>
+        </div>
+        ${tm.image ? `
+          <img src="${esc(tm.image)}" id="tm-img-zoom" class="detail-hero-img" style="max-height:290px;object-fit:contain;background:#060918;" alt="${esc(tm.name)}" />
+        ` : `
+          <div class="info-callout">Todavía no cargaste un diagrama stickman para esta técnica. Podés subirlo editando a ${esc(ch.name)} (ruta sugerida: <code class="inline">./img/tecnicas/${esc(slugifyFilename(ch.name + "-" + tm.name))}.webp</code>).</div>
+        `}
+        ${tm.description ? `<p style="font-size:13.5px;line-height:1.58;color:#eef2ff;margin:8px 0 14px;white-space:pre-wrap;">${esc(tm.description)}</p>` : ""}
+        <button id="tm-back" class="btn btn-full">← Volver a la ficha de ${esc(ch.name)}</button>
+      `, (body) => {
+        body.querySelector("#tm-img-zoom")?.addEventListener("click", () => openLightbox(tm.image));
+        body.querySelector("#tm-back").addEventListener("click", () => openCharacterDetail(ch.id, ver.id, compareVerId));
       });
     }
 
@@ -6889,7 +7319,36 @@
         v.appearance = body.querySelector("#cf-vapp").value.trim();
         v.notes = body.querySelector("#cf-vnotes").value.trim();
         v.techniques = body.querySelector("#cf-vtech").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-        // stats, energy, styles, image se mantienen en tiempo real sobre v
+        // Sincronizar diagramas de técnicas (stickman)
+        const tmCards = body.querySelectorAll("[data-tm-idx]");
+        if (tmCards.length) {
+          v.techMedia = [...tmCards].map(card => {
+            const idx = Number(card.dataset.tmIdx);
+            const prev = (v.techMedia || [])[idx] || {};
+            return {
+              id: prev.id || uid("tm"),
+              name: card.querySelector("[data-tm-name]").value.trim(),
+              image: card.querySelector("[data-tm-img]").value.trim() || prev.image || "",
+              description: card.querySelector("[data-tm-desc]").value.trim()
+            };
+          });
+        }
+        // Sincronizar historial de batallas
+        const batCards = body.querySelectorAll("[data-bat-idx]");
+        if (batCards.length) {
+          draft.battles = [...batCards].map(card => {
+            const idx = Number(card.dataset.batIdx);
+            const prev = (draft.battles || [])[idx] || {};
+            return normalizeBattle({
+              id: prev.id || uid("bat"),
+              opponent: card.querySelector("[data-bat-opp]").value.trim(),
+              context: card.querySelector("[data-bat-ctx]").value.trim(),
+              result: card.querySelector("[data-bat-res]").value,
+              spoilerMode: card.querySelector("[data-bat-sp]").value,
+              notes: card.querySelector("[data-bat-notes]").value.trim()
+            });
+          });
+        }
       }
 
       function renderFormSheet() {
@@ -7046,6 +7505,31 @@
             <textarea id="cf-vtech" style="min-height:60px;" placeholder="Ej.: Counter, Change, Ruptura, Pulso Ciego, Potencial Verdadero...">${esc((v.techniques || []).join(", "))}</textarea>
           </div>
 
+          <!-- DIAGRAMAS DE TÉCNICAS (STICKMAN) -->
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <label style="margin:0;">🤸 Diagramas con Stickman (${(v.techMedia || []).length})</label>
+              <button type="button" id="cf-add-tm" class="novel-mini-btn" style="color:var(--gold);border-color:rgba(240,195,109,0.45);">＋ Agregar diagrama</button>
+            </div>
+            ${(v.techMedia || []).map((tm, idx) => `
+              <div class="sub-editor-card" data-tm-idx="${idx}">
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                  <input type="text" data-tm-name value="${esc(tm.name)}" placeholder="Nombre exacto de la técnica..." style="flex:1;padding:7px 9px;font-size:12.5px;" />
+                  <button type="button" class="close-btn" style="width:28px;height:28px;font-size:12px;color:#fecdd3;" data-tm-del="${idx}">🗑</button>
+                </div>
+                <div class="btn-row" style="margin-bottom:6px;">
+                  <label class="btn" style="padding:5px 9px;font-size:11px;cursor:pointer;">
+                    📷 Galería
+                    <input type="file" accept="image/*" data-tm-file="${idx}" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn" style="padding:5px 9px;font-size:11px;" data-tm-local="${idx}">📁 Ruta img/tecnicas/</button>
+                </div>
+                <input type="text" data-tm-img value="${tm.image.startsWith("data:") ? "" : esc(tm.image)}" placeholder="./img/tecnicas/ejemplo.webp" style="padding:7px 9px;font-size:12px;margin-bottom:6px;" />
+                <textarea data-tm-desc style="min-height:44px;padding:7px 9px;font-size:12px;" placeholder="Cómo funciona o despliega la técnica...">${esc(tm.description)}</textarea>
+              </div>
+            `).join("")}
+          </div>
+
           <div class="field">
             <label for="cf-vapp">🎨 Apariencia física y vestimenta (${esc(v.code)})</label>
             <textarea id="cf-vapp" style="min-height:56px;" placeholder="Rasgos, cicatrices, ojos, armadura, guantelete, colores de esta etapa...">${esc(v.appearance || "")}</textarea>
@@ -7082,6 +7566,34 @@
           <div class="field">
             <label for="cf-bio">📜 Historia general / Personalidad / Secretos (compartida)</label>
             <textarea id="cf-bio" style="min-height:82px;" placeholder="Origen, motivaciones y relaciones del personaje...">${esc(draft.bio)}</textarea>
+          </div>
+
+          <!-- HISTORIAL DE BATALLAS (ESTILO WIKI) -->
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <label style="margin:0;">⚔️ Historial de Batallas (${(draft.battles || []).length})</label>
+              <button type="button" id="cf-add-bat" class="novel-mini-btn" style="color:var(--gold);border-color:rgba(240,195,109,0.45);">＋ Agregar batalla</button>
+            </div>
+            ${(draft.battles || []).map((b, idx) => `
+              <div class="sub-editor-card" data-bat-idx="${idx}">
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                  <input type="text" data-bat-opp value="${esc(b.opponent)}" placeholder="Rival (ej.: Magmar, Rei, Flota Hak...)" style="flex:1;padding:7px 9px;font-size:12.5px;" />
+                  <button type="button" class="close-btn" style="width:28px;height:28px;font-size:12px;color:#fecdd3;" data-bat-del="${idx}">🗑</button>
+                </div>
+                <div class="grid-2" style="gap:6px;margin-bottom:6px;">
+                  <select data-bat-res style="padding:7px 8px;font-size:12px;">
+                    ${BATTLE_RESULTS.map(r => `<option value="${esc(r)}" ${b.result === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+                  </select>
+                  <select data-bat-sp style="padding:7px 8px;font-size:12px;">
+                    <option value="none" ${b.spoilerMode === "none" ? "selected" : ""}>👁️ Público</option>
+                    <option value="result" ${b.spoilerMode === "result" ? "selected" : ""}>🔒 Tapar resultado</option>
+                    <option value="full" ${b.spoilerMode === "full" ? "selected" : ""}>🔒 Tapar batalla entera</option>
+                  </select>
+                </div>
+                <input type="text" data-bat-ctx value="${esc(b.context)}" placeholder="Etapa / Lugar (ej.: Asedio Final · Era 3)" style="padding:7px 9px;font-size:12px;margin-bottom:6px;" />
+                <input type="text" data-bat-notes value="${esc(b.notes)}" placeholder="Nota corta (opcional)" style="padding:7px 9px;font-size:12px;" />
+              </div>
+            `).join("")}
           </div>
 
           <label class="toggle-card">
@@ -7275,6 +7787,64 @@
             body.querySelector("#cf-img-url").value = "";
             body.querySelector("#cf-img-prev").innerHTML = "";
             body.querySelector("#cf-img-clear").style.display = "none";
+          });
+
+          // Diagramas de técnicas (Stickman)
+          body.querySelector("#cf-add-tm")?.addEventListener("click", () => {
+            syncDraftFromDOM(body);
+            if (!Array.isArray(v.techMedia)) v.techMedia = [];
+            const firstUnmapped = (v.techniques || []).find(t => !v.techMedia.some(m => m.name.toLowerCase() === t.toLowerCase())) || "";
+            v.techMedia.push({ id: uid("tm"), name: firstUnmapped, image: "", description: "" });
+            renderFormSheet();
+          });
+          body.querySelectorAll("[data-tm-del]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              syncDraftFromDOM(body);
+              v.techMedia.splice(Number(btn.dataset.tmDel), 1);
+              renderFormSheet();
+            });
+          });
+          body.querySelectorAll("[data-tm-local]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.dataset.tmLocal);
+              const card = body.querySelector(`[data-tm-idx="${idx}"]`);
+              const charSlug = slugifyFilename(body.querySelector("#cf-name").value.trim() || "personaje");
+              const techSlug = slugifyFilename(card?.querySelector("[data-tm-name]")?.value.trim() || `tecnica-${idx + 1}`);
+              const path = `./img/tecnicas/${charSlug}-${techSlug}.webp`;
+              if (v.techMedia[idx]) v.techMedia[idx].image = path;
+              if (card) card.querySelector("[data-tm-img]").value = path;
+              toast(`Ruta asignada: ${path}`);
+            });
+          });
+          body.querySelectorAll("[data-tm-file]").forEach(inp => {
+            inp.addEventListener("change", async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const idx = Number(inp.dataset.tmFile);
+              try {
+                toast("Comprimiendo diagrama...");
+                const dataUrl = await compressImageFile(f, 640, 0.76);
+                if (v.techMedia[idx]) v.techMedia[idx].image = dataUrl;
+                const card = body.querySelector(`[data-tm-idx="${idx}"]`);
+                if (card) card.querySelector("[data-tm-img]").value = "";
+                toast("✓ Diagrama cargado");
+              } catch { toast("No se pudo procesar la imagen"); }
+            });
+          });
+
+          // Historial de Batallas
+          body.querySelector("#cf-add-bat")?.addEventListener("click", () => {
+            syncDraftFromDOM(body);
+            if (!Array.isArray(draft.battles)) draft.battles = [];
+            draft.battles.push(normalizeBattle({ opponent: "", context: "", result: "Victoria", spoilerMode: "none", notes: "" }));
+            renderFormSheet();
+          });
+          body.querySelectorAll("[data-bat-del]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              syncDraftFromDOM(body);
+              draft.battles.splice(Number(btn.dataset.batDel), 1);
+              renderFormSheet();
+            });
           });
 
           // Guardar personaje completo
@@ -9377,28 +9947,41 @@
             if (patch.image !== undefined) clone.image = String(patch.image || "").trim();
             if (patch.isHidden !== undefined) clone.isHidden = !!patch.isHidden;
             if (patch.defaultVersionId !== undefined) clone.defaultVersionId = patch.defaultVersionId;
+            if (Array.isArray(patch.battles)) clone.battles = patch.battles.map(normalizeBattle).filter(b => b.opponent);
 
             const applyVerPatch = (verObj, vp) => {
               if (!verObj || !vp) return;
               if (vp.label !== undefined) verObj.label = vp.label;
+              if (vp.eraId !== undefined) verObj.eraId = vp.eraId;
+              if (vp.eraName !== undefined) verObj.eraId = resolveEraId(vp.eraName);
               if (vp.role !== undefined) verObj.role = vp.role;
               if (vp.status !== undefined) verObj.status = vp.status;
               if (vp.summary !== undefined) verObj.summary = vp.summary;
               if (vp.appearance !== undefined) verObj.appearance = vp.appearance;
               if (vp.notes !== undefined) verObj.notes = vp.notes;
               if (vp.image !== undefined) verObj.image = String(vp.image || "").trim();
-              if (vp.energy) verObj.energy = normalizeEnergyMix(vp.energy);
+              if (vp.energy) verObj.energy = normalizeEnergyMix({ ...(verObj.energy || {}), ...vp.energy });
               if (vp.stats) verObj.stats = { ...verObj.stats, ...vp.stats };
               if (Array.isArray(vp.styles)) verObj.styles = vp.styles;
               if (Array.isArray(vp.techniques)) verObj.techniques = vp.techniques;
+              if (Array.isArray(vp.techMedia)) verObj.techMedia = vp.techMedia;
             };
 
             if (Array.isArray(patch.versionPatches) && patch.versionPatches.length > 0) {
               patch.versionPatches.forEach(vp => {
-                const matchV = (clone.versions || []).find(v =>
+                let matchV = (clone.versions || []).find(v =>
                   (vp.id && v.id === vp.id) ||
                   (vp.code && v.code.toLowerCase() === String(vp.code).toLowerCase())
                 );
+                if (!matchV && vp.createIfMissing && vp.code) {
+                  const baseVer = (clone.versions || [])[clone.versions.length - 1] || {};
+                  matchV = normalizeVersion({
+                    ...JSON.parse(JSON.stringify(baseVer)),
+                    id: vp.id || uid("ver"),
+                    code: vp.code
+                  }, clone.versions.length, clone, charConfig);
+                  clone.versions.push(matchV);
+                }
                 if (matchV) applyVerPatch(matchV, vp);
               });
             } else {
@@ -10012,6 +10595,40 @@ Quiero agregar lo siguiente: `;
       else if ($("role-gate").classList.contains("open") && roleGateDismissable) closeRoleGate();
     });
 
+    // Botones de puerta Offline opcional y reconexión en vivo
+    $("offline-btn-enter").addEventListener("click", () => {
+      enterOfflineMode();
+      if (!sessionStorage.getItem(SESSION_ROLE_KEY)) openRoleGate(false);
+    });
+    $("offline-btn-retry").addEventListener("click", async () => {
+      toast("🔄 Comprobando señal...");
+      const ok = await initFirebase();
+      if (ok) {
+        closeOfflineGate();
+        toast("✓ Conectado en vivo con tu nube");
+        if (!sessionStorage.getItem(SESSION_ROLE_KEY)) openRoleGate(false);
+      } else {
+        openOfflineGate("Seguís sin respuesta de la nube. Podés entrar en Modo Offline o reintentar.");
+      }
+    });
+    $("status-text").parentElement?.addEventListener("click", async (e) => {
+      if (!offlineModeActive && firebaseReady) return;
+      e.stopPropagation();
+      toast("🔄 Intentando reconectar con la nube...");
+      const ok = await initFirebase();
+      if (ok) {
+        toast("✓ Reconectado en vivo con Firebase");
+        renderAll();
+      } else {
+        toast("📡 Todavía sin señal · Seguís en Modo Offline");
+      }
+    });
+    window.addEventListener("online", () => {
+      if (offlineModeActive) {
+        toast("📶 Señal recuperada · Tocá 'Offline' arriba para reconectar", 3600);
+      }
+    });
+
     // Inicio
     (async () => {
       history.replaceState({ zykoraNav: true, layer: "home", tab: "home" }, "");
@@ -10025,25 +10642,43 @@ Quiero agregar lo siguiente: `;
       const storedUnlock = localStorage.getItem(LOCAL_UNLOCK_KEY);
       const fallbackHash = await sha256(DEFAULT_PIN_PLAIN);
 
-      if (savedSessionRole === "reader") {
+      const restoreOrAskRole = () => {
+        if (savedSessionRole === "reader") {
+          userRole = "reader";
+          isUnlocked = false;
+          showHidden = false;
+          novelState.creatorNotes = false;
+        } else if (savedSessionRole === "creator" && storedUnlock && storedUnlock === (pinHash || fallbackHash)) {
+          userRole = "creator";
+          isUnlocked = true;
+          showHidden = true;
+        } else {
+          userRole = "reader";
+          isUnlocked = false;
+          showHidden = false;
+          openRoleGate(false);
+        }
+      };
+
+      // Si arranca sin señal, ofrecer Modo Offline de forma opcional antes de entrar
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
         userRole = "reader";
         isUnlocked = false;
         showHidden = false;
-        novelState.creatorNotes = false;
-      } else if (savedSessionRole === "creator" && storedUnlock && storedUnlock === (pinHash || fallbackHash)) {
-        userRole = "creator";
-        isUnlocked = true;
-        showHidden = true;
-      } else {
-        // Mostrar puerta "¿Creador o Lector?" al abrir la app
-        userRole = "reader";
-        isUnlocked = false;
-        showHidden = false;
-        openRoleGate(false);
+        renderAll();
+        openOfflineGate();
+        return;
       }
 
+      restoreOrAskRole();
       renderAll();
-      await initFirebase();
+      const connected = await initFirebase();
+      if (!connected) {
+        // Sin respuesta real de red: ofrecer Modo Offline opcional
+        $("role-gate").classList.remove("open");
+        openOfflineGate("No se pudo conectar con el servidor de Firebase.");
+        return;
+      }
 
       // Validar PIN contra la nube si se restauró sesión de creador
       if (userRole === "creator" && isUnlocked && pinHash && localStorage.getItem(LOCAL_UNLOCK_KEY) !== pinHash) {
