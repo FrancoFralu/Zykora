@@ -1146,20 +1146,24 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       display: block;
     }
-    .char-monogram {
-      width: 58px; height: 58px;
-      border-radius: 50%;
+    .char-seal-wrap {
+      width: 100%;
+      height: 100%;
       display: grid;
       place-items: center;
-      font-family: 'Cinzel', serif;
-      font-size: 22px;
-      font-weight: 800;
-      color: #fff;
-      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--char-color, var(--gold)) 52%, #1e1b4b), rgba(10, 12, 32, 0.92));
-      border: 2px solid var(--char-color, var(--gold));
-      box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, var(--gold)) 45%, transparent);
+      padding: 6px;
+    }
+    .char-seal-wrap svg {
+      width: 106px;
+      height: 106px;
+      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--char-color, var(--gold)) 36%, transparent));
+      transition: transform 0.22s ease;
+    }
+    .char-card:hover .char-seal-wrap svg {
+      transform: scale(1.05);
     }
     .char-energy-badge {
       position: absolute;
@@ -1266,27 +1270,30 @@
       margin-bottom: 12px;
     }
     .char-detail-avatar {
-      width: 82px; height: 82px;
+      width: 84px; height: 84px;
       border-radius: 18px;
       object-fit: cover;
+      object-position: center 20%;
       border: 2px solid var(--char-color, var(--gold));
       box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, var(--gold)) 34%, transparent);
       flex-shrink: 0;
       cursor: zoom-in;
       background: #080a1c;
     }
-    .char-detail-monogram {
-      width: 82px; height: 82px;
+    .char-detail-seal {
+      width: 84px; height: 84px;
       border-radius: 18px;
       display: grid;
       place-items: center;
-      font-family: 'Cinzel', serif;
-      font-size: 30px;
-      font-weight: 800;
-      color: #fff;
-      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--char-color, var(--gold)) 45%, #1e1b4b), #080a1c);
+      padding: 4px;
+      background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--char-color, var(--gold)) 24%, #111536), #07091a);
       border: 2px solid var(--char-color, var(--gold));
+      box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, var(--gold)) 28%, transparent);
       flex-shrink: 0;
+    }
+    .char-detail-seal svg {
+      width: 100%;
+      height: 100%;
     }
     .detail-block {
       margin-top: 11px;
@@ -2590,7 +2597,7 @@
       measurementId: "G-E174LNPLQD"
     };
 
-    const APP_VERSION = "5.1";
+    const APP_VERSION = "5.2";
     const CONFIG_PATH = ["zykora", "config"];
     const EVENTS_COL_PATH = ["zykora", "data", "events"];
     const CHARS_COL_PATH = ["zykora", "data", "characters"];
@@ -3373,6 +3380,393 @@
     }
 
 
+
+
+    // =====================================================
+    // SELLOS VECTORIALES / EMBLEMAS DE PERSONAJES (v5.2)
+    // =====================================================
+    function resolveCharEmblemKey(ch) {
+      const id = String(ch?.id || "").toLowerCase();
+      const nm = String(ch?.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const map = [
+        ["char_daryus", "daryus"],
+        ["char_alpha", "alpha"],
+        ["char_be", "be"],
+        ["char_dans", "dans"],
+        ["char_kora", "kora"],
+        ["char_astrid", "astrid"],
+        ["char_torvak", "torvak"],
+        ["char_rei", "rei"],
+        ["char_lukka", "lukka"],
+        ["char_imperion", "imperion"],
+        ["char_magmar", "magmar"],
+        ["char_arquitecto", "arquitecto"],
+        ["char_alquimista", "alquimista"],
+        ["char_supresora", "supresora"],
+        ["char_kaelia", "kaelia"],
+        ["char_shun", "shun"],
+        ["char_varkam", "varkam"],
+        ["char_mako", "mako"],
+        ["char_relojero", "relojero"],
+        ["char_clowya", "clowya"],
+        ["char_denatys", "denatys"],
+        ["char_skarrak", "skarrak"],
+        ["char_vyrak", "vyrak"],
+        ["char_anciana", "anciana"],
+        ["char_comandante_hak", "comandante_hak"],
+        ["char_espadachina_corazon", "espadachina_corazon"]
+      ];
+      for (const [cid, key] of map) {
+        if (id === cid) return key;
+      }
+      if (nm.includes("daryus")) return "daryus";
+      if (nm === "alpha" || nm.startsWith("alpha ")) return "alpha";
+      if (nm === "be" || nm.startsWith("be ")) return "be";
+      if (nm.includes("dans")) return "dans";
+      if (nm.includes("kora")) return "kora";
+      if (nm.includes("astrid")) return "astrid";
+      if (nm.includes("torvak")) return "torvak";
+      if (nm === "rei" || nm.startsWith("rei ")) return "rei";
+      if (nm.includes("lukka")) return "lukka";
+      if (nm.includes("imperion")) return "imperion";
+      if (nm.includes("magmar")) return "magmar";
+      if (nm.includes("arquitecto")) return "arquitecto";
+      if (nm.includes("alquimista")) return "alquimista";
+      if (nm.includes("supresora")) return "supresora";
+      if (nm.includes("kaelia") || nm.includes("sombras")) return "kaelia";
+      if (nm.includes("shun") || nm.includes("shadow")) return "shun";
+      if (nm.includes("varkam")) return "varkam";
+      if (nm.includes("mako")) return "mako";
+      if (nm.includes("relojero") || nm.includes("ambar")) return "relojero";
+      if (nm.includes("clowya")) return "clowya";
+      if (nm.includes("denatys")) return "denatys";
+      if (nm.includes("skarrak")) return "skarrak";
+      if (nm.includes("vyrak")) return "vyrak";
+      if (nm.includes("anciana") || nm.includes("ballena")) return "anciana";
+      if (nm.includes("comandante hak")) return "comandante_hak";
+      if (nm.includes("espadachina") || nm.includes("corazon")) return "espadachina_corazon";
+      return "generic";
+    }
+
+    function renderCharacterEmblemSvg(ch, ver, col, ep) {
+      const key = resolveCharEmblemKey(ch);
+      const c = col || "#f0c36d";
+      const pCfg = charConfig.energies.primary;
+      const en = ver?.energy || { arkora: 34, bakora: 33, hakora: 33, potential: 50 };
+      const sigId = `em_${(ch?.id || "x").replace(/[^a-z0-9]/gi, "")}_${Math.floor(Math.random() * 9999)}`;
+
+      // Puntos orbitales de las energías presentes en el personaje
+      const orbDots = [];
+      if (en.arkora >= 15) orbDots.push(pCfg.arkora.color);
+      if (en.bakora >= 15) orbDots.push(pCfg.bakora.color);
+      if (en.hakora >= 15) orbDots.push(pCfg.hakora.color);
+      if (!orbDots.length) orbDots.push(c);
+
+      const dotPositions = [
+        [60, 9], [104, 85], [16, 85]
+      ];
+      const orbitDotsHtml = orbDots.map((dc, idx) => {
+        const [dx, dy] = dotPositions[idx % 3];
+        return `<circle cx="${dx}" cy="${dy}" r="3.4" fill="${esc(dc)}" stroke="#07091a" stroke-width="1.2" />`;
+      }).join("");
+
+      let inner = "";
+      switch (key) {
+        case "daryus":
+          // Tercer Ojo Nivel 3 + flechas de intercambio Change + partícula trascendente
+          inner = `
+            <path d="M24 60 C38 39, 82 39, 96 60 C82 81, 38 81, 24 60 Z" fill="${esc(c)}" fill-opacity="0.14" stroke="${esc(c)}" stroke-width="2.4" />
+            <circle cx="60" cy="60" r="14" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.92" />
+            <path d="M60 47 L63.5 56.5 L73 60 L63.5 63.5 L60 73 L56.5 63.5 L47 60 L56.5 56.5 Z" fill="#ffffff" />
+            <path d="M36 33 A32 32 0 0 1 84 33" fill="none" stroke="#facc15" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M80 28 L86 33 L79 36" fill="none" stroke="#facc15" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M84 87 A32 32 0 0 1 36 87" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M40 92 L34 87 L41 84" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="60" cy="24" r="2.6" fill="#ef4444" />
+            <circle cx="60" cy="96" r="2.6" fill="#22c55e" />
+          `;
+          break;
+        case "alpha":
+          // Constructo facetado dorado + espada/pilar romano + laureles
+          inner = `
+            <polygon points="60,21 82,36 78,76 60,97 42,76 38,36" fill="${esc(c)}" fill-opacity="0.15" stroke="${esc(c)}" stroke-width="2.2" />
+            <polyline points="60,21 60,97" stroke="#ffffff" stroke-width="1.6" opacity="0.85" />
+            <polyline points="38,36 60,52 82,36" fill="none" stroke="${esc(c)}" stroke-width="1.6" />
+            <polyline points="42,76 60,64 78,76" fill="none" stroke="${esc(c)}" stroke-width="1.6" />
+            <path d="M27 74 C22 58, 24 44, 33 34" fill="none" stroke="#f0c36d" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" />
+            <path d="M93 74 C98 58, 96 44, 87 34" fill="none" stroke="#f0c36d" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" />
+            <polygon points="60,44 68,58 60,72 52,58" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="1.5" />
+          `;
+          break;
+        case "be":
+          // Doble anillo rúnico + escudo Counter que absorbe y refleja x2
+          inner = `
+            <circle cx="60" cy="60" r="30" fill="none" stroke="${esc(c)}" stroke-width="2" stroke-dasharray="8 4 2 4" />
+            <polygon points="60,26 88,60 60,94 32,60" fill="${esc(c)}" fill-opacity="0.13" stroke="${esc(c)}" stroke-width="2" />
+            <polygon points="60,36 78,60 60,84 42,60" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.85" />
+            <path d="M44 60 L54 50 M44 60 L54 70" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M76 60 L66 50 M76 60 L66 70" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="60" cy="60" r="5" fill="#ffffff" />
+          `;
+          break;
+        case "dans":
+          // Rama viva del Gran Árbol + brotes vegetales envolviendo un núcleo encendido
+          inner = `
+            <path d="M60 95 C58 76, 61 54, 60 25" fill="none" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M60 68 C46 62, 36 52, 32 40 C44 42, 54 48, 60 58" fill="#22c55e" fill-opacity="0.26" stroke="#22c55e" stroke-width="2" />
+            <path d="M60 58 C74 52, 84 42, 88 30 C76 32, 66 38, 60 48" fill="#22c55e" fill-opacity="0.26" stroke="#22c55e" stroke-width="2" />
+            <path d="M60 80 C48 76, 40 70, 36 62" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" />
+            <circle cx="60" cy="40" r="12" fill="${esc(c)}" fill-opacity="0.26" stroke="#facc15" stroke-width="2" />
+            <path d="M60 28 L63 37 L72 40 L63 43 L60 52 L57 43 L48 40 L57 37 Z" fill="#ffffff" />
+          `;
+          break;
+        case "kora":
+          // Lanza de Doble Núcleo + lanzas espectrales en abanico
+          inner = `
+            <line x1="60" y1="18" x2="60" y2="100" stroke="${esc(c)}" stroke-width="2.6" stroke-linecap="round" />
+            <polygon points="60,14 67,33 60,29 53,33" fill="#ffffff" stroke="${esc(c)}" stroke-width="1.4" />
+            <line x1="36" y1="30" x2="48" y2="86" stroke="${esc(c)}" stroke-width="1.4" opacity="0.55" />
+            <line x1="84" y1="30" x2="72" y2="86" stroke="${esc(c)}" stroke-width="1.4" opacity="0.55" />
+            <polygon points="35,25 41,37 33,36" fill="${esc(c)}" opacity="0.7" />
+            <polygon points="85,25 87,36 79,37" fill="${esc(c)}" opacity="0.7" />
+            <circle cx="60" cy="52" r="6.5" fill="#07091a" stroke="#ffffff" stroke-width="2" />
+            <circle cx="60" cy="52" r="2.8" fill="${esc(c)}" />
+            <circle cx="60" cy="69" r="6.5" fill="#07091a" stroke="#facc15" stroke-width="2" />
+            <circle cx="60" cy="69" r="2.8" fill="#facc15" />
+          `;
+          break;
+        case "astrid":
+          // Emblema solar emplumado estilo Quetzalcoatl + impacto brutal explosivo tricolor
+          inner = `
+            <polygon points="60,17 67,34 84,26 76,43 96,47 81,60 95,74 76,77 83,93 66,85 60,101 54,85 37,93 44,77 25,74 39,60 24,47 44,43 36,26 53,34" fill="${esc(c)}" fill-opacity="0.18" stroke="${esc(c)}" stroke-width="1.9" stroke-linejoin="round" />
+            <circle cx="60" cy="60" r="18" fill="#07091a" stroke="#ffffff" stroke-width="1.8" />
+            <polygon points="60,44 72,56 67,72 53,72 48,56" fill="${esc(c)}" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.6" />
+            <path d="M29 36 L39 44 M91 36 L81 44" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M29 84 L39 76 M91 84 L81 76" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" />
+          `;
+          break;
+        case "torvak":
+          // Corona de Skarhold sobre El Crisol / Brújula de Plata
+          inner = `
+            <polygon points="32,54 38,31 50,45 60,25 70,45 82,31 88,54" fill="${esc(c)}" fill-opacity="0.22" stroke="${esc(c)}" stroke-width="2.2" stroke-linejoin="round" />
+            <rect x="34" y="54" width="52" height="6" rx="2" fill="${esc(c)}" fill-opacity="0.4" stroke="${esc(c)}" stroke-width="1.6" />
+            <circle cx="60" cy="79" r="15" fill="none" stroke="#94a3b8" stroke-width="1.8" />
+            <path d="M60 62 L63 76 L77 79 L63 82 L60 96 L57 82 L43 79 L57 76 Z" fill="#ffffff" opacity="0.92" />
+          `;
+          break;
+        case "rei":
+          // Un solo corte diagonal Bakora rebanando un círculo de lanzas/materia
+          inner = `
+            <circle cx="60" cy="60" r="27" fill="none" stroke="${esc(c)}" stroke-width="1.8" stroke-dasharray="14 6" opacity="0.7" />
+            <path d="M22 86 Q60 54 98 28 Q64 64 26 92 Z" fill="#ffffff" stroke="${esc(c)}" stroke-width="1.6" />
+            <line x1="36" y1="34" x2="50" y2="48" stroke="${esc(c)}" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="70" y1="72" x2="84" y2="86" stroke="${esc(c)}" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="43" cy="41" r="2.2" fill="#ffffff" />
+            <circle cx="77" cy="79" r="2.2" fill="#ffffff" />
+          `;
+          break;
+        case "lukka":
+          // Flor de loto monástica + ondas concéntricas de Pulso Ciego
+          inner = `
+            <circle cx="60" cy="60" r="30" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3 4" />
+            <circle cx="60" cy="60" r="21" fill="none" stroke="${esc(c)}" stroke-width="1.8" />
+            <path d="M60 32 C68 46, 68 62, 60 76 C52 62, 52 46, 60 32 Z" fill="${esc(c)}" fill-opacity="0.24" stroke="${esc(c)}" stroke-width="1.8" />
+            <path d="M60 76 C45 70, 34 58, 32 45 C46 49, 54 60, 60 76 Z" fill="${esc(c)}" fill-opacity="0.16" stroke="${esc(c)}" stroke-width="1.6" />
+            <path d="M60 76 C75 70, 86 58, 88 45 C74 49, 66 60, 60 76 Z" fill="${esc(c)}" fill-opacity="0.16" stroke="${esc(c)}" stroke-width="1.6" />
+            <line x1="36" y1="84" x2="84" y2="84" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.85" />
+          `;
+          break;
+        case "imperion":
+          // Sol imperial Ark + guantelete soberano agrietado Nivel 3
+          inner = `
+            <circle cx="60" cy="60" r="28" fill="none" stroke="${esc(c)}" stroke-width="2.4" />
+            <path d="M60 18 V28 M60 92 V102 M18 60 H28 M92 60 H102 M30 30 L38 38 M82 82 L90 90 M90 30 L82 38 M38 82 L30 90" stroke="${esc(c)}" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M46 78 V52 L52 44 L58 50 L62 41 L68 50 L74 46 V78 Z" fill="${esc(c)}" fill-opacity="0.25" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+            <path d="M51 64 L60 58 L69 65" fill="none" stroke="#fb7185" stroke-width="1.8" />
+          `;
+          break;
+        case "magmar":
+          // Núcleo volcánico incandescente rompiendo cadenas pesadas
+          inner = `
+            <path d="M60 22 C76 38, 84 54, 78 72 C74 84, 66 92, 60 96 C54 92, 46 84, 42 72 C36 54, 44 38, 60 22 Z" fill="#f97316" fill-opacity="0.25" stroke="${esc(c)}" stroke-width="2.4" />
+            <path d="M60 40 C68 52, 70 64, 60 80 C50 64, 52 52, 60 40 Z" fill="#ffffff" fill-opacity="0.82" />
+            <rect x="26" y="54" width="16" height="10" rx="5" fill="none" stroke="#94a3b8" stroke-width="2.2" />
+            <rect x="78" y="54" width="16" height="10" rx="5" fill="none" stroke="#94a3b8" stroke-width="2.2" />
+            <line x1="42" y1="59" x2="78" y2="59" stroke="#f97316" stroke-width="1.8" stroke-dasharray="5 4" />
+          `;
+          break;
+        case "arquitecto":
+          // Compás de ingeniería + Huevo Prisión en plano geométrico
+          inner = `
+            <ellipse cx="60" cy="64" rx="17" ry="23" fill="${esc(c)}" fill-opacity="0.14" stroke="${esc(c)}" stroke-width="2" />
+            <path d="M60 22 L34 92 M60 22 L86 92" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="60" cy="24" r="5" fill="#07091a" stroke="${esc(c)}" stroke-width="2" />
+            <path d="M36 68 Q60 78 84 68" fill="none" stroke="${esc(c)}" stroke-width="1.8" stroke-dasharray="4 3" />
+          `;
+          break;
+        case "alquimista":
+          // Matraz hexagonal de transmutación + gota corrupta
+          inner = `
+            <polygon points="60,22 86,38 86,78 60,96 34,78 34,38" fill="none" stroke="${esc(c)}" stroke-width="1.6" opacity="0.6" />
+            <path d="M52 28 H68 M55 28 V46 L38 78 C36 82, 39 86, 44 86 H76 C81 86, 84 82, 82 78 L65 46 V28" fill="${esc(c)}" fill-opacity="0.16" stroke="${esc(c)}" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M44 74 Q60 66 76 74 L79 81 H41 Z" fill="#a855f7" fill-opacity="0.65" />
+            <circle cx="56" cy="64" r="2.4" fill="#ffffff" />
+            <circle cx="65" cy="58" r="1.9" fill="#ef4444" />
+          `;
+          break;
+        case "supresora":
+          // Ojo censurado + runa invertida tachada
+          inner = `
+            <path d="M26 60 C40 42, 80 42, 94 60 C80 78, 40 78, 26 60 Z" fill="none" stroke="${esc(c)}" stroke-width="2" opacity="0.7" />
+            <circle cx="60" cy="60" r="11" fill="${esc(c)}" fill-opacity="0.2" stroke="${esc(c)}" stroke-width="1.8" />
+            <line x1="28" y1="88" x2="92" y2="32" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="60" y1="24" x2="60" y2="38" stroke="#ffffff" stroke-width="1.8" />
+            <line x1="60" y1="82" x2="60" y2="96" stroke="#ffffff" stroke-width="1.8" />
+          `;
+          break;
+        case "kaelia":
+          // Corona eclipse sombría + zarcillos Bakora
+          inner = `
+            <circle cx="60" cy="62" r="21" fill="#050716" stroke="${esc(c)}" stroke-width="2.4" />
+            <path d="M68 44 A18 18 0 1 0 68 80 A14 14 0 1 1 68 44 Z" fill="${esc(c)}" opacity="0.85" />
+            <path d="M36 44 L44 26 L54 38 L60 20 L66 38 L76 26 L84 44" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+            <path d="M32 76 Q46 92 60 88 Q74 92 88 76" fill="none" stroke="${esc(c)}" stroke-width="1.8" stroke-dasharray="4 3" />
+          `;
+          break;
+        case "shun":
+          // Pliegues espaciales atravesados por flecha de velocidad Bak
+          inner = `
+            <path d="M26 36 L50 24 L50 96 L26 84 Z" fill="${esc(c)}" fill-opacity="0.1" stroke="${esc(c)}" stroke-width="1.4" opacity="0.7" />
+            <path d="M70 24 L94 36 L94 84 L70 96 Z" fill="${esc(c)}" fill-opacity="0.1" stroke="${esc(c)}" stroke-width="1.4" opacity="0.7" />
+            <path d="M22 66 L64 46 L56 60 L98 54 L56 74 L64 60 Z" fill="#ffffff" stroke="${esc(c)}" stroke-width="1.6" stroke-linejoin="round" />
+          `;
+          break;
+        case "varkam":
+          // Sello primigenio cornudo de Energía Maldita
+          inner = `
+            <path d="M32 30 C30 52, 42 64, 60 66 C78 64, 90 52, 88 30 C80 44, 72 50, 60 50 C48 50, 40 44, 32 30 Z" fill="${esc(c)}" fill-opacity="0.28" stroke="${esc(c)}" stroke-width="2.2" />
+            <polygon points="60,44 74,72 60,96 46,72" fill="#07091a" stroke="#ffffff" stroke-width="2" />
+            <circle cx="60" cy="70" r="5" fill="#ef4444" />
+          `;
+          break;
+        case "mako":
+          // Media luna durmiente + péndulo rúnico suspendido en cámara lenta
+          inner = `
+            <path d="M74 28 A28 28 0 1 0 74 88 A22 22 0 1 1 74 28 Z" fill="${esc(c)}" fill-opacity="0.26" stroke="${esc(c)}" stroke-width="2.2" />
+            <line x1="68" y1="24" x2="68" y2="70" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 3" />
+            <polygon points="68,66 76,78 68,90 60,78" fill="#38bdf8" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.6" />
+            <circle cx="84" cy="44" r="2.3" fill="#facc15" />
+            <circle cx="90" cy="58" r="1.8" fill="#ffffff" />
+          `;
+          break;
+        case "relojero":
+          // Reloj de arena de cristal ámbar en engranaje temporal
+          inner = `
+            <circle cx="60" cy="60" r="31" fill="none" stroke="${esc(c)}" stroke-width="2" stroke-dasharray="5 5" />
+            <polygon points="40,28 80,28 60,58" fill="${esc(c)}" fill-opacity="0.28" stroke="${esc(c)}" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="40,92 80,92 60,62" fill="${esc(c)}" fill-opacity="0.16" stroke="${esc(c)}" stroke-width="2" stroke-linejoin="round" />
+            <line x1="36" y1="28" x2="84" y2="28" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="36" y1="92" x2="84" y2="92" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="60" cy="60" r="3.2" fill="#ffffff" />
+          `;
+          break;
+        case "clowya":
+          // Rombo de carpa dimensional + máscara bufonesca partida
+          inner = `
+            <polygon points="60,20 94,60 60,100 26,60" fill="${esc(c)}" fill-opacity="0.15" stroke="${esc(c)}" stroke-width="2" />
+            <path d="M40 50 Q60 36 80 50 Q76 78 60 84 Q44 78 40 50 Z" fill="#07091a" stroke="#ffffff" stroke-width="1.8" />
+            <line x1="60" y1="42" x2="60" y2="84" stroke="${esc(c)}" stroke-width="1.6" />
+            <polygon points="47,54 53,58 47,62" fill="#facc15" />
+            <circle cx="71" cy="58" r="3.2" fill="#ef4444" />
+            <path d="M48 70 Q60 79 72 68" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+          `;
+          break;
+        case "denatys":
+          // Capullo de rosas vivas guardando una semilla luminosa
+          inner = `
+            <path d="M60 94 C36 84, 30 56, 44 36 C50 48, 54 52, 60 28 C66 52, 70 48, 76 36 C90 56, 84 84, 60 94 Z" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M60 82 C48 74, 48 56, 60 44 C72 56, 72 74, 60 82 Z" fill="#fb7185" fill-opacity="0.32" stroke="#fb7185" stroke-width="1.8" />
+            <circle cx="60" cy="64" r="5" fill="#ffffff" />
+          `;
+          break;
+        case "skarrak":
+          // Mandíbulas insectoides + nodos regenerativos fragmentados
+          inner = `
+            <path d="M46 88 C28 74, 24 44, 44 24 C38 42, 42 56, 54 66" fill="${esc(c)}" fill-opacity="0.22" stroke="${esc(c)}" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M74 88 C92 74, 96 44, 76 24 C82 42, 78 56, 66 66" fill="${esc(c)}" fill-opacity="0.22" stroke="${esc(c)}" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="60,44 69,60 60,76 51,60" fill="#ef4444" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.8" />
+            <circle cx="48" cy="36" r="2.6" fill="#ef4444" />
+            <circle cx="72" cy="36" r="2.6" fill="#ef4444" />
+          `;
+          break;
+        case "vyrak":
+          // Núcleo viral Hakora con púas corrosivas
+          inner = `
+            <circle cx="60" cy="60" r="17" fill="#ef4444" fill-opacity="0.25" stroke="${esc(c)}" stroke-width="2.4" />
+            <path d="M60 22 V43 M60 77 V98 M22 60 H43 M77 60 H98 M33 33 L48 48 M72 72 L87 87 M87 33 L72 48 M48 72 L33 87" stroke="${esc(c)}" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="60" cy="22" r="3.4" fill="#ffffff" />
+            <circle cx="60" cy="98" r="3.4" fill="#ffffff" />
+            <circle cx="22" cy="60" r="3.4" fill="#ffffff" />
+            <circle cx="98" cy="60" r="3.4" fill="#ffffff" />
+            <circle cx="60" cy="60" r="6" fill="#ffffff" />
+          `;
+          break;
+        case "anciana":
+          // Cola de Ballena Abismal sobre arcos de pliegues cósmicos
+          inner = `
+            <path d="M24 76 Q60 58 96 76" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <path d="M32 86 Q60 72 88 86" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.7" stroke-linecap="round" />
+            <path d="M60 70 C59 54, 54 44, 30 38 C42 30, 54 34, 60 46 C66 34, 78 30, 90 38 C66 44, 61 54, 60 70 Z" fill="${esc(c)}" fill-opacity="0.28" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="60" cy="26" r="2.6" fill="#facc15" />
+          `;
+          break;
+        case "comandante_hak":
+          // Collar supresor partido en dos + estrella bastión Hak
+          inner = `
+            <path d="M30 48 A30 30 0 0 1 54 30" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M66 30 A30 30 0 0 1 90 48" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M90 72 A30 30 0 0 1 30 72" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" />
+            <polygon points="60,34 68,52 88,60 68,68 60,86 52,68 32,60 52,52" fill="${esc(c)}" fill-opacity="0.28" stroke="${esc(c)}" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="60" cy="60" r="5.5" fill="#ffffff" />
+          `;
+          break;
+        case "espadachina_corazon":
+          // Corazón facetado atravesado por una espada vertical radiante
+          inner = `
+            <path d="M60 84 L35 58 C27 48, 32 34, 44 34 C52 34, 57 39, 60 45 C63 39, 68 34, 76 34 C88 34, 93 48, 85 58 Z" fill="${esc(c)}" fill-opacity="0.22" stroke="${esc(c)}" stroke-width="2.2" stroke-linejoin="round" />
+            <line x1="60" y1="18" x2="60" y2="98" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" />
+            <line x1="48" y1="30" x2="72" y2="30" stroke="#f0c36d" stroke-width="2.6" stroke-linecap="round" />
+            <polygon points="60,14 64,23 56,23" fill="#ffffff" />
+          `;
+          break;
+        default:
+          // Sello geométrico sagrado dinámico para cualquier personaje nuevo
+          inner = `
+            <polygon points="60,22 92,78 28,78" fill="${esc(c)}" fill-opacity="0.14" stroke="${esc(c)}" stroke-width="2" />
+            <polygon points="60,96 28,40 92,40" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.65" />
+            <circle cx="60" cy="60" r="10" fill="${esc(c)}" fill-opacity="0.3" stroke="#ffffff" stroke-width="1.8" />
+            <circle cx="60" cy="60" r="3.5" fill="#ffffff" />
+          `;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sello de ${esc(ch?.name || 'personaje')}">
+          <defs>
+            <radialGradient id="${sigId}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${esc(c)}" stop-opacity="0.32" />
+              <stop offset="68%" stop-color="${esc(c)}" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="${esc(c)}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="url(#${sigId})" />
+          <circle cx="60" cy="60" r="51" fill="none" stroke="${esc(c)}" stroke-width="1.3" opacity="0.52" />
+          <circle cx="60" cy="60" r="45" fill="none" stroke="${esc(c)}" stroke-width="0.9" stroke-dasharray="2 5" opacity="0.6" />
+          ${orbitDotsHtml}
+          ${inner}
+        </svg>
+      `;
+    }
 
     // =====================================================
     // RENDERIZADORES SVG: RADAR CHART & RUEDA ENERGÉTICA
@@ -6074,8 +6468,8 @@
                 <article class="char-card ${ch.isHidden ? "is-hidden-char" : ""}" data-char-id="${esc(ch.id)}" style="--char-color:${esc(col)};">
                   <div class="char-portrait-wrap">
                     ${portrait
-                      ? `<img src="${esc(portrait)}" alt="${esc(ch.name)}" loading="lazy" />`
-                      : `<div class="char-monogram">${esc(getInitials(ch.name))}</div>`}
+                      ? `<img src="${esc(portrait)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><div class="char-seal-wrap" style="display:none;">${renderCharacterEmblemSvg(ch, dv, col, ep)}</div>`
+                      : `<div class="char-seal-wrap">${renderCharacterEmblemSvg(ch, dv, col, ep)}</div>`}
                     <span class="char-energy-badge">${esc(shortEn)}</span>
                     ${ch.isHidden ? `<span class="char-hidden-badge" title="Personaje oculto">👁️‍🗨️</span>` : ""}
                     <span class="char-pot-badge">Pot. ${ep.mix.potential}%</span>
@@ -6212,8 +6606,8 @@
 
         <div class="char-detail-header" style="--char-color:${esc(col)};">
           ${portrait
-            ? `<img src="${esc(portrait)}" id="char-img-zoom" class="char-detail-avatar" alt="${esc(ch.name)}" />`
-            : `<div class="char-detail-monogram">${esc(getInitials(ch.name))}</div>`}
+            ? `<img src="${esc(portrait)}" id="char-img-zoom" class="char-detail-avatar" alt="${esc(ch.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><div class="char-detail-seal" style="display:none;">${renderCharacterEmblemSvg(ch, ver, col, ep)}</div>`
+            : `<div class="char-detail-seal">${renderCharacterEmblemSvg(ch, ver, col, ep)}</div>`}
           <div style="min-width:0; flex:1;">
             <div style="font-family:'Cinzel',serif; font-size:17px; font-weight:800; color:#fff; line-height:1.2;">${esc(ch.name)}</div>
             ${ch.alias ? `<div style="font-size:12px; color:${esc(col)}; font-weight:600; margin-top:2px;">${esc(ch.alias)}</div>` : ""}
@@ -8980,16 +9374,38 @@
             if (patch.alias !== undefined) clone.alias = patch.alias;
             if (patch.faction !== undefined) clone.faction = patch.faction;
             if (patch.bio !== undefined) clone.bio = patch.bio;
+            if (patch.image !== undefined) clone.image = String(patch.image || "").trim();
             if (patch.isHidden !== undefined) clone.isHidden = !!patch.isHidden;
-            const dv = getDisplayVersion(clone);
-            if (dv) {
-              if (patch.role !== undefined) dv.role = patch.role;
-              if (patch.status !== undefined) dv.status = patch.status;
-              if (patch.summary !== undefined) dv.summary = patch.summary;
-              if (patch.energy) dv.energy = normalizeEnergyMix(patch.energy);
-              if (patch.stats) dv.stats = { ...dv.stats, ...patch.stats };
-              if (Array.isArray(patch.styles)) dv.styles = patch.styles;
-              if (Array.isArray(patch.techniques)) dv.techniques = patch.techniques;
+            if (patch.defaultVersionId !== undefined) clone.defaultVersionId = patch.defaultVersionId;
+
+            const applyVerPatch = (verObj, vp) => {
+              if (!verObj || !vp) return;
+              if (vp.label !== undefined) verObj.label = vp.label;
+              if (vp.role !== undefined) verObj.role = vp.role;
+              if (vp.status !== undefined) verObj.status = vp.status;
+              if (vp.summary !== undefined) verObj.summary = vp.summary;
+              if (vp.appearance !== undefined) verObj.appearance = vp.appearance;
+              if (vp.notes !== undefined) verObj.notes = vp.notes;
+              if (vp.image !== undefined) verObj.image = String(vp.image || "").trim();
+              if (vp.energy) verObj.energy = normalizeEnergyMix(vp.energy);
+              if (vp.stats) verObj.stats = { ...verObj.stats, ...vp.stats };
+              if (Array.isArray(vp.styles)) verObj.styles = vp.styles;
+              if (Array.isArray(vp.techniques)) verObj.techniques = vp.techniques;
+            };
+
+            if (Array.isArray(patch.versionPatches) && patch.versionPatches.length > 0) {
+              patch.versionPatches.forEach(vp => {
+                const matchV = (clone.versions || []).find(v =>
+                  (vp.id && v.id === vp.id) ||
+                  (vp.code && v.code.toLowerCase() === String(vp.code).toLowerCase())
+                );
+                if (matchV) applyVerPatch(matchV, vp);
+              });
+            } else {
+              const targetVer = patch.versionCode
+                ? (clone.versions || []).find(v => v.code.toLowerCase() === String(patch.versionCode).toLowerCase())
+                : getDisplayVersion(clone);
+              applyVerPatch(targetVer, patch);
             }
             await persistCharacter({ ...clone, id: target.id, updatedAt: Date.now() }, target.name);
             applied++;
